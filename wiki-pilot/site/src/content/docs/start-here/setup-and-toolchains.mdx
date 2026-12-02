@@ -5,7 +5,21 @@ description: Pick the right VEX V5 programming stack for your experience level a
 
 import { Steps, Aside } from '@astrojs/starlight/components';
 
-Pick one toolchain for your robot so everyone on the sub-team builds from the same project.
+New to VEX V5? Start with the 2-minute hardware overview below, then pick one toolchain for your robot so everyone on the sub-team builds from the same project.
+
+## VEX V5 in 2 minutes (no prior robotics needed)
+
+A VEX V5 robot is controlled by a central **V5 Brain** wired over 4-pin **Smart Cables** to motors and sensors, with a handheld **V5 Controller** for driver input.
+
+| Part you will touch | What it does | Beginner rule of thumb |
+|---|---|---|
+| **V5 Brain** | Runs your code and stores up to **8 programs (`Slots 1–8`)** | Reserve **Slot 1** for verified match code; test new code in **Slots 2–8** |
+| **V5 Controller** | Pair of joysticks (`Axis1–4`) + shoulder/face buttons | Plugs into the field tower; sends `[-100, +100]` (`[-127, +127]` in PROS) |
+| **V5 Smart Motors** | Spin wheels, intakes, and lifts with swappable **gear cartridges** | **Red `36:1`** (`100 RPM` high torque), **Green `18:1`** (`200 RPM` standard), **Blue `6:1`** (`600 RPM` fast drive) |
+| **Smart Sensors** | Measure turning (**Inertial / IMU**), distance (**Distance**), or color (**Optical**) | Let sensors replace unreliable `"wait 2 seconds"` timing |
+| **Smart Ports (`1–21`)** | Numbered ports around the Brain for motors and sensors | Power off the Brain before unplugging cables; port numbers in code must match wiring |
+
+**How a VEX V5 match works:** A tournament competition switch or field tower steps every robot through **`Disabled` → `15 s Autonomous` (pre-programmed code only, joysticks ignored) → `Disabled` → `1:45 Driver Control` (joysticks active) → `Disabled`**. Keeping startup setup, autonomous steps, and joystick loops in separate callbacks is what prevents a robot from moving illegally while disabled. Browse the [VEX Programming Glossary](/start-here/glossary/) any time you hit an unfamiliar term.
 
 ## Which stack should you choose?
 

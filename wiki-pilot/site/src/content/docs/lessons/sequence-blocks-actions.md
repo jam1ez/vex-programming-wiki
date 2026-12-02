@@ -68,7 +68,7 @@ Mark the starting pose. Change just the turn angle (`45` to `90` degrees) and pr
 
 ## Completion check
 
-Show the drive, turn, and mechanism actions in order and verify everything stops. Explain which one change produced the different result.
+Show the drive, turn, and mechanism actions in order and verify everything stops. Explain which one change produced the different result. Mark **Sequence Drive, Turn, and Mechanism Actions** passed, then continue to [Use Loops, Conditions, and Sensors](/lessons/blocks-loops-and-sensors/).
 
 ## Robot-free option
 

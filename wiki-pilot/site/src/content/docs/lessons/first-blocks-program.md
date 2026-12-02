@@ -16,7 +16,7 @@ Spin one motor at low speed for a fixed time, stop it explicitly, then change th
 
 ## Prerequisites
 
-No coding experience required. Ask a mentor to show you the numbered Smart Ports, motor cartridge color, and the Brain's **Stop** button.
+No coding experience required. Read [VEX V5 in 2 minutes & Toolchain Setup](/start-here/setup-and-toolchains/) first (and keep the [VEX Programming Glossary](/start-here/glossary/) open if any term is unfamiliar), or ask a mentor to show you the numbered Smart Ports, motor cartridge color, and the Brain's **Stop** button.
 
 ## Safety and setup
 
@@ -31,6 +31,10 @@ No coding experience required. Ask a mentor to show you the numbered Smart Ports
 ### Transferable concept
 
 A motor keeps spinning until told to stop. Placing a `wait` block between **spin** and **stop** controls how long the motor runs—longer wait means more rotation under the same battery and load.
+
+- **Velocity (`20%`):** Commands the motor to spin at 20% of its cartridge top speed (slow and safe for first desk tests).
+- **Stopping (`brake`):** Tells the motor to resist rolling once stopped instead of coasting freely.
+- **Brain slot (`Slots 2–8`):** Program storage slots on the V5 Brain; keep Slot 1 for match code and upload bench tests to Slot 2 or higher.
 
 ### Toolchain-specific example
 

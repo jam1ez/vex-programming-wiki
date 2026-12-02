@@ -9,8 +9,10 @@ Use this quick reference whenever a lesson or troubleshooting page mentions a VE
 
 | Term | Plain-language meaning |
 |---|---|
+| **V5 Brain** | The main robot computer with 21 numbered Smart Ports, 8 three-wire ADI ports (`A–H`), a touchscreen, and `Slots 1–8` for stored programs. |
 | **Brain slot (`1–8`)** | One of eight numbered program folders stored on the V5 Brain. Keep Slot 1 for your match-ready build and use Slots 2–8 for practice tests. |
 | **Cartridge (`36:1 / 18:1 / 6:1`)** | The color-coded internal gearbox inside a V5 Smart Motor: **Red `36:1`** (`100 RPM`, high torque), **Green `18:1`** (`200 RPM`, standard), and **Blue `6:1`** (`600 RPM`, fast drive). |
+| **Competition switch / Field control** | The hardware toggle box or tournament tower plugged into the Controller's RJ45 port that switches the Brain cleanly between `Disabled`, `Autonomous`, and `Driver Control`. |
 | **IMU (Inertial Sensor)** | V5 gyro + accelerometer sensor that measures robot turning angle. Must stay completely still during its ~2-second startup calibration. |
 | **Smart Port (`1–21`)** | The numbered RJ11-style (4P4C) Smart Cable ports on the V5 Brain where Smart Motors and Smart Sensors plug in. |
 | **Thermal throttling** | VEXos firmware protection that cuts motor current to `1/2` at `55 °C`, `1/4` at `60 °C`, `1/8` at `65 °C`, and `0 A` at `70 °C`. |
@@ -33,6 +35,7 @@ Use this quick reference whenever a lesson or troubleshooting page mentions a VE
 
 | Term | Plain-language meaning |
 |---|---|
+| **Autonomous vs. Driver Control** | The two active phases of a VEX match: **`15 s` Autonomous** (robot runs pre-written code only; joysticks ignored) followed by **`1:45` Driver Control** (drivers operate the robot via the V5 Controller). |
 | **Blocking vs. non-blocking** | A **blocking** call (`pid_wait()`, `spinFor(..., true)`) pauses your code until the move ends; a **non-blocking** call (`async = true`) starts the move and lets code below run immediately. |
 | **Callback** | A function you hand to the competition system (`Competition.autonomous(myAuton)`) so the field switch can run it at the right match phase. |
 | **Finite State Machine (FSM)** | Organizing a mechanism into named modes (`IDLE`, `INTAKE`, `EJECT`, `UNJAM`) with explicit rules for switching between them. |
