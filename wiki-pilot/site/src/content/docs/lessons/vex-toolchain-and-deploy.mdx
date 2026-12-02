@@ -1,0 +1,167 @@
+---
+title: Set Up VEXcode and Deploy to the Brain
+description: Download a stationary test project, confirm the slot and prove which copy is running.
+lesson:
+  stage: Entry B · VEX setup
+  minutes: 20
+  toolchain: VEXcode V5 Blocks or C++
+  hardware: Robot check · offline practice
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+**Hardware** — V5 Brain, charged battery, USB data cable and an approved practice slot. You can do the first download without motors connected.
+
+## Goal
+
+Save, download, run, and stop a known program. Tell the difference between an editor problem, a connection problem, and a project-slot mistake.
+
+## Prerequisites
+
+- A computer with an internet connection (Windows, macOS or Linux).
+- Either **VEXcode V5** (browser or desktop app) or [Visual Studio Code](https://code.visualstudio.com/) with the official **VEX Robotics** extension (setup steps below).
+- A V5 Brain and a micro-USB data cable.
+
+Plan on about 10 extra minutes the first time for the extension and toolchain download.
+
+## Install the VEX extension for VS Code
+
+Skip this section if you use the browser or desktop VEXcode editor. Menu and button names below can differ between extension releases, so match what you see on screen.
+
+### 1. Install the tools
+
+1. Install [Visual Studio Code](https://code.visualstudio.com/) from the official website (code.visualstudio.com), choosing the installer for your operating system, and open it.
+2. Open VS Code and select the **Extensions** icon in the left bar (`Cmd+Shift+X` on macOS, `Ctrl+Shift+X` on Windows and Linux).
+3. Search for `VEX Robotics` and install the extension published by **VEX Robotics** (the VEX V5 extension). Check the publisher name before you click **Install**.
+4. If VS Code shows a **Trust this publisher** or **Trust workspace** prompt, read it and accept only for your own project folder.
+5. Wait for the extension to finish any first-run downloads (the SDK and compiler toolchain). This needs an internet connection once. Do not close VS Code until the progress notice in the bottom-right corner ends.
+6. Reload VS Code if it asks you to. A **VEX** icon should now appear in the left bar.
+
+### 2. Create or open a project
+
+1. Select the **VEX** icon, then choose the option to create a new project (or open the Command Palette with `Cmd+Shift+P` / `Ctrl+Shift+P` and search `VEX`).
+2. Choose **V5**, pick **C++** (this lesson's code is C++), and choose an empty or example template.
+3. Name the project, for example `practice-a`, and save it in a folder you can find again. Avoid cloud-synced folders and paths with unusual characters.
+4. Open `src/main.cpp` and paste in the C++ example from the worked example below. Keep the existing `#include "vex.h"` line (note: some VS Code VEX templates define `vex::brain Brain;` directly in `src/main.cpp` and do not generate a `vexcodeInit()` helper—keep whatever initialization line your template created).
+
+<details>
+<summary>Show C++ code to paste into <code>src/main.cpp</code></summary>
+
+```cpp title="VEXcode V5 C++ · stationary display test"
+#include "vex.h"
+
+int main() {
+  vexcodeInit();
+  Brain.Screen.clearScreen();
+  Brain.Screen.setCursor(1, 1);
+  Brain.Screen.print("Practice A");
+
+  while (true) {
+    vex::wait(100, vex::msec);
+  }
+}
+```
+
+</details>
+
+### 3. Connect the Brain
+
+1. Update Brain and controller firmware first if your mentor has told you to. Use the VEX firmware utility they provide. Do not update it on your own.
+2. Power on the Brain and connect it to the computer with a USB data cable. Charge-only cables look the same but will not connect.
+3. Plug directly into the computer rather than through a hub if possible.
+4. In the VEX sidebar, confirm the extension lists the Brain as connected. If it does not, unplug the cable, power-cycle the Brain, plug it back in and wait about 10 seconds.
+5. On Windows, close VEXcode, the VEX Firmware Utility or any other program that may hold the Brain's USB port.
+
+### 4. Build, download and run
+
+1. Use the extension's **Build** action first. A clean build with no errors confirms the toolchain is installed.
+2. Set the slot to your approved practice slot (`1–8`) in the project settings or in the upload prompt.
+3. Use **Upload** (download to Brain). Wait for the progress bar to finish.
+4. On the Brain, open the slot you chose and press **Run**, or use the extension's **Run** action. Check that `"Practice A"` appears.
+5. Press **Stop** on the Brain before the next upload.
+
+When you can build, upload and run `"Practice A"` from VS Code, the setup works. Record the VS Code version, extension version and Brain firmware version in your notes.
+
+| Setup symptom | First check |
+|---|---|
+| Extension does not appear in search | Confirm you are online, have a current VS Code release, and are searching for `VEX Robotics` in the Extensions Marketplace. |
+| No **VEX** icon after install | Reload the window. Open the Extensions view and look for an error or a **Restart Extensions** button. |
+| First build says the toolchain or SDK is missing | Stay online and let the extension finish its download. Re-run the build. If it keeps failing, reinstall the extension. |
+| Build works but the Brain is not listed | Swap to a data-capable cable, try another USB port and power-cycle the Brain. |
+| Upload fails partway | Re-seat the cable, close other programs that use the Brain, and retry. Ask the mentor about firmware if it repeats. |
+| Upload succeeds, wrong program runs | Compare the slot on the Brain with the slot in the project. Stop the old program first. |
+
+## Safety and setup
+
+Use a stationary display-only project. Stop other projects first. Keep the robot disabled or use a Brain with no motors connected. Check with the mentor before updating firmware or replacing anything in a slot.
+
+## Worked example
+
+Display `"Practice A"` on the Brain screen when the project starts, using either Blocks or C++. Keep `while (true)` alive at the end of `main()` in C++ so the program remains visible until you press **Stop**.
+
+<Tabs syncKey="vexcode-mode">
+  <TabItem label="VEXcode C++">
+```cpp title="VEXcode V5 C++ · stationary display test"
+#include "vex.h"
+
+int main() {
+  vexcodeInit();
+  Brain.Screen.clearScreen();
+  Brain.Screen.setCursor(1, 1);
+  Brain.Screen.print("Practice A");
+
+  while (true) {
+    vex::wait(100, vex::msec);
+  }
+}
+```
+  </TabItem>
+  <TabItem label="VEXcode Blocks">
+```text title="VEXcode V5 Blocks · stationary display test"
+when started
+  clear screen on Brain
+  set cursor to row (1) column (1) on Brain
+  print "Practice A" on Brain
+```
+  </TabItem>
+</Tabs>
+
+Save the project. Connect the Brain with a data cable, pick the approved slot (`1–8`), and select **Download**. Start the selected program and check that `"Practice A"` appears. Stop it before the next download.
+
+| Observation | First check |
+|---|---|
+| Editor cannot build the code | Read the first compiler error. Check the named file and line before changing anything else. |
+| Brain is not connected in the editor | Check battery power, swap to a data-capable USB cable, and inspect device detection. |
+| Download completes and old text appears | Verify the selected Brain slot and project name. Stop the old project and run the changed copy. |
+| Program flashes and exits immediately | Verify `while (true)` stays alive at the end of `main()` (C++). |
+
+<details>
+<summary>Check your prediction: why can downloading to Slot 2 still show old code?</summary>
+
+If the Brain screen is still pointing at Slot 1 (or the previous slot copy was still running), pressing Run executes Slot 1 instead of your newly downloaded Slot 2 program.
+
+</details>
+
+## Practice task
+
+Change the text to `"Practice B"`, then demonstrate that you can stop the old copy, download and run the changed one, and stop it after verification.
+
+### Graded drills
+
+| Level | Drill | Pass criteria |
+|---|---|---|
+| Warmup | Name the editor, connection, and slot you will use before downloading. | Each is written down and matches what the Brain shows. |
+| Match | Change the text to `"Practice B"`, download, run, and stop it. | The Brain shows the new text, and the program stops when you choose. |
+| Challenge | Diagnose a planted fault: wrong slot, unplugged cable, or unsaved edit. | You name the fault category and fix it without reinstalling anything. |
+
+## Completion check
+
+Show that both versions run in the intended slot. Describe which control compiles or downloads, which starts the program, and which stops it. Explain the first check you would use for one failure in the table. Continue to [Configure VEX Hardware](/lessons/configure-vex-hardware/).
+
+## Robot-free option
+
+Create and save the project, or trace the build and download steps on paper. Predict what each error case would look like. The final check includes a Brain download and run.
+
+## Sources and version notes
+
+VEXcode V5 Blocks and VEXcode V5 C++ editor workflows, plus the VEX extension for VS Code. The VS Code steps are written from general extension behavior and were not tested on a V5 Brain for this page, so menu names may differ. Confirm the school’s installed version and firmware at the bench. [Download, run and stop a project](https://api.vex.com/v5/home/vexcode_tutorials/download-and-start-a-project.html) · [VEXcode Brain Screen API](https://api.vex.com/v5/home/cpp/Brain/Screen.html)

@@ -1,0 +1,201 @@
+---
+title: VEXcode
+description: Complete VEXcode V5 Blocks and C++ 4.6 reference for Competition Template, Smart Motors, telemetry, Controller inputs, Brain Screen, and vex::task.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+**Reference baseline** — **VEXcode V5 4.6** (`vex::` C++ SDK and V5 Blocks). Confirm your school's installed VEXcode version and Brain VEXos firmware before copying starter code.
+
+## Competition template & mode callbacks
+
+Both Blocks and C++ separate setup, 15-second Autonomous, and 1:45 Driver Control so motors never run while the robot is disabled.
+
+<Tabs syncKey="vexcode-mode">
+  <TabItem label="VEXcode C++">
+```cpp title="VEXcode V5 C++ 4.6 · src/main.cpp Competition Template"
+#include "vex.h"
+#include <cstdio>
+
+using namespace vex;
+
+competition Competition;
+
+void pre_auton() {
+  vexcodeInit();
+  if (TurnSensor.installed()) {
+    TurnSensor.calibrate();
+    timer calTimer;
+    while (TurnSensor.isCalibrating() && calTimer.time(msec) < 3000) {
+      wait(20, msec);
+    }
+  }
+}
+
+void autonomous() {
+  // Runs only during the 15-second autonomous period
+  LeftDrive.spinFor(forward, 360, degrees, 25, velocityUnits::pct, false);
+  RightDrive.spinFor(forward, 360, degrees, 25, velocityUnits::pct, true);
+}
+
+void usercontrol() {
+  while (Competition.isEnabled() && Competition.isDriverControl()) {
+    int fwd = Controller1.Axis3.position();
+    int trn = Controller1.Axis1.position();
+    LeftDrive.spin(forward, (fwd + trn) * 0.25, percent);
+    RightDrive.spin(forward, (fwd - trn) * 0.25, percent);
+    wait(20, msec);
+  }
+  LeftDrive.stop(brake);
+  RightDrive.stop(brake);
+}
+
+int main() {
+  Competition.autonomous(autonomous);
+  Competition.drivercontrol(usercontrol);
+  pre_auton();
+  while (true) wait(100, msec);
+}
+```
+  </TabItem>
+  <TabItem label="VEXcode Blocks">
+```text title="VEXcode V5 Blocks 4.6 · competition event hats"
+when started
+  calibrate [TurnSensor]
+  wait until <not <TurnSensor is calibrating>>
+  print "Pre-auton ready" on Brain
+
+when autonomous
+  set drive velocity to (25) [%]
+  drive forward for (360) [mm]  // Drivetrain linear distance (whereas C++ tab spins individual motors 360 deg)
+
+when driver control
+  forever
+    set [LeftDrive] velocity to ((Axis3 position + Axis1 position) * 0.25) [%]
+    set [RightDrive] velocity to ((Axis3 position - Axis1 position) * 0.25) [%]
+    spin [LeftDrive] [forward]
+    spin [RightDrive] [forward]
+    wait (20) [msec]
+```
+  </TabItem>
+</Tabs>
+
+## Motors, cartridges, & telemetry
+
+Configure Smart Ports, motor reversal, and gear cartridges in **Devices** (or construct `vex::motor` / `vex::motor_group` manually).
+
+| Cartridge color | Gear ratio | Free speed | VEXcode C++ enum | Typical use |
+|---|---|---|---|---|
+| **Red** | `36:1` | `100 RPM` | `ratio36_1` | High-torque lifts, arms, clamps |
+| **Green** | `18:1` | `200 RPM` | `ratio18_1` | Direct-drive training chassis, standard mechanisms |
+| **Blue** | `6:1` | `600 RPM` | `ratio6_1` | Geared competition drivetrains, high-speed intakes |
+
+| Brake mode | Behavior when stopped (`stop(...)`) | Where to use |
+|---|---|---|
+| `coast` | Motor spins freely | Driver drivetrain, intakes |
+| `brake` | Active short-circuit braking without holding position | Autonomous step ends |
+| `hold` | Internal PID actively fights displacement | Lifts and arms with verified mechanical stops |
+
+<Tabs syncKey="vexcode-mode">
+  <TabItem label="VEXcode C++">
+```cpp title="VEXcode V5 C++ · motor control, telemetry, & rising-edge toggle"
+// Read motor thermal and electrical telemetry
+double tempC = LeftDrive.temperature(temperatureUnits::celsius);
+double volts = LeftDrive.voltage(voltageUnits::volt);
+double amps  = LeftDrive.current(currentUnits::amp);
+double eff   = LeftDrive.efficiency(percentUnits::pct);
+
+// Rising-edge button toggle (prevents 50 Hz flicker while held)
+bool prevA = false;
+bool clampOpen = false;
+
+void updateClamp() {
+  bool nowA = Controller1.ButtonA.pressing();
+  if (nowA && !prevA) {
+    clampOpen = !clampOpen;
+    ClampSolenoid.set(clampOpen);
+  }
+  prevA = nowA;
+}
+```
+  </TabItem>
+  <TabItem label="VEXcode Blocks">
+```text title="VEXcode V5 Blocks · motor telemetry & button toggle"
+forever
+  if <<ButtonA pressing> and <not (prevA)>> then
+    set [clampOpen] to <not (clampOpen)>
+    set [ClampSolenoid] to (clampOpen)
+  set [prevA] to <ButtonA pressing>
+  set cursor to row (1) column (1) on Brain
+  print (LeftDrive temperature in [C]) on Brain
+  wait (20) [msec]
+```
+  </TabItem>
+</Tabs>
+
+## Background tasks (`vex::task`) & Console logging
+
+Use `vex::task` when a background subsystem (such as an intake jam check or lift position hold) must run concurrently during autonomous without stealing motor ownership from another loop.
+
+<Tabs syncKey="vexcode-mode">
+  <TabItem label="VEXcode C++">
+```cpp title="VEXcode V5 C++ · vex::task + buffered Console logging"
+int monitorIntakeTask() {
+  while (true) {
+    if (IntakeMotor.temperature(temperatureUnits::celsius) >= 55.0) {
+      Controller1.Screen.setCursor(1, 1);
+      Controller1.Screen.print("Intake warm: %.0fC",
+                               IntakeMotor.temperature(temperatureUnits::celsius));
+    }
+    vex::task::sleep(100);
+  }
+  return 0;
+}
+
+void startBackgroundMonitors() {
+  // Call once in pre_auton() or main() — do not construct vex::task at global scope
+  static vex::task intakeMonitor(monitorIntakeTask);
+}
+
+// Print structured CSV traces to USB Console after a fast control loop finishes
+void logTraceRow(double elapsedMs, double cmdPct) {
+  std::printf("%.0f,%.2f,%.2f\n", elapsedMs, TurnSensor.rotation(degrees), cmdPct);
+}
+```
+  </TabItem>
+  <TabItem label="VEXcode Blocks">
+```text title="VEXcode V5 Blocks · parallel event stack + Brain print"
+when started
+  forever
+    if <(IntakeMotor temperature in [C]) > (55)> then
+      set cursor to row (1) column (1) on Controller
+      print "Intake warm" on Controller
+    wait (100) [msec]
+```
+  </TabItem>
+</Tabs>
+
+## API quick reference
+
+![VEXcode V5 IDE toolbar and Devices drawer workflow showing Devices, Motor1 configuration, Slot 2 selection, Download, Run, and Stop.](/figures/ide-vexcode-devices-workflow.svg)
+
+| Subsystem | VEXcode V5 C++ signature | Parameters & units | Return | Gotcha |
+|---|---|---|---|---|
+| **Motor spin** | `m.spin(dir, val, unit)` | `dir` (`forward`/`reverse`), `val` (`[-100, 100]` pct or `[-12, 12]` V), `unit` (`percent` / `voltageUnits::volt`) | `void` | Voltage mode bypasses internal motor velocity PID |
+| **Motor spinFor** | `m.spinFor(dir, deg, unit, spd, spdUnit, wait)` | `deg` (`degrees`/`turns`), `spd`, `wait` (`bool` blocking) | `bool` | Set `wait = false` for concurrent moves |
+| **Motor stop** | `m.stop(mode)` | `coast`, `brake`, or `hold` | `void` | Call `stop()` after indefinite `spin()` (or use bounded `spinFor()`) |
+| **Motor telemetry** | `m.temperature(celsius)` / `m.voltage(volt)` / `m.current(amp)` | Unit enum (`celsius`, `volt`, `amp`, `pct`) | `double` | Power throttling starts at `55 °C` |
+| **Controller** | `Controller1.Axis3.position()` / `ButtonR1.pressing()` | None | `int32_t` (`[-100, 100]`) / `bool` | Apply `±8` deadband on sticks |
+| **Inertial Sensor** | `TurnSensor.heading(degrees)` / `TurnSensor.rotation(degrees)` | `degrees` or `turns` | `double` | `heading` wraps `[0, 360)`; `rotation` is continuous |
+| **Optical & Distance** | `Opt.hue()`, `Opt.isNearObject()`, `Dist.objectDistance(mm)` | `distanceUnits::mm` | `double` / `bool` | Enable `Opt.setLightPower(100, percent)` for color sorting |
+| **3-Wire Pneumatics** | `vex::digital_out Solenoid(Brain.ThreeWirePort.A);` | `Solenoid.set(bool value)` | `void` | Set safe default state in `pre_auton()` and `disabled()` |
+
+## Version compatibility (VEXcode V5 4.6 vs earlier)
+
+| Topic | VEXcode V5 4.6 / VS Code VEX Ext | Older VEXcode v2.x projects |
+|---|---|---|
+| **Header & config** | `vex.h` + `robot-config.h` (`Devices` panel or manual setup) | Same `vex::` namespace; verify VEXos firmware matches IDE |
+| **Switch Blocks** | Supports inline Python blocks inside Blocks projects | Legacy Blocks projects have Blocks-only conversion to C++/Python |
+| **Timeouts & waits** | `vex::wait(ms, msec)` and `vex::timer` | `wait(ms, msec)` — keep unit enum explicit (`msec` vs `sec`) |
+
+Continue with [First Blocks Program](/lessons/first-blocks-program/), [CCC-to-VEX Competition Template](/lessons/ccc-to-vex-template/), or [VEX V5 Hardware & Sensors](/toolchains/vex-hardware-and-sensors/). [VEXcode V5 C++ API](https://api.vex.com/v5/home/cpp/index.html)

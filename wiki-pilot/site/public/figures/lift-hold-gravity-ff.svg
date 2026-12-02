@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 300" width="840" height="300" role="img" aria-labelledby="lift-title lift-desc">
+  <title id="lift-title">Lift Position Control with Software Travel Limits and Gravity Feedforward</title>
+  <desc id="lift-desc">Diagram showing a lift arm moving between minDeg 10 degrees and maxDeg 70 degrees, gravity torque scaling as cos(theta), and the bounded single-owner control loop clamping outward commands at mechanical stops.</desc>
+  <defs>
+    <pattern id="lft-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="#e2ddd4"/>
+    </pattern>
+    <marker id="lft-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#135b55"/>
+    </marker>
+    <marker id="lft-grav" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#9b2c20"/>
+    </marker>
+    <style>
+      .hdr { font: 600 12.5px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #161513; }
+      .sub { font: 500 11.5px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #2c2a26; }
+      .code { font: 600 11.5px "IBM Plex Mono", ui-monospace, Menlo, monospace; fill: #135b55; }
+      .rust { font: 600 11.5px "IBM Plex Mono", ui-monospace, Menlo, monospace; fill: #9b2c20; }
+      .panel { fill: #ffffff; stroke: #d2ccc2; stroke-width: 1.3; rx: 4; }
+      .arm { stroke: #1b4f8a; stroke-width: 7; stroke-linecap: round; }
+      .limit { stroke: #9b2c20; stroke-width: 1.6; stroke-dasharray: 5 4; }
+      .warn { fill: #faecea; stroke: #9b2c20; stroke-width: 1.3; rx: 4; }
+      .edge { fill: none; stroke: #135b55; stroke-width: 1.5; marker-end: url(#lft-arr); }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="840" height="300" fill="#faf9f6"/>
+  <rect x="0" y="0" width="840" height="300" fill="url(#lft-grid)"/>
+
+  <!-- Left panel -->
+  <rect x="20" y="20" width="406" height="260" class="panel"/>
+  <text x="36" y="44" class="hdr">Safe Travel Window &amp; Gravity Load</text>
+  <line x1="92" y1="68" x2="92" y2="252" stroke="#656057" stroke-width="6"/>
+  <rect x="54" y="252" width="120" height="10" fill="#656057" rx="2"/>
+
+  <line x1="92" y1="206" x2="296" y2="96" class="limit"/>
+  <text x="302" y="98" class="rust">maxDeg (70°)</text>
+
+  <line x1="92" y1="206" x2="314" y2="240" class="limit"/>
+  <text x="320" y="244" class="rust">minDeg (10°)</text>
+
+  <line x1="92" y1="206" x2="266" y2="144" class="arm"/>
+  <circle cx="92" cy="206" r="7" fill="#161513"/>
+  <circle cx="266" cy="144" r="9" fill="#1b4f8a"/>
+
+  <path d="M 266 156 L 266 204" stroke="#9b2c20" stroke-width="1.8" marker-end="url(#lft-grav)"/>
+  <text x="276" y="184" class="rust">kG · cos(θ)</text>
+  <text x="152" y="204" class="sub">Angle θ</text>
+
+  <!-- Right pipeline -->
+  <rect x="444" y="20" width="376" height="68" class="panel"/>
+  <rect x="444" y="20" width="4" height="68" fill="#135b55" rx="2"/>
+  <text x="462" y="44" class="hdr">1. Clamp Target Inside Safe Window</text>
+  <text x="462" y="66" class="code">target = clamp(req, minDeg, maxDeg);</text>
+
+  <path d="M 632 88 L 632 108" class="edge"/>
+
+  <rect x="444" y="110" width="376" height="78" class="panel"/>
+  <rect x="444" y="110" width="4" height="78" fill="#135b55" rx="2"/>
+  <text x="462" y="134" class="hdr">2. Compute PID + Gravity Feedforward</text>
+  <text x="462" y="156" class="code">u = kP·(target − pos) + kG·cos(rad(pos));</text>
+  <text x="462" y="174" class="code">u = clamp(u, −limitPct, +limitPct);</text>
+
+  <path d="M 632 188 L 632 208" class="edge"/>
+
+  <rect x="444" y="210" width="376" height="70" class="warn"/>
+  <text x="462" y="234" class="hdr" fill="#9b2c20">3. Fault &amp; Outward-Limit Gate</text>
+  <text x="462" y="254" class="sub">If sensor invalid OR (pos ≥ maxDeg &amp;&amp; u &gt; 0): u = 0</text>
+  <text x="462" y="270" class="sub">Single lift owner sends u to motor.</text>
+</svg>

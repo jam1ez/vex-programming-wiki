@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 280" width="820" height="280" role="img" aria-labelledby="comp-title comp-desc">
+  <title id="comp-title">VEX V5 Competition Mode Lifecycle</title>
+  <desc id="comp-desc">State diagram showing Disabled startup, Pre-Auton initialization, 15-second Autonomous, Disabled transition, and 1:45 Driver Control.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#135b55"/>
+    </marker>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#5b6d6b"/>
+    </marker>
+    <style>
+      .box { fill: #f9f8f3; stroke: #135b55; stroke-width: 2; rx: 8; }
+      .box-warn { fill: #fdf4f2; stroke: #9d382c; stroke-width: 2; rx: 8; }
+      .box-active { fill: #e6f4f1; stroke: #135b55; stroke-width: 2.2; rx: 8; }
+      .title { font: 700 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #131b20; }
+      .sub { font: 500 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #39514f; }
+      .code { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #123f3b; }
+      .warn { font: 600 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #8a2c22; }
+      .edge { fill: none; stroke: #135b55; stroke-width: 2; marker-end: url(#arrow); }
+      .edge-muted { fill: none; stroke: #5b6d6b; stroke-width: 1.75; stroke-dasharray: 5 4; marker-end: url(#arrow-muted); }
+      .lbl { font: 600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #123f3b; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="820" height="280" fill="#ffffff"/>
+
+  <!-- Step 1: Power On / Pre-Auton -->
+  <rect x="20" y="36" width="165" height="92" class="box"/>
+  <text x="102" y="60" text-anchor="middle" class="title">1. Pre-Auton / Init</text>
+  <text x="102" y="79" text-anchor="middle" class="code">pre_auton() / initialize()</text>
+  <text x="102" y="98" text-anchor="middle" class="sub">Calibrate IMU (still)</text>
+  <text x="102" y="114" text-anchor="middle" class="sub">Must return; no drive loops</text>
+
+  <!-- Step 2: Disabled (Pre-Match) -->
+  <rect x="220" y="36" width="145" height="92" class="box-warn"/>
+  <text x="292" y="60" text-anchor="middle" class="title">2. Disabled</text>
+  <text x="292" y="79" text-anchor="middle" class="code">disabled()</text>
+  <text x="292" y="98" text-anchor="middle" class="warn">Hardware cuts motor power</text>
+  <text x="292" y="114" text-anchor="middle" class="sub">Select auton slot / pose</text>
+
+  <!-- Step 3: Autonomous -->
+  <rect x="405" y="36" width="180" height="92" class="box-active"/>
+  <text x="495" y="60" text-anchor="middle" class="title">3. Autonomous (15 s)</text>
+  <text x="495" y="79" text-anchor="middle" class="code">autonomous()</text>
+  <text x="495" y="98" text-anchor="middle" class="sub">Fixed sensor-based plan</text>
+  <text x="495" y="114" text-anchor="middle" class="sub">Check isEnabled() + timeout</text>
+
+  <!-- Step 4: Driver Control -->
+  <rect x="625" y="36" width="175" height="92" class="box-active"/>
+  <text x="712" y="60" text-anchor="middle" class="title">5. Driver Control (1:45)</text>
+  <text x="712" y="79" text-anchor="middle" class="code">usercontrol() / opcontrol()</text>
+  <text x="712" y="98" text-anchor="middle" class="sub">Read sticks &amp; buttons</text>
+  <text x="712" y="114" text-anchor="middle" class="sub">10–20 ms loop delay</text>
+
+  <!-- Step 5: Mid-match Disabled -->
+  <rect x="475" y="176" width="210" height="78" class="box-warn"/>
+  <text x="580" y="200" text-anchor="middle" class="title">4 &amp; 6. Field Disabled</text>
+  <text x="580" y="219" text-anchor="middle" class="sub">Between Auton &amp; Driver, or Match End</text>
+  <text x="580" y="237" text-anchor="middle" class="warn">Exit loops &amp; stopDrive() cleanly</text>
+
+  <!-- Arrows -->
+  <path d="M 185 82 L 218 82" class="edge"/>
+  <text x="201" y="74" text-anchor="middle" class="lbl">done</text>
+
+  <path d="M 365 82 L 403 82" class="edge"/>
+  <text x="384" y="74" text-anchor="middle" class="lbl">enable</text>
+
+  <!-- Auton -> Disabled -->
+  <path d="M 495 128 L 495 174" class="edge"/>
+  <text x="444" y="156" text-anchor="middle" class="lbl">15 s / disable</text>
+
+  <!-- Disabled -> Driver -->
+  <path d="M 650 176 L 685 130" class="edge"/>
+  <text x="706" y="158" text-anchor="middle" class="lbl">enable driver</text>
+
+  <!-- Driver -> Disabled -->
+  <path d="M 745 128 L 745 215 L 687 215" class="edge-muted"/>
+  <text x="752" y="204" text-anchor="end" class="lbl">match end</text>
+
+  <!-- Registration note -->
+  <rect x="20" y="176" width="420" height="78" fill="#f2f2eb" stroke="#cbd6cc" stroke-width="1.5" rx="8"/>
+  <text x="36" y="200" class="title">Single Owner Rule in main()</text>
+  <text x="36" y="219" class="code">Competition.autonomous(autonomous); Competition.drivercontrol(usercontrol);</text>
+  <text x="36" y="238" class="sub">Only the active mode callback commands motors; never run drive loops inside pre_auton().</text>
+</svg>

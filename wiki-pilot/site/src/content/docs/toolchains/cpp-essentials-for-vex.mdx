@@ -1,0 +1,67 @@
+---
+title: C++ Essentials for VEX
+description: Compact C++17 syntax guide covering types, constexpr, references, structs, headers, and common VEX C++ pitfalls.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+You do not need all of C++ to write reliable competition code. Master the core building blocks below and keep this page open beside your editor.
+
+## Core types and constants
+
+| Feature | Syntax example | When to use in VEX |
+|---|---|---|
+| `int` / `double` | `int port = 1;`<br/>`double kP = 0.25;` | Ports, loop counts, and stick axes (`int`); angles, inches, and PID gains (`double`) |
+| `bool` | `bool clampOpen = false;` | Button states, toggle flags, and limit-switch checks |
+| `constexpr` | `constexpr double kWheelDiamIn = 3.25;` | Fixed robot dimensions and safety caps checked at compile time |
+| `enum class` | `enum class IntakeState { IDLE, IN, OUT };` | Named subsystem states instead of arbitrary `0, 1, 2` numbers |
+
+## Functions, references, and structs
+
+- **Pass hardware objects by reference (`&`):** Hardware objects represent a single physical device and should not be copied (some types are non-copyable, and copies obscure single ownership). Always pass `vex::motor&` or `pros::Motor&`.
+- **Group related data in a `struct`:** Bundle log samples or PID gains instead of passing six separate numbers.
+
+```cpp title="C++ · references, structs, and output clamping"
+#include <algorithm>
+#include <cmath>
+
+struct PidConfig {
+  double kP;
+  double kD;
+  double maxPct;
+};
+
+// Pass motor by reference (&) so commands reach the single shared device
+// Note: std::clamp requires C++17 (standard in PROS 4); in older C++11 VEXcode builds,
+// use std::max(-cfg.maxPct, std::min(cfg.maxPct, raw)).
+void driveCapped(vex::motor& side, double errorDeg, const PidConfig& cfg) {
+  double raw = cfg.kP * errorDeg;
+  double cmd = std::max(-cfg.maxPct, std::min(cfg.maxPct, raw));
+  if (std::fabs(cmd) < 1.0) {
+    side.stop(vex::brake);
+    return;
+  }
+  side.spin(vex::forward, cmd, vex::percent);
+}
+```
+
+## Multi-file headers (`.hpp`) vs sources (`.cpp`)
+
+| File | Put this here | Never put this here |
+|---|---|---|
+| `include/subsystems/intake.hpp` | `#pragma once`, `extern pros::Motor intake;`, function prototypes (`void updateIntake();`) | Motor constructor bodies or variable definitions without `extern` |
+| `src/subsystems/intake.cpp` | `#include "subsystems/intake.hpp"`, `pros::Motor intake(5);`, full function bodies | Duplicate `main()` or duplicate `extern` definitions |
+
+<Aside type="caution">
+  Defining `pros::Motor intake(5);` directly inside a `.hpp` file causes a **multiple definition** linker error as soon as two `.cpp` files include that header. Always declare `extern` in `.hpp` and define once in `.cpp`.
+</Aside>
+
+## Five common VEX C++ gotchas
+
+1. **Integer division truncation:** `1 / 2` evaluates to `0`, not `0.5`. Write `1.0 / 2.0` or `36.0 / 48.0` for gear ratios.
+2. **Assignment vs comparison:** `if (enabled = true)` assigns `true`; always write `if (enabled == true)` or `if (enabled)`.
+3. **Missing break or else:** In a `switch` or `if/else if` chain for buttons, always include `else` to stop the motor when released.
+4. **Blocking in background tasks:** Never call blocking moves inside a sensor-monitoring loop without yielding `10–20 ms`.
+5. **Printf format mismatches:** Use `%d` for `int` and `%.2f` for `double`—printing a `double` with `%d` produces garbage telemetry.
+
+Next: apply these patterns in [Clean Architecture & Multitasking](/lessons/clean-architecture-and-multitasking/).

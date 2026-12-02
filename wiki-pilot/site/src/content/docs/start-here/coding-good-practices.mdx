@@ -1,0 +1,66 @@
+---
+title: Good Coding Practices for VEX
+description: Practical habits that keep competition robot code readable, safe to test, and easy for teammates to debug in the pits.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Clean code saves matches because any teammate can read, tune, and revert it in 60 seconds between rounds.
+
+## 1. Name units and avoid magic numbers
+
+Put physical units (`Deg`, `In`, `Ms`, `Pct`) directly in constant and parameter names so no one confuses seconds with milliseconds or degrees with inches.
+
+| Avoid | Do this |
+|---|---|
+| `turn(90, 20, 1500);` | `constexpr double kBenchCapPct = 20.0;`<br/>`turnToDegrees(90.0, kBenchCapPct, 1500);` |
+| `wait(0.25, seconds);` mixed with `wait(250, msec);` | Pick one time unit (`msec`) everywhere in C++ |
+
+## 2. Enforce single motor ownership
+
+Only **one** active loop or subsystem function may command a motor at any moment. When two loops write to the same motor, the motor chatters and ignores stops.
+
+- Keep `autonomous()` and `usercontrol()` strictly separate.
+- Remove auto-generated Controller bindings in VEXcode **Devices** if your own C++ loop reads sticks and buttons.
+- Do not command drivetrain motors inside `pre_auton()` or `initialize()`.
+
+## 3. Never starve background tasks
+
+Every `while` loop that polls sticks or waits for a sensor **must** yield CPU time (`10–20 ms`) on every iteration.
+
+```cpp title="VEXcode V5 C++ · yield inside driver loop"
+while (Competition.isEnabled() && Competition.isDriverControl()) {
+  updateDrive();
+  vex::wait(20, vex::msec); // Lets background tasks and Brain UI run
+}
+```
+
+```cpp title="PROS 4 · yield inside driver loop"
+while (true) {
+  updateDrive();
+  pros::delay(10); // Required for odometry, PID, and LLEMU tasks
+}
+```
+
+<Aside type="caution">
+  An empty `while (!sensorReady) {}` busy-loop without a delay or timeout can freeze odometry updates and hang the Brain if a sensor disconnects.
+</Aside>
+
+## 4. Always code explicit stops, limits, and timeouts
+
+- **Neutral & release:** Every held-button motor branch (`if (buttonPressed)`) needs an `else` branch that applies `coast`, `brake`, or `hold` (latched pneumatic toggles are intentionally stateful and flip only on rising edges).
+- **Motion timeout:** Every autonomous drive or turn loop needs a deadline (`timer` or PROS timeout) so a stalled robot stops and advances or aborts cleanly.
+- **Travel bounds:** Clamp lift/arm targets inside measured min/max stops and block outward commands at either limit.
+
+## 5. Split subsystems and keep functions short
+
+Group hardware and control logic by subsystem (`drive`, `intake`, `lift`) instead of putting 400 lines inside `main.cpp`. A helper longer than 30 lines usually wants a smaller helper function.
+
+- Put declarations (`void setIntake(int power);` and `extern pros::Motor intake;`) in `.hpp` headers.
+- Put definitions in `.cpp` files so multiple files can share them without linker errors.
+
+## 6. Change one variable per test and log evidence
+
+1. Keep starting pose, target, speed cap, and battery state steady.
+2. Change **one** setting (such as `kP` or a timeout), rebuild, and record before/after numbers.
+3. Commit or save working milestones with clear notes before trying risky changes. See [Git & GitHub for VEX Teams](/team-workflow/git-for-vex-teams/).

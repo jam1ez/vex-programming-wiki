@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 280" width="840" height="280" role="img" aria-labelledby="pneu-title pneu-desc">
+  <title id="pneu-title">VEX V5 3-Wire ADI Pneumatic Solenoid Wiring and Rising-Edge Control</title>
+  <desc id="pneu-desc">Diagram showing V5 Brain 3-Wire Port A orientation (white signal inward, red center, black ground outward), solenoid valve with manual override check, air cylinder, and rising-edge button toggle logic.</desc>
+  <defs>
+    <pattern id="pneu-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="#e2ddd4"/>
+    </pattern>
+    <marker id="pneu-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#135b55"/>
+    </marker>
+    <style>
+      .hdr { font: 600 12.5px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #161513; }
+      .sub { font: 500 11.5px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #2c2a26; }
+      .code { font: 600 11.5px "IBM Plex Mono", ui-monospace, Menlo, monospace; fill: #135b55; }
+      .rust { font: 600 11.5px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #9b2c20; }
+      .box { fill: #ffffff; stroke: #656057; stroke-width: 1.4; rx: 4; }
+      .ok { fill: #ffffff; stroke: #135b55; stroke-width: 1.4; rx: 4; }
+      .warn { fill: #faecea; stroke: #9b2c20; stroke-width: 1.4; rx: 4; }
+      .edge { fill: none; stroke: #135b55; stroke-width: 1.5; marker-end: url(#pneu-arr); }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="840" height="280" fill="#faf9f6"/>
+  <rect x="0" y="0" width="840" height="280" fill="url(#pneu-grid)"/>
+
+  <rect x="20" y="24" width="224" height="122" class="box"/>
+  <rect x="20" y="24" width="224" height="4" fill="#656057" rx="2"/>
+  <text x="36" y="48" class="hdr">V5 Brain 3-Wire Port A</text>
+  <rect x="38" y="64" width="16" height="16" fill="#ffffff" stroke="#161513" stroke-width="1.2" rx="2"/>
+  <text x="64" y="76" class="sub">White = Signal (inward)</text>
+  <rect x="38" y="88" width="16" height="16" fill="#9b2c20" rx="2"/>
+  <text x="64" y="100" class="sub">Red = +5 V</text>
+  <rect x="38" y="112" width="16" height="16" fill="#161513" rx="2"/>
+  <text x="64" y="124" class="sub">Black = Ground (outward)</text>
+
+  <path d="M 244 85 L 284 85" class="edge"/>
+
+  <rect x="286" y="24" width="244" height="122" class="ok"/>
+  <rect x="286" y="24" width="244" height="4" fill="#135b55" rx="2"/>
+  <text x="302" y="48" class="hdr">Solenoid Driver &amp; Valve</text>
+  <text x="302" y="70" class="sub">• Press manual override button:</text>
+  <text x="312" y="88" class="sub">Moves → air OK (check wire/code)</text>
+  <text x="312" y="106" class="rust">No move → empty tank / kink</text>
+  <text x="302" y="128" class="code">DigitalOut clamp('A', false);</text>
+
+  <path d="M 530 85 L 570 85" class="edge"/>
+
+  <rect x="572" y="34" width="248" height="102" class="box"/>
+  <rect x="572" y="34" width="248" height="4" fill="#656057" rx="2"/>
+  <text x="588" y="58" class="hdr">Pneumatic Cylinder</text>
+  <text x="588" y="78" class="sub">• Regulated ≤ 100 psi</text>
+  <text x="588" y="96" class="sub">• Default false = safe retracted</text>
+  <text x="588" y="114" class="sub">• Check push fittings for hissing</text>
+
+  <rect x="20" y="168" width="448" height="90" class="ok"/>
+  <rect x="20" y="168" width="4" height="90" fill="#135b55" rx="2"/>
+  <text x="38" y="192" class="hdr">Software: Rising-Edge Toggle (Fires Once Per Press)</text>
+  <text x="38" y="214" class="code">if (master.get_digital_new_press(DIGITAL_A)) {</text>
+  <text x="38" y="232" class="code">  clampOpen = !clampOpen; clamp.set_value(clampOpen);</text>
+  <text x="38" y="248" class="code">}</text>
+
+  <rect x="486" y="168" width="334" height="90" class="warn"/>
+  <text x="504" y="192" class="hdr" fill="#9b2c20">Common Bug: Holding Button Cycles</text>
+  <text x="504" y="214" class="sub">Using pressing() instead of new_press() flips</text>
+  <text x="504" y="232" class="sub">the solenoid every 20 ms and drains the tank.</text>
+</svg>

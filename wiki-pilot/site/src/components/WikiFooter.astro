@@ -1,0 +1,73 @@
+---
+import Default from '@astrojs/starlight/components/Footer.astro';
+import catalog from '../quiz/catalog.json';
+
+const { entry } = Astro.locals.starlightRoute;
+const id = entry.id.replace(/\.(md|mdx)$/, '');
+const isLesson = id.startsWith('lessons/') && id !== 'lessons';
+const slug = isLesson ? id.slice('lessons/'.length) : '';
+
+const pathNames: Record<string, string> = {
+  A: 'Path A · New to coding',
+  B: 'Path B · Coding or CCC',
+  C: 'Path C · Blocks to C++',
+  D: 'Path D · C++ or PROS',
+  shared: 'Shared stages',
+};
+
+const sequences = isLesson
+  ? Object.entries(catalog.paths).flatMap(([key, list]) => {
+      const idx = list.indexOf(slug);
+      if (idx === -1) return [];
+      const prevSlug = idx > 0 ? list[idx - 1] : null;
+      const nextSlug = idx < list.length - 1 ? list[idx + 1] : null;
+      const prev = prevSlug
+        ? { href: `/lessons/${prevSlug}/`, title: catalog.lessons[prevSlug as keyof typeof catalog.lessons].title }
+        : null;
+      let next: { href: string; title: string } | null = null;
+      if (nextSlug) {
+        next = { href: `/lessons/${nextSlug}/`, title: catalog.lessons[nextSlug as keyof typeof catalog.lessons].title };
+      } else if (key !== 'shared') {
+        next = {
+          href: '/lessons/driver-and-mechanism-control/',
+          title: `${catalog.lessons['driver-and-mechanism-control'].title} (Shared stage 1)`,
+        };
+      } else {
+        next = { href: '/curriculum/electives/', title: 'Explore electives' };
+      }
+      return [{ label: pathNames[key] ?? key, prev, next }];
+    })
+  : [];
+---
+
+{isLesson && (
+  <nav class="wiki-path-nav" aria-label="Lesson sequence">
+    {sequences.length > 0 ? (
+      <ul class="wiki-path-nav-list" role="list">
+        {sequences.map(({ label, prev, next }) => (
+          <li>
+            <span class="wiki-path-nav-label">{label}</span>
+            <div class="wiki-path-nav-links">
+              {prev && (
+                <span>
+                  Previous: <a href={prev.href}>{prev.title}</a>
+                </span>
+              )}
+              {next && (
+                <span>
+                  Next: <a href={next.href}>{next.title}</a>
+                </span>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="wiki-path-nav-elective">
+        Elective topic · <a href="/curriculum/electives/">Back to Electives</a> · <a href="/lessons/">Browse all lessons</a>
+      </p>
+    )}
+  </nav>
+)}
+
+<Default><slot /></Default>

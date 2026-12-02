@@ -1,0 +1,117 @@
+---
+title: Control Theory & Robot Math
+description: Equations and reference models for discrete PID, feedforward, slew limiting, gearing, heading wrapping, and 2D arc odometry.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Transferable math and control formulas from the Purdue SIGBots Wiki and standard VEX V5 physics. Every formula below works in VEXcode C++ and PROS once units match.
+
+## Drivetrain gearing & linear speed
+
+- **External gear ratio:** `ratio = drivenTeeth / drivingTeeth` (e.g., `48 / 36 = 1.333` for torque/reduction; `36 / 48 = 0.75` for speed-up).
+- **Wheel RPM:** `wheelRPM = cartridgeRPM / ratio` (for a `600 RPM` blue motor driving a `36T → 48T` reduction, `ratio = 48 / 36 = 1.333` and `wheelRPM = 600 / 1.333 = 450 RPM`; a `48T → 36T` speed-up gives `ratio = 0.75` and `800 RPM`).
+- **Linear distance from motor degrees:**
+
+```text
+wheelRevolutions = (motorDegrees / 360.0) / ratio
+distanceInches   = wheelRevolutions * (pi * wheelDiameterInches)
+```
+
+- **Max theoretical robot speed:** `speedInPerSec = (wheelRPM * pi * wheelDiameterInches) / 60.0`.
+
+## Discrete PID, feedforward, and slew limiting
+
+| Term | Discrete formula (sample period `dt`) | Role on the robot |
+|---|---|---|
+| **Error** | `e = target - actual` | Signed distance remaining to target |
+| **Proportional (`P`)** | `kP * e` | Main driving force toward target |
+| **Integral (`I`)** | `kI * integral` (reset on sign flip / capped by anti-windup) | Eliminates steady-state friction or gravity sag |
+| **Derivative (`D`)** | `kD * (e - prevError) / dt` | Opposes fast approach to damp overshoot |
+| **Feedforward (`FF`)** | `kS * sign(vel) + kV * targetVel + kG` | Predicts voltage needed to overcome friction (`kS`), cruise (`kV`), or hold a lift (`kG`) |
+
+### Slew rate limiting
+
+Slew limiting caps how fast motor command `u` can change in a single tick (`maxStep`), preventing wheel slip at launch and reducing odometry error:
+
+```cpp title="C++17 · slew rate limiter helper"
+#include <algorithm>
+
+double applySlew(double requested, double previous, double maxStepPerTick) {
+  double delta = std::clamp(requested - previous, -maxStepPerTick, maxStepPerTick);
+  return previous + delta;
+}
+```
+
+## Shortest wrapped heading error
+
+When tracking absolute field heading `[0°, 360°)`, normalize error into `[-180°, +180°]` so crossing `359° → 1°` yields `+2°` instead of `-358°`:
+
+```cpp title="C++17 · shortest wrapped heading error"
+#include <cmath>
+
+double wrapErrorDeg(double targetDeg, double currentDeg) {
+  double err = std::fmod(targetDeg - currentDeg, 360.0);
+  if (err > 180.0) err -= 360.0;
+  if (err < -180.0) err += 360.0;
+  return err;
+}
+```
+
+## 2D tracking-wheel arc odometry
+
+Dead-reckoning tracks robot pose `(x, y, theta)` by integrating encoder deltas (`deltaL`, `deltaR`, `deltaS`) alongside IMU heading change `deltaTheta` relative to the robot's physical **tracking center**:
+
+![Tracking center axes and perpendicular wheel offsets sL, sR, and sS on a VEX chassis.](/figures/blrs-odom-tracking-center.png)
+
+Odometry tracking-center layout adapted from [Purdue SIGBots BLRS-Wiki Odometry](https://wiki.purduesigbots.com/software/odometry) ([CC BY-SA 2.0 notice](/figures/blrs-wiki-CC-BY-SA-2.0.txt)).
+
+![2D arc odometry diagram showing circular path, chord displacement vector localX and localY, and midpoint heading rotation.](/figures/odom-arc-model.svg)
+
+- **When `deltaTheta == 0` (straight segment):** `localX = deltaS`, `localY = deltaR`.
+- **When `deltaTheta != 0` (turning arc):** project the chord length across `deltaTheta / 2` to avoid drift on curves:
+
+```text
+localX = 2 * sin(deltaTheta / 2) * (deltaS / deltaTheta + sS)
+localY = 2 * sin(deltaTheta / 2) * (deltaR / deltaTheta + sR)
+```
+
+Then rotate `(localX, localY)` into global field coordinates using the midpoint orientation `avgTheta = prevTheta + deltaTheta / 2`.
+
+<Aside type="note">
+  Libraries such as LemLib v0.5.6 compute these arc updates automatically in a 10 ms background task once your wheel diameters and offsets (`sL`, `sR`, `sS`) are calibrated. See [Tracking-Wheel Calibration](/lessons/tracking-wheel-calibration/).
+</Aside>
+
+## Flywheel & velocity control (Bang-Bang & TBH)
+
+Standard position PID works poorly for high-inertia flywheels because velocity control needs a non-zero steady-state voltage even when error is zero, braking backward strains gears/ratchets, and raw RPM noise spikes `kD`. Two standard VEX velocity controllers solve this:
+
+![Comparison of Bang-Bang sawtooth RPM oscillation versus smooth Take-Back-Half velocity settling and shot recovery.](/figures/flywheel-tbh-bangbang.svg)
+
+- **Bang-Bang:** Commands full voltage (`12,000 mV`) below `targetRPM` and `0` (or a low coast/cruise voltage) above `targetRPM`. Fast recovery after a shot, but creates a sawtooth RPM ripple.
+- **Take-Back-Half (TBH):** Integrates velocity error with gain `kI`. Whenever error crosses zero (overshoot or undershoot), it averages the output with the last crossing value `tbh` so the flywheel converges onto steady-state cruise voltage without `kD` jitter. (Teams often pre-seed `tbh` from an open-loop voltage table for faster initial spin-up.)
+
+```cpp title="C++17 · Take-Back-Half (TBH) flywheel velocity controller (illustrative)"
+#include <algorithm>
+
+struct TbhState {
+  double output = 0.0;
+  double tbh = 0.0;
+  double prevError = 0.0;
+};
+
+double stepTbh(TbhState& s, double targetRpm, double measuredRpm, double kI) {
+  double error = targetRpm - measuredRpm;
+  s.output = std::clamp(s.output + kI * error, 0.0, 12000.0);
+
+  // When error crosses zero, average output with saved tbh value
+  if ((error > 0.0 && s.prevError < 0.0) || (error < 0.0 && s.prevError > 0.0)) {
+    s.output = 0.5 * (s.output + s.tbh);
+    s.tbh = s.output;
+  }
+  s.prevError = error;
+  return s.output; // Millivolts [0, 12000]
+}
+```
+
+Sources: [Purdue SIGBots PID Controller](https://wiki.purduesigbots.com/software/control-algorithms/pid-controller) · [Purdue SIGBots Feedforward](https://wiki.purduesigbots.com/software/control-algorithms/feedforward) · [Purdue SIGBots Odometry](https://wiki.purduesigbots.com/software/odometry) · [Purdue SIGBots Flywheel Velocity Control](https://wiki.purduesigbots.com/software/control-algorithms/flywheel-velocity-control) · [Purdue SIGBots TBH Controller](https://wiki.purduesigbots.com/software/control-algorithms/take-back-half-tbh-controller)

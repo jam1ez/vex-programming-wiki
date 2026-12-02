@@ -1,0 +1,208 @@
+{
+  "paths": {
+    "A": [
+      "first-blocks-program",
+      "sequence-blocks-actions",
+      "blocks-loops-and-sensors",
+      "blocks-to-cpp-translation"
+    ],
+    "B": [
+      "vex-toolchain-and-deploy",
+      "configure-vex-hardware",
+      "controller-and-sensor-inputs",
+      "ccc-to-vex-template"
+    ],
+    "C": [
+      "blocks-to-cpp-translation",
+      "cpp-types-loops-and-units",
+      "cpp-devices-and-sensors",
+      "port-controller-and-mechanisms",
+      "cpp-functions-and-build-errors",
+      "cpp-headers-and-parallel-tasks",
+      "port-blocks-autonomous"
+    ],
+    "D": [
+      "diagnose-robot-configuration",
+      "hardware-telemetry-diagnostics",
+      "vexcode-to-pros-migration",
+      "read-and-modify-team-project",
+      "cpp-classes-and-pointers-for-vex",
+      "verify-competition-modes",
+      "diagnose-motion-from-logs"
+    ],
+    "shared": [
+      "driver-and-mechanism-control",
+      "first-match-autonomous",
+      "sensor-feedback",
+      "pid-tuning-lab",
+      "match-ready-routine",
+      "team-code-handoff"
+    ]
+  },
+  "lessons": {
+    "first-blocks-program": {
+      "title": "First Blocks Program",
+      "prerequisites": "No coding experience. Locate the Brain’s numbered ports and the project Stop control with a mentor."
+    },
+    "ccc-to-vex-template": {
+      "title": "CCC-to-VEX Competition Template",
+      "prerequisites": "Read a C++ function, condition and loop. Know how to deploy to the Brain, match devices to ports, and read controller input."
+    },
+    "pid-tuning-lab": {
+      "title": "PID Tuning Lab",
+      "prerequisites": "Complete Sensor Feedback or demonstrate inertial calibration, signed error, and a safe timeout. Use a repeatable test start and a project that disables correctly."
+    },
+    "sequence-blocks-actions": {
+      "title": "Sequence Drive, Turn, and Mechanism Actions",
+      "prerequisites": "First Blocks Program and a configured drivetrain."
+    },
+    "blocks-loops-and-sensors": {
+      "title": "Use Loops, Conditions, and Sensors",
+      "prerequisites": "Sequence Drive, Turn, and Mechanism Actions and one configured sensor."
+    },
+    "blocks-to-cpp-translation": {
+      "title": "Translate a Routine to C++ and Extract Functions",
+      "prerequisites": "A working Blocks routine and access to a VEXcode V5 C++ project."
+    },
+    "vex-toolchain-and-deploy": {
+      "title": "Set Up VEXcode and Deploy to the Brain",
+      "prerequisites": "A V5 Brain, data cable, approved slot and local VEXcode V5 editor."
+    },
+    "configure-vex-hardware": {
+      "title": "Configure VEX Hardware",
+      "prerequisites": "Be able to deploy and stop a V5 project."
+    },
+    "controller-and-sensor-inputs": {
+      "title": "Read Controller and Sensor Inputs",
+      "prerequisites": "A configured V5 Controller and a sensor. Know how to deploy and stop a project."
+    },
+    "port-controller-and-mechanisms": {
+      "title": "Port Controller and Mechanism Mappings",
+      "prerequisites": "Translate a Routine to C++ and Extract Functions. Bring a working Blocks controller mapping."
+    },
+    "cpp-functions-and-build-errors": {
+      "title": "Extract C++ Functions and Fix Build Errors",
+      "prerequisites": "Read a small C++ routine and build a local practice copy."
+    },
+    "port-blocks-autonomous": {
+      "title": "Port Blocks Autonomous",
+      "prerequisites": "A working Blocks autonomous, a configured C++ project and a competition switch or practice field control."
+    },
+    "diagnose-robot-configuration": {
+      "title": "Diagnose Robot Configuration",
+      "prerequisites": "An existing team project and a practice robot with its hardware available for inspection."
+    },
+    "read-and-modify-team-project": {
+      "title": "Read and Modify a Team Project",
+      "prerequisites": "Know the project’s active language, framework and how to build a practice copy."
+    },
+    "verify-competition-modes": {
+      "title": "Verify Competition Modes",
+      "prerequisites": "A known-good competition project, configured training robot and practice field control or competition switch."
+    },
+    "diagnose-motion-from-logs": {
+      "title": "Diagnose Motion from Logs",
+      "prerequisites": "A repeatable start pose and a log containing time, target, measured motion and command."
+    },
+    "driver-and-mechanism-control": {
+      "title": "Driver and Mechanism Control",
+      "prerequisites": "A verified competition project, correct motor directions and a safe test mechanism."
+    },
+    "first-match-autonomous": {
+      "title": "First Match Autonomous",
+      "prerequisites": "Verified competition mode behavior and safe movement commands."
+    },
+    "sensor-feedback": {
+      "title": "Sensor Feedback",
+      "prerequisites": "First Match Autonomous and access to a calibrated encoder or inertial sensor."
+    },
+    "match-ready-routine": {
+      "title": "Match-Ready Routine",
+      "prerequisites": "Repeatable autonomous, driver control, measured turning behavior and a competition test setup."
+    },
+    "team-code-handoff": {
+      "title": "Team Code Handoff",
+      "prerequisites": "A match-ready routine and a known-good code revision or dated copy."
+    },
+    "pros-motion-workshop": {
+      "title": "PROS Motion Workshop",
+      "prerequisites": "Verify competition modes, sensor feedback and tuning. Know your installed kernel and motion library."
+    },
+    "lemlib-project-conventions": {
+      "title": "LemLib Project Structure and Library Conventions",
+      "prerequisites": "Pointers, References, and Subsystem Classes for VEX and Clean Architecture & Multitasking."
+    },
+    "lemlib-drivecode-conventions": {
+      "title": "LemLib Drive Code and Driver Control Conventions",
+      "prerequisites": "Driver and Mechanism Control and PROS Motion Workshop."
+    },
+    "lemlib-auton-patterns": {
+      "title": "LemLib Autonomous Code Patterns and Library Usage",
+      "prerequisites": "PROS Motion Workshop and Odometry and Path Following."
+    },
+    "tracking-wheel-calibration": {
+      "title": "Tracking-Wheel Calibration",
+      "prerequisites": "Sensor Feedback and encoder signs verified on a tracking-wheel chassis."
+    },
+    "odometry-and-path-following": {
+      "title": "Odometry and Path Following",
+      "prerequisites": "Sensor Feedback and the PROS Motion Workshop or equivalent. Calibrate tracking wheels where fitted."
+    },
+    "motion-chaining-and-boomerang": {
+      "title": "Motion Chaining & Boomerang Control",
+      "prerequisites": "PROS Motion Workshop and (for LemLib lateral poses) Odometry and Path Following."
+    },
+    "pure-pursuit-and-path-generation": {
+      "title": "Pure Pursuit & Path.Jerryio Workflow",
+      "prerequisites": "Tracking-Wheel Calibration and Odometry and Path Following."
+    },
+    "distance-wall-resets-and-mcl": {
+      "title": "Distance-Sensor Wall Resets & MCL",
+      "prerequisites": "Odometry and Path Following and a rigidly mounted V5 Distance Sensor."
+    },
+    "lift-position-control": {
+      "title": "Lift Position Control",
+      "prerequisites": "Sensor Feedback and PID Tuning Lab or equivalent evidence. Verify position and sensor sign on a safely supported mechanism."
+    },
+    "optical-sorting-and-intake": {
+      "title": "Optical Color Sorting & Intake FSM",
+      "prerequisites": "Driver and Mechanism Control and a V5 Optical Sensor mounted along the intake path."
+    },
+    "clean-architecture-and-multitasking": {
+      "title": "Clean Architecture & Multitasking",
+      "prerequisites": "Read and Modify a Team Project and basic C++ header/source separation."
+    },
+    "brain-screen-selector-and-telemetry": {
+      "title": "Brain Screen Auton Selector & Telemetry",
+      "prerequisites": "Verify Competition Modes and Match-Ready Routine."
+    },
+    "full-auton-and-skills-architecture": {
+      "title": "Full 15s Autonomous & Skills Architecture",
+      "prerequisites": "Match-Ready Routine, Motion Chaining & Boomerang Control, Optical Color Sorting & Intake FSM, and Clean Architecture & Multitasking."
+    },
+    "cpp-types-loops-and-units": {
+      "title": "C++ Types, Loops, Conditionals, and Units",
+      "prerequisites": "Translate a Routine to C++ and Extract Functions or basic VEXcode C++ reading."
+    },
+    "cpp-devices-and-sensors": {
+      "title": "Configure MotorGroups and Sensors in C++",
+      "prerequisites": "C++ Types, Loops, Conditionals, and Units and access to a V5 Brain Devices screen."
+    },
+    "cpp-headers-and-parallel-tasks": {
+      "title": "Parallel Actions and Multi-File C++",
+      "prerequisites": "Extract C++ Functions and Fix Build Errors."
+    },
+    "hardware-telemetry-diagnostics": {
+      "title": "Hardware Health and Telemetry Diagnostics",
+      "prerequisites": "Diagnose Robot Configuration with verified motor ports and directions."
+    },
+    "vexcode-to-pros-migration": {
+      "title": "Migrate from VEXcode C++ to PROS 4",
+      "prerequisites": "Experience writing VEXcode V5 C++ and a local VS Code + PROS CLI installation."
+    },
+    "cpp-classes-and-pointers-for-vex": {
+      "title": "Pointers, References, and Subsystem Classes for VEX",
+      "prerequisites": "Read and Modify a Team Project and basic C++ functions/headers."
+    }
+  }
+}

@@ -1,0 +1,108 @@
+---
+title: Pure Pursuit & Path.Jerryio Workflow
+description: Design smooth autonomous splines in Path.Jerryio, export LemLib static assets, and tune lookahead for chassis.follow().
+lesson:
+  stage: Elective · Pathing & Localization
+  minutes: 40
+  toolchain: PROS 4 · LemLib v0.5.6 + Path.Jerryio
+  hardware: Robot check · offline practice
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+**Hardware** — Odometry-calibrated V5 competition drivetrain running LemLib v0.5.6, marked field tiles, and a computer with a web browser (`path.jerryio.com`) for generating `.txt` path assets.
+
+## Goal
+
+Generate a waypoint spline in **Path.Jerryio**, load it safely via LemLib's `ASSET(...)` macro from `static/`, and tune `lookahead` in `chassis.follow()` so the robot tracks curves without oscillating or cutting corners.
+
+## Prerequisites
+
+Complete [Tracking-Wheel Calibration](/lessons/tracking-wheel-calibration/) and [Odometry and Path Following](/lessons/odometry-and-path-following/).
+
+## Safety and setup
+
+- Match your robot's **physical starting `(x, y, theta)`** exactly to the **first waypoint** in Path.Jerryio before testing.
+- Cap initial path test speed (`maxSpeed` in Jerryio or `40–60` on first runs) and keep a partner holding the competition disable switch.
+- Never place `.txt` paths anywhere other than the PROS project's `static/` directory.
+
+## Worked example
+
+### Generating and importing a path
+
+<Steps>
+
+1. **Set format to LemLib in Path.Jerryio.**
+   Open [path.jerryio.com](https://path.jerryio.com) and confirm the LemLib format option (for example **LemLib v0.4/v0.5**) in the format menu so exported coordinates use inches (`-72` to `+72`) and LemLib's `x, y, speed` columns.
+
+2. **Place waypoints and speed limits.**
+   Set waypoint 0 at your physical starting pose (e.g. `(-48, -24)`), add smooth curve points toward your goal/rings, and lower speed on tight turns.
+
+3. **Export into `static/`.**
+   Save the file (for example `red_awp.txt`) directly inside `<pros-project>/static/red_awp.txt`.
+
+4. **Load with `ASSET(...)` (periods become underscores).**
+   C++ identifiers cannot contain `.`, so `red_awp.txt` is referenced in code as `ASSET(red_awp_txt);`.
+
+</Steps>
+
+<Aside type="caution">
+  If `pros make` reports `undefined reference to _binary_static_...`, verify the `.txt` file is saved inside `static/` at the project root and that every `.` in the filename became `_` inside `ASSET(...)`.
+</Aside>
+
+### Tuning `chassis.follow()` lookahead
+
+![Pure Pursuit diagram showing curved waypoint path, lookahead circle of radius L, forward intersection target, and signed curvature steering.](/figures/pure-pursuit-lookahead.svg)
+
+```cpp title="PROS 4 + LemLib v0.5.6 · Path.Jerryio Pure Pursuit routine"
+#include "main.h"
+#include "lemlib/api.hpp"
+
+// Loads static/red_awp.txt (period replaced by underscore)
+ASSET(red_awp_txt);
+
+void runPurePursuitAuton() {
+  // Match physical starting pose to Waypoint 0 in Path.Jerryio
+  chassis.setPose(-48.0f, -24.0f, 90.0f);
+
+  // follow(asset, lookaheadInches, timeoutMs, forwards = true, async = true)
+  chassis.follow(red_awp_txt, 14.0f, 4000, true);
+  chassis.waitUntil(22.0f);     // Trigger intake 22 inches along the path
+  intake.move(127);
+  chassis.waitUntilDone();
+}
+```
+
+| `lookahead` setting | Path behavior | Symptom when wrong |
+|---|---|---|
+| **Too small (`6–9 in`)** | Tracks waypoints tightly | Chassis wiggles left/right along straight lines |
+| **Balanced (`12–16 in`)** | Smooth curves and clean exit | Follows path smoothly at target speed |
+| **Too large (`20+ in`)** | Cuts across corners early | Clips obstacles or misses intermediate game pieces |
+
+## Practice task
+
+1. Create a gentle S-curve in Path.Jerryio (`~48 in` long), export to `static/practice_curve.txt`, and build cleanly.
+2. Run the path from a taped start pose at `lookahead = 10.0f` and `lookahead = 18.0f` (`maxSpeed <= 60` in Jerryio).
+3. Measure actual end pose and note where each lookahead oscillates or cuts inside the curve.
+
+### Graded drills
+
+| Level | Drill | Pass criteria |
+|---|---|---|
+| Warmup | Create a `~48 in` S-curve in Path.Jerryio and export it to `static/`. | The project builds cleanly with the `ASSET(...)` file loaded. |
+| Match | Run the path at `lookahead = 10.0f` and `18.0f` from the same taped start. | The end pose and the behavior on each curve are recorded for both values. |
+| Challenge | Choose a lookahead between the two and justify it from your trials. | The chosen value tracks the curve without visible oscillation or corner cutting. |
+
+## Completion check
+
+- Show the Path.Jerryio file in `static/`, a clean PROS build, and repeatable runs at two lookahead values.
+- Explain why starting pose mismatch ruins Pure Pursuit even when odometry is calibrated.
+- Mark **Pure Pursuit & Path.Jerryio Workflow** passed in the current session.
+
+## Robot-free option
+
+Export a 4-waypoint Path.Jerryio `.txt` file, inspect the CSV columns (`x, y, speed`), write the matching `ASSET(...)` and `chassis.follow(...)` call, and predict how a `10 in` vs `18 in` lookahead circle intersects a `90°` bend.
+
+## Sources and version notes
+
+[LemLib v0.5.6 Pure Pursuit](https://lemlib.readthedocs.io/en/v0.5.6/tutorials/7_pure_pursuit.html) · [Purdue SIGBots Basic Pure Pursuit](https://wiki.purduesigbots.com/software/control-algorithms/basic-pure-pursuit)

@@ -1,0 +1,21 @@
+---
+const entries = [
+  { code: 'Path A', title: 'New to coding', tool: 'VEXcode Blocks', detail: 'Build a short Blocks program and make one motor start and stop.', link: '/lessons/first-blocks-program/' },
+  { code: 'Path B', title: 'Coding or CCC', tool: 'VEXcode C++', detail: 'Set up the Brain, then turn familiar functions into a competition project.', link: '/lessons/vex-toolchain-and-deploy/' },
+  { code: 'Path C', title: 'VEX Blocks experience', tool: 'Blocks to C++', detail: 'Port a routine you know and keep its controls and autonomous behavior.', link: '/lessons/blocks-to-cpp-translation/' },
+  { code: 'Path D', title: 'VEX C++ or PROS', tool: 'PROS + LemLib or EZ-Template', detail: 'Audit ports and reversal, verify competition modes, and tune from measured logs.', link: '/lessons/diagnose-robot-configuration/' },
+];
+---
+
+<ol class="wiki-path-list" role="list">
+  {entries.map(({ code, title, tool, detail, link }) => (
+    <li>
+      <span class="wiki-path-code">{code}</span>
+      <div class="wiki-path-main">
+        <a class="wiki-path-title" href={link}>{title}</a>
+        <p class="wiki-path-detail">{detail}</p>
+      </div>
+      <span class="wiki-path-tool">{tool}</span>
+    </li>
+  ))}
+</ol>

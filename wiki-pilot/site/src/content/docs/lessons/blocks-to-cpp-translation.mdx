@@ -1,0 +1,136 @@
+---
+title: Translate a Routine to C++ and Extract Functions
+description: Port a known Blocks routine without changing its ordering, units or stop behavior.
+lesson:
+  stage: Entry A/C · Blocks to C++
+  minutes: 35
+  toolchain: VEXcode V5 C++
+  hardware: Robot check · offline practice
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+**Hardware** — V5 Brain with a supported practice chassis or an unloaded motor named `Motor1`. Match its Smart Port, direction, and cartridge to your Blocks project.
+
+## Goal
+
+Reproduce a known Blocks behavior in C++, then extract the repeated motion into a function with a meaningful parameter.
+
+## Prerequisites
+
+A working Blocks routine, basic statement reading, and a VEXcode V5 C++ project that downloads successfully. Keep [C++ Essentials for VEX](/toolchains/cpp-essentials-for-vex/) and the [VEX Programming Glossary](/start-here/glossary/) open as quick references.
+
+## Safety and setup
+
+Stop the project while editing. Make an independent practice copy, confirm the program slot, and use a supported fixture at low speed.
+
+## Worked example
+
+### Blocks to C++ quick equivalence table
+
+![Visual VEXcode V5 Blocks stack mapped line-for-line to VEXcode V5 C++ statements.](/figures/vexcode-blocks-vs-cpp.png)
+
+Use this translation key when moving from VEXcode Blocks to VEXcode C++:
+
+| Concept | VEXcode V5 Blocks | VEXcode V5 C++ |
+|---|---|---|
+| **Variable** | `set [speedPct] to (15)` | `int speedPct = 15;` |
+| **Condition** | `if <...> then ... else ...` | `if (...) { ... } else { ... }` |
+| **Counted loop** | `repeat (4)` | `for (int i = 0; i < 4; ++i) { ... }` |
+| **Sensor wait** | `wait until <condition>` | `while (!condition) { vex::wait(20, vex::msec); }` |
+| **Timed wait** | `wait (0.2) seconds` | `vex::wait(200, vex::msec);` |
+| **Motor spin/stop** | `spin [Motor1] [forward]`, `stop [Motor1]` | `Motor1.spin(vex::forward, 15, vex::percent);`, `Motor1.stop(vex::brake);` |
+| **Reusable block** | `define pulse (durationMs)` (**My Block**) | `void pulseMotor(int durationMs) { ... }` |
+| **Match mode** | `when autonomous` / `when driver control` | `void autonomous()` / `void usercontrol()` |
+
+### Side-by-side routine and extracted helper
+
+In Blocks, a **My Block** named `pulse` sets velocity, spins, waits, and stops. In C++, declare the helper function above the callback that calls it and convert seconds (`0.2 s`) into milliseconds (`200 msec`) consistently.
+
+<Tabs syncKey="vexcode-mode">
+  <TabItem label="VEXcode C++">
+```cpp title="VEXcode V5 C++ · generated Motor1 device"
+void pulseMotor(int durationMs) {
+  Motor1.spin(vex::forward, 15, vex::percent);
+  vex::wait(durationMs, vex::msec);
+  Motor1.stop(vex::brake);
+}
+
+void runPracticeSequence() {
+  pulseMotor(200);
+  vex::wait(300, vex::msec);
+  pulseMotor(400);
+}
+```
+  </TabItem>
+  <TabItem label="VEXcode Blocks">
+```text title="VEXcode V5 Blocks · My Block pulse(durationSec)"
+define pulse (durationSec)
+  set [Motor1] velocity to (15) [%]
+  set [Motor1] stopping to [brake]
+  spin [Motor1] [forward]
+  wait (durationSec) seconds
+  stop [Motor1]
+
+when started
+  pulse (0.2)
+  wait (0.3) seconds
+  pulse (0.4)
+```
+  </TabItem>
+</Tabs>
+
+Call `runPracticeSequence()` in one explicit bench test or from a competition `autonomous()` callback after supervised preflight.
+
+<details>
+<summary>Check your prediction: what happens if you write vex::wait(200, vex::sec) by mistake?</summary>
+
+The motor would spin for `200` seconds instead of `200` milliseconds (`0.2 s`), because C++ requires matching the unit argument (`vex::msec` vs. `vex::sec`) explicitly.
+
+</details>
+
+## Practice task
+
+1. **Warmup:** Write the action order and time units for a routine you trust and port one action at a time into C++.
+2. **Match:** Replace two repeated actions with a parameterized `pulseMotor(int durationMs)` helper, change one duration, and predict the result before running.
+3. **Challenge:** Add a second parameter (`int speedPct`) so forward and slower reverse pulses reuse the exact same function.
+
+### Graded check-your-work drills
+
+<details>
+<summary>Warmup drill: convert a 1.5 s Blocks wait and 25% velocity into VEXcode C++</summary>
+
+`Motor1.spin(vex::forward, 25, vex::percent); vex::wait(1500, vex::msec); Motor1.stop(vex::brake);`
+
+</details>
+
+<details>
+<summary>Match drill: translate a Blocks <code>repeat (3)</code> pulse stack into a C++ <code>for</code> loop</summary>
+
+```cpp
+for (int i = 0; i < 3; ++i) {
+  pulseMotor(250);
+  vex::wait(200, vex::msec);
+}
+```
+
+</details>
+
+<details>
+<summary>Common mistake: why does <code>Motor1</code> stay on forever after a ported move?</summary>
+
+In Blocks, `spin for (1) turns` stops automatically at the end, whereas `spin (forward)` runs indefinitely until `Motor1.stop(vex::brake)` is explicitly called.
+
+</details>
+
+## Completion check
+
+Show the two versions executing the same sequence on the practice setup. Explain which code corresponds to each block. Change one behavior independently and point to the argument controlling it. Continue to [C++ Types, Loops, Conditionals, and Units](/lessons/cpp-types-loops-and-units/) (Path C) or [Driver and Mechanism Control](/lessons/driver-and-mechanism-control/) (after completing Entry Path A; Path A graduates should also review [Configure VEX Hardware](/lessons/configure-vex-hardware/) and [Verify Competition Modes](/lessons/verify-competition-modes/) before running on a competition switch).
+
+## Robot-free option
+
+Trace the function calls with a timeline and build the C++ project locally if the SDK is available. The final behavior comparison needs the physical setup.
+
+## Sources and version notes
+
+VEXcode V5 C++ editor reference. See the [VEXcode reference](/toolchains/vexcode/) for full motor and callback syntax. [VEXcode motor commands](https://api.vex.com/v5/home/cpp/Motors_and_MotorControllers/motor_and_motor_group.html)

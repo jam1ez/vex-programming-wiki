@@ -1,0 +1,400 @@
+---
+import bank from '../quiz/questions.json';
+---
+
+<div class="placement" data-placement-quiz>
+  <p>
+    Pick the two descriptions that fit you, then answer the practical questions to get a starting lesson.
+    Your answers and checkpoint marks save in this browser only. No account is needed, and nothing is sent anywhere.
+    <a href="/curriculum/entry-paths/">Skip the quiz and browse the four entry paths</a>.
+  </p>
+  <noscript><p>Enable JavaScript to run the quiz, or <a href="/curriculum/entry-paths/">browse the four entry paths</a>.</p></noscript>
+
+  <p class="sr-only" data-quiz-live role="status" aria-live="polite" aria-atomic="true"></p>
+
+  <form autocomplete="off" data-quiz-form>
+    <div>
+      <h2>Step 1 of 2 · Your experience</h2>
+      {bank.openers.map(({ id, prompt, hint, choices }) => (
+        <fieldset data-question={id} aria-describedby={`${id}-hint`}>
+          <legend>{prompt}</legend>
+          <p class="quiz-hint" id={`${id}-hint`}>{hint}</p>
+          {choices.map(([value, label]) => (
+            <label class="quiz-choice">
+              <input type="radio" name={id} value={value} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </fieldset>
+      ))}
+      <p class="quiz-step-notice" data-step-notice hidden>
+        <span data-step-notice-text></span>{' '}
+        <a href="#quiz-practical">Jump to Step 2</a>
+      </p>
+    </div>
+
+    <section id="quiz-practical" data-practical hidden>
+      <h2 data-route-title tabindex="-1"></h2>
+      <p class="quiz-hint">Answer every question. Choose “Not sure yet” if you want to practice the skill.</p>
+      <p class="quiz-progress" data-quiz-progress></p>
+      <div data-question-list></div>
+      <p class="quiz-error" data-quiz-error role="alert" hidden></p>
+      <div class="quiz-actions">
+        <button class="quiz-button" type="submit" aria-disabled="true">Show my starting lesson</button>
+        <button class="quiz-button secondary" type="button" data-quiz-reset>Restart quiz</button>
+      </div>
+    </section>
+  </form>
+
+  <section data-results hidden aria-labelledby="placement-results">
+    <h2 id="placement-results" tabindex="-1">Your placement</h2>
+    <div data-recommendation></div>
+    <h3>Skill results</h3>
+    <ul class="skills" data-skill-results role="list"></ul>
+    <h3>Skills to revisit</h3>
+    <div data-revisit></div>
+    <div class="quiz-actions">
+      <button class="quiz-button secondary" type="button" data-quiz-reset>Restart quiz</button>
+    </div>
+  </section>
+
+  <section class="checkpoint-panel" aria-labelledby="quiz-checkpoints">
+    <h2 id="quiz-checkpoints">Lesson checkpoints</h2>
+    <p>Open a lesson to see what counts as a pass. Mark it here after you complete the check.</p>
+    <label for="checkpoint-lesson">Choose a lesson</label>
+    <select id="checkpoint-lesson" autocomplete="off" data-checkpoint-picker>
+      <option value="">Select a lesson</option>
+    </select>
+    <div class="checkpoint-actions">
+      <a data-checkpoint-link target="_blank" rel="noopener" hidden>Open completion check (opens in new tab)</a>
+      <button class="quiz-button" type="button" data-checkpoint-action disabled>Mark checkpoint passed</button>
+    </div>
+    <p class="quiz-hint" data-checkpoint-status role="status" aria-live="polite" aria-atomic="true"></p>
+    <ul data-passed-list hidden></ul>
+  </section>
+
+  <section class="checkpoint-panel" aria-labelledby="quiz-progress-code">
+    <h2 id="quiz-progress-code">Back up or share your progress</h2>
+    <p>
+      Clearing browser data, using a different device, or signing out of a shared school computer can erase saved progress.
+      Copy your progress code to keep a backup, or give it to your coach. Paste a code and load it to restore progress on any device.
+    </p>
+    <label for="progress-code">Progress code</label>
+    <textarea id="progress-code" rows="3" spellcheck="false" autocomplete="off" data-progress-code></textarea>
+    <div class="checkpoint-actions">
+      <button class="quiz-button" type="button" data-progress-copy>Copy my progress code</button>
+      <button class="quiz-button secondary" type="button" data-progress-load>Load pasted code</button>
+      <button class="quiz-button secondary" type="button" data-progress-clear>Clear saved progress</button>
+    </div>
+    <p class="quiz-hint">Loading a code replaces the checkpoint marks and quiz answers saved in this browser.</p>
+    <p class="quiz-hint" data-progress-status role="status" aria-live="polite" aria-atomic="true"></p>
+  </section>
+</div>
+
+<script>
+  import '../quiz/browser.js';
+</script>
+
+<style>
+  .placement {
+    max-inline-size: 47rem;
+  }
+
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .placement form,
+  .placement section {
+    margin-block-start: 2rem;
+  }
+
+  .placement :global(fieldset) {
+    margin: 1.25rem 0 0;
+    padding: 1rem 1.15rem 1.15rem;
+    min-inline-size: 0;
+    border: 1px solid var(--wiki-border-control);
+    border-radius: var(--wiki-radius);
+    background: var(--wiki-surface);
+  }
+
+  .placement :global(legend) {
+    padding-inline: 0.4rem;
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+
+  .placement :global(.quiz-hint),
+  .placement .quiz-progress {
+    font-size: 0.9375rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  .placement .quiz-progress {
+    font-family: var(--sl-font-mono);
+    font-size: 0.875rem;
+    margin-block: 0.5rem 0;
+  }
+
+  .placement .quiz-step-notice:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+    align-items: baseline;
+    margin-block-start: 1rem;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid var(--sl-color-accent);
+    border-radius: var(--wiki-radius);
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-white);
+    font-size: 0.9375rem;
+  }
+
+  .placement .quiz-step-notice a {
+    font-weight: 600;
+  }
+
+  .placement .quiz-error {
+    margin-block-start: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--wiki-rust);
+    border-inline-start-width: 0.25rem;
+    border-radius: var(--wiki-radius);
+    background: var(--wiki-rust-bg);
+    color: var(--wiki-rust);
+    font-weight: 600;
+  }
+
+  .placement label,
+  .placement :global(.quiz-choice) {
+    cursor: pointer;
+  }
+
+  .placement :global(.quiz-choice) {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    min-block-size: 2.75rem;
+    margin-block-start: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--wiki-border-rule);
+    border-radius: var(--wiki-radius);
+    background: var(--sl-color-bg);
+  }
+
+  .placement :global(.quiz-choice:hover) {
+    border-color: var(--wiki-border-control);
+  }
+
+  .placement :global(.quiz-choice:has(input:focus-visible)) {
+    outline: 2px solid var(--wiki-focus);
+    outline-offset: 2px;
+  }
+
+  .placement :global(.quiz-choice:has(input:checked)) {
+    border-color: var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-white);
+  }
+
+  .placement :global(input) {
+    margin: 0.2rem 0 0;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    flex: none;
+    accent-color: var(--sl-color-accent);
+  }
+
+  .placement :global(pre) {
+    margin-block: 0.75rem;
+    padding: 0.9rem;
+    border: 1px solid var(--wiki-border-rule);
+    border-radius: var(--wiki-radius);
+    background: var(--sl-color-bg-nav);
+    overflow-x: auto;
+  }
+
+  .placement :global(pre:focus-visible),
+  .placement :global(h2:focus) {
+    outline: 2px solid var(--wiki-focus);
+    outline-offset: 2px;
+  }
+
+  .quiz-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-block-start: 1.25rem;
+  }
+
+  .placement textarea {
+    display: block;
+    inline-size: 100%;
+    margin-block-start: 0.35rem;
+    padding: 0.5rem 0.75rem;
+    font-family: var(--sl-font-mono);
+    font-size: 0.875rem;
+    color: var(--sl-color-white);
+    background: var(--wiki-surface);
+    border: 1px solid var(--wiki-border-control);
+    border-radius: var(--wiki-radius);
+    word-break: break-all;
+    resize: vertical;
+  }
+
+  .placement textarea:focus-visible {
+    outline: 2px solid var(--wiki-focus);
+    outline-offset: 2px;
+  }
+
+  .placement .quiz-button,
+  .placement select {
+    font: inherit;
+    min-block-size: 2.75rem;
+    border-radius: var(--wiki-radius);
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--wiki-border-control);
+  }
+
+  .placement select {
+    appearance: none;
+    display: block;
+    inline-size: min(100%, 29rem);
+    margin-block-start: 0.35rem;
+    color: var(--sl-color-white);
+    background-color: var(--wiki-surface);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23f5f7fa' stroke-width='2'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    padding-inline-end: 2.25rem;
+  }
+
+  :global(:root[data-theme='light']) .placement select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23161513' stroke-width='2'/%3E%3C/svg%3E");
+  }
+
+  .placement .quiz-button {
+    color: var(--wiki-on-accent);
+    background: var(--sl-color-accent);
+    border-color: var(--sl-color-accent);
+    cursor: pointer;
+    font-weight: 600;
+  }
+
+  .placement .quiz-button:hover {
+    background: var(--sl-color-accent-high);
+    border-color: var(--sl-color-accent-high);
+    color: var(--sl-color-bg);
+  }
+
+  .placement .quiz-button.secondary {
+    background: var(--wiki-surface);
+    color: var(--sl-color-white);
+    border-color: var(--wiki-border-control);
+  }
+
+  .placement .quiz-button.secondary:hover {
+    background: var(--sl-color-bg-nav);
+  }
+
+  .placement .quiz-button[aria-disabled='true'],
+  .placement .quiz-button:disabled {
+    background: var(--sl-color-bg-nav);
+    color: var(--sl-color-gray-3);
+    border-color: var(--wiki-border-control);
+    cursor: not-allowed;
+  }
+
+  .placement .quiz-button:focus-visible,
+  .placement select:focus-visible,
+  .placement :global(a:focus-visible) {
+    outline: 2px solid var(--wiki-focus);
+    outline-offset: 2px;
+  }
+
+  .placement [data-results] {
+    scroll-margin-block-start: calc(var(--sl-nav-height) + 1.5rem);
+  }
+
+  .placement [data-recommendation] {
+    border: 1px solid var(--wiki-border-control);
+    border-inline-start: 0.25rem solid var(--sl-color-accent);
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-white);
+    padding: 1rem 1.15rem;
+    margin-block-start: 1rem;
+    border-radius: var(--wiki-radius);
+  }
+
+  .placement :global([data-recommendation] h3),
+  .placement :global([data-recommendation] p:first-child) {
+    margin-block-start: 0;
+  }
+
+  .placement :global(.skills) {
+    list-style: none;
+    padding: 0;
+    margin-block-start: 0.75rem;
+    border-block-start: 1px solid var(--wiki-border-rule);
+  }
+
+  .placement :global(.skills li) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding-block: 0.65rem;
+    margin: 0;
+    border-block-end: 1px solid var(--wiki-border-rule);
+  }
+
+  .placement :global(.skill-name) {
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+
+  .placement :global(.skill-badge) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: var(--wiki-radius);
+    font-size: 0.875rem;
+    font-weight: 600;
+    border: 1px solid var(--wiki-border-control);
+  }
+
+  .placement :global(.skill-badge[data-status='pass']) {
+    background: var(--sl-color-accent-low);
+    color: var(--sl-color-accent-high);
+    border-color: var(--sl-color-accent);
+  }
+
+  .placement :global(.skill-badge[data-status='revisit']) {
+    background: var(--wiki-rust-bg);
+    color: var(--wiki-rust);
+    border-color: var(--wiki-rust);
+  }
+
+  .placement .checkpoint-panel {
+    border-block-start: 1px solid var(--wiki-border-rule);
+    padding-block-start: 1.5rem;
+  }
+
+  .checkpoint-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-block-start: 0.75rem;
+  }
+</style>

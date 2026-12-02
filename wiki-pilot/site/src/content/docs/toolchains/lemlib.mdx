@@ -1,0 +1,172 @@
+---
+title: LemLib
+description: Self-contained LemLib v0.5.6 reference covering wheel constants, motor reversal, odometry setup, PID tuning, chassis motion APIs, and motion chaining.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+**Reference version** — **LemLib v0.5.6** on **PROS 4**. Record the installed library and PROS kernel versions in each lesson or handoff note.
+
+## Physical measurements & wheel constants
+
+LemLib expects exact dimensions in **inches** and **RPM**. Because real VEX wheel diameters differ slightly from nominal labels, use LemLib's measured constants whenever possible:
+
+| Wheel type | Actual size (in) | LemLib v0.5.6 constant |
+|---|---:|---|
+| New 2" | `2.125` | `lemlib::Omniwheel::NEW_2` |
+| New 2.75" / Old 2.75" | `2.75` | `lemlib::Omniwheel::NEW_275` / `OLD_275` |
+| Half-Cut New / Old 2.75" | `2.744` / `2.74` | `lemlib::Omniwheel::NEW_275_HALF` / `OLD_275_HALF` |
+| New 3.25" / Old 3.25" | `3.25` | `lemlib::Omniwheel::NEW_325` / `OLD_325` |
+| Half-Cut 3.25" | `3.246` | `lemlib::Omniwheel::NEW_325_HALF` / `OLD_325_HALF` |
+| New 4" / Old 4" | `4.00` / `4.18` | `lemlib::Omniwheel::NEW_4` / `OLD_4` |
+| Half-Cut New / Old 4" | `3.995` / `4.175` | `lemlib::Omniwheel::NEW_4_HALF` / `OLD_4_HALF` |
+
+![LemLib v0.5.6 track width measurement from center of left wheels to center of right wheels.](/figures/lemlib-v0.5.6-track-width.png)
+
+![LemLib v0.5.6 tracking wheel offset measured perpendicular to the robot's tracking center.](/figures/lemlib-v0.5.6-tracking-wheel-distance.png)
+
+![LemLib v0.5.6 independent tracking wheel assembly mounted with a rotation sensor.](/figures/lemlib-v0.5.6-tracking-wheel.png)
+
+Diagrams from LemLib v0.5.6 documentation. Copyright © 2024 Liam Teale and LemLib contributors. [MIT license notice](/figures/lemlib-v0.5.6-LICENSE.txt)
+
+## Motor reversal & odometry hierarchy
+
+![Top-down VEX V5 chassis diagram showing left and right motor polarity signs and wheel-face spin directions for forward travel.](/figures/motor-polarity-top-view.svg)
+
+Test each motor from the Brain's **Devices** screen (spin positive) while **standing beside the robot looking directly at the outside of that wheel**:
+
+| Drivetrain side | Spins clockwise on positive command | Spins counter-clockwise on positive command |
+|---|---|---|
+| **Left** | Reversed (`-port`) | Forward (`+port`) |
+| **Right** | Forward (`+port`) | Reversed (`-port`) |
+
+| Tracking axis | Recommended | Acceptable | Not recommended |
+|---|---|---|---|
+| **Heading** | `1x` IMU | `2x` parallel tracking wheels | Motor internal encoders (IMEs) |
+| **Vertical (forward/back)** | `1x` vertical tracking wheel | IMEs | — |
+| **Horizontal (strafe drift)** | `1x` horizontal tracking wheel | Traction wheels | Omniwheel-only drivetrain without horizontal wheel |
+
+## Complete Chassis configuration (LemLib v0.5.6)
+
+```cpp title="PROS 4 + LemLib v0.5.6 · drivetrain, odometry, and PID configuration"
+#include "lemlib/api.hpp"
+
+// 1. Motor groups (negative port = reversed)
+pros::MotorGroup leftMotors({-1, 2, -3}, pros::v5::MotorGears::blue);
+pros::MotorGroup rightMotors({11, -12, 13}, pros::v5::MotorGears::blue);
+
+// 2. Drivetrain dimensions & wheel RPM (cartridge RPM * external ratio)
+lemlib::Drivetrain drivetrain(
+  &leftMotors,
+  &rightMotors,
+  12.5,                          // Track width (inches)
+  lemlib::Omniwheel::NEW_325,    // Wheel diameter (3.25 in)
+  450,                           // Drivetrain wheel RPM (600 RPM blue * 36T motor / 48T wheel)
+  2                              // Horizontal drift (2 for all-omni, 8 with center traction wheels)
+);
+
+// 3. Odometry sensors (nullptr for unused tracking wheels)
+pros::Rotation verticalEnc(15);
+pros::Imu imu(20);
+lemlib::TrackingWheel verticalWheel(&verticalEnc, lemlib::Omniwheel::NEW_275, -0.5);
+lemlib::OdomSensors sensors(&verticalWheel, nullptr, nullptr, nullptr, &imu);
+
+// 4. Lateral & Angular PID + exit conditions
+lemlib::ControllerSettings lateralController(
+  10,   // kP
+  0,    // kI
+  3,    // kD
+  3,    // anti-windup range (inches)
+  1,    // smallError (inches)
+  100,  // smallErrorTimeout (ms)
+  3,    // largeError (inches)
+  500,  // largeErrorTimeout (ms)
+  20    // maxAcceleration (slew)
+);
+
+lemlib::ControllerSettings angularController(
+  2,    // kP
+  0,    // kI
+  10,   // kD
+  3,    // anti-windup range (deg)
+  1,    // smallError (deg)
+  100,  // smallErrorTimeout (ms)
+  3,    // largeError (deg)
+  500,  // largeErrorTimeout (ms)
+  0     // maxAcceleration (slew; keep 0 unless extreme robot mass)
+);
+
+// 5. Driver curves & Chassis object
+lemlib::ExpoDriveCurve throttleCurve(3, 10, 1.019);
+lemlib::ExpoDriveCurve steerCurve(3, 10, 1.019);
+
+lemlib::Chassis chassis(drivetrain, lateralController, angularController, sensors,
+                        &throttleCurve, &steerCurve);
+```
+
+## Chassis API quick reference
+
+| Method | Signature & parameter units | Return | Behavior |
+|---|---|---|---|
+| `calibrate()` | `chassis.calibrate(bool calibrateImu = true)` | `void` | Call once in `initialize()` while still; calibrates IMU & resets trackers |
+| `setPose()` / `getPose()` | `setPose(float x, float y, float theta, bool radians = false)` / `getPose(bool radians = false)` | `void` / `lemlib::Pose` | `(x, y)` in inches, `theta` in degrees by default |
+| Driver control | `tank(int left, int right)` / `arcade(int throttle, int turn)` / `curvature(int throttle, int turn)` | `void` | Applies configured `ExpoDriveCurve`s in `[-127, +127]` input scale |
+| `turnToHeading()` | `turnToHeading(float theta, int timeout, TurnToHeadingParams p = {}, bool async = true)` | `void` | Turns in place to field heading `theta` (deg); `timeout` in `ms` |
+| `turnToPoint()` | `turnToPoint(float x, float y, int timeout, TurnToPointParams p = {}, bool async = true)` | `void` | Turns to face `(x, y)` (inches) |
+| `swingToHeading()` | `swingToHeading(float theta, DriveSide lockedSide, int timeout, SwingToHeadingParams p = {}, bool async = true)` | `void` | Locks `lemlib::DriveSide::LEFT` or `RIGHT` and arcs opposite side |
+| `moveToPoint()` | `moveToPoint(float x, float y, int timeout, MoveToPointParams p = {}, bool async = true)` | `void` | Drives to `(x, y)` (inches) without a fixed arrival heading |
+| `moveToPose()` | `moveToPose(float x, float y, float theta, int timeout, MoveToPoseParams p = {}, bool async = true)` | `void` | Boomerang controller to reach `(x, y, theta)` (`lead`, `chasePower`) |
+| `follow()` | `follow(const asset& path, float lookahead, int timeout, bool forwards = true, bool async = true)` | `void` | Pure Pursuit path following; `lookahead` in inches |
+| Wait & cancel | `waitUntil(float dist)`, `waitUntilDone()`, `isInMotion()`, `cancelMotion()`, `cancelAllMotions()` | `void` / `bool` | Coordinates mid-motion mechanisms and safe abort/chaining |
+
+## Version compatibility (LemLib v0.5.6 vs v0.4.x)
+
+| Item | LemLib v0.5.6 (PROS 4) | LemLib v0.4.x (PROS 3) |
+|---|---|---|
+| **Motion API names** | `moveToPoint()`, `moveToPose()`, `turnToHeading()` | Older `moveTo()` signature (`x, y, timeout, maxSpeed`) |
+| **Async default** | Async by default (`async = true`); pair with `waitUntilDone()` | Many calls blocked unless async flag was passed |
+| **Wheel constants** | `lemlib::Omniwheel::NEW_325`, `NEW_275_HALF`, etc. | Raw float wheel diameter (`3.25`, `2.75`) |
+
+## PID tuning & library comparison
+
+While tuning `kP` and `kD`, zero out `kI`, `antiWindup`, small/large error ranges, timeouts, and `slew` so the controller only settles naturally. Add `kI` only as a last resort if steady-state error remains; a common team rule of thumb is starting `antiWindup` around **`1.5×` the average steady-state error** measured across `10°–180°` motions.
+
+<Tabs syncKey="motion-lib">
+  <TabItem label="LemLib v0.5.6">
+```cpp title="PROS 4 + LemLib v0.5.6 · calibrated autonomous sequence"
+void autonomous() {
+  chassis.setPose(0, 0, 0);
+  chassis.moveToPoint(0, 24, 1500, {.maxSpeed = 80});
+  chassis.waitUntil(18);        // Trigger intake after 18 inches traveled
+  intake.move(127);
+  chassis.waitUntilDone();
+
+  chassis.turnToHeading(90, 1000, {.maxSpeed = 70});
+  chassis.moveToPose(24, 24, 90, 1800, {.maxSpeed = 80});
+  chassis.waitUntilDone();
+}
+```
+  </TabItem>
+  <TabItem label="EZ-Template v3.2.2">
+```cpp title="PROS 4 + EZ-Template v3.2.2 · equivalent autonomous sequence"
+void autonomous() {
+  chassis.pid_targets_reset();
+  chassis.drive_imu_reset();
+  chassis.drive_sensor_reset();
+
+  chassis.pid_drive_set(24_in, 80);
+  chassis.pid_wait_until(18_in); // Trigger intake after 18 inches traveled
+  intake.move(127);
+  chassis.pid_wait();
+
+  chassis.pid_turn_set(90_deg, 70);
+  chassis.pid_wait();
+
+  chassis.pid_drive_set(24_in, 80);
+  chassis.pid_wait();
+}
+```
+  </TabItem>
+</Tabs>
+
+Continue with [PID Tuning Lab](/lessons/pid-tuning-lab/), [PROS Motion Workshop](/lessons/pros-motion-workshop/), and [Odometry and Path Following](/lessons/odometry-and-path-following/). [LemLib v0.5.6 Configuration](https://lemlib.readthedocs.io/en/v0.5.6/tutorials/2_configuration.html) · [LemLib v0.5.6 Chassis API](https://lemlib.readthedocs.io/en/v0.5.6/api/chassis.html)

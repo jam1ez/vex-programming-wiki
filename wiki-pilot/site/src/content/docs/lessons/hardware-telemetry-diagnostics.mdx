@@ -1,0 +1,124 @@
+---
+title: Hardware Health and Telemetry Diagnostics
+description: Read live motor temperature, current draw, voltage, efficiency, and sensor status from code to isolate mechanical or electrical faults before tuning.
+lesson:
+  stage: Entry D · Team code
+  minutes: 30
+  toolchain: PROS 4 or VEXcode V5 C++
+  hardware: Robot check · offline practice
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+**Hardware** — Competition or practice V5 robot supported on blocks, V5 Brain, charged battery, and USB cable (or wireless Controller link) for telemetry output.
+
+## Goal
+
+Write a 20-line pre-tuning diagnostic readout that checks motor temperature (`55 °C` thermal throttle), free-spin current draw, left-vs-right balance, and sensor connectivity so you catch mechanical drag or dead ports *before* touching PID gains.
+
+## Prerequisites
+
+Complete [Diagnose Robot Configuration](/lessons/diagnose-robot-configuration/) so motor ports and directions are already verified.
+
+## Safety and setup
+
+- Place the chassis on a rigid support stand with all wheels clear of the bench.
+- Keep free-spin diagnostic output low (`20%–35%` or `3000–4000 mV`) and stop motors immediately if one side draws > `1.5 A` unloaded.
+- Never tune autonomous PID when any drive motor is at or above `55 °C`—VEXos halves available current at `55 °C`, making every gain look artificially weak.
+
+## Worked example
+
+### Transferable concept
+
+Half of all "my PID suddenly stopped working" bugs are actually **hardware faults**: a bent shaft, a motor fighting its twin in a `MotorGroup`, a loose Smart Cable, or thermal throttling. Reading telemetry directly in code exposes them in seconds:
+
+![V5 Smart Motor thermal current throttling staircase at 55, 60, 65, and 70 degrees Celsius alongside healthy free-spin current baselines.](/figures/motor-thermal-current-diagnostics.svg)
+
+| Telemetry signal | Healthy free-spin range | Fault signature | First action |
+|---|---|---|---|
+| **Temperature** | `< 45 °C` | `>= 55 °C` (50% current cap), `>= 70 °C` (shutoff) | Cool motors before logging tuning runs |
+| **Current draw** | `0.1–0.35 A` (`100–350 mA`) unloaded | `> 1.5 A` unloaded or one motor `2×` its partner | Check for bent axles, tight bearings, or 1 reversed motor in group |
+| **Voltage / Port** | Matches command (`~3000 mV` at 25%) | `0 mV` / `0 mA` / `NaN` | Inspect Smart Cable, port LED, and port number |
+| **IMU heading** | Steady `0.0° ± 0.1°` while still | Drifts `> 0.5°/s` or returns `NaN` | Re-calibrate while stationary; check rigid mounting |
+
+### Toolchain-specific example
+
+<Tabs syncKey="toolchain">
+  <TabItem label="PROS 4">
+```cpp title="PROS 4 · motor & IMU health telemetry printout (illustrative)"
+#include "main.h"
+#include <cstdio>
+
+void printHealthSnapshot(pros::MotorGroup& left, pros::MotorGroup& right, pros::Imu& imu) {
+  auto lTemps = left.get_temperature_all();
+  auto lAmps  = left.get_current_draw_all(); // mA per motor
+  auto rTemps = right.get_temperature_all();
+  auto rAmps  = right.get_current_draw_all();
+
+  std::printf("IMU=%.2f deg | cal=%d\n", imu.get_rotation(), imu.is_calibrating());
+  for (size_t i = 0; i < lTemps.size(); ++i) {
+    std::printf("L[%zu]: %.0fC %dmA %s\n",
+                i, lTemps[i], lAmps[i], lTemps[i] >= 55.0 ? "WARN_HOT" : "OK");
+  }
+  for (size_t i = 0; i < rTemps.size(); ++i) {
+    std::printf("R[%zu]: %.0fC %dmA %s\n",
+                i, rTemps[i], rAmps[i], rTemps[i] >= 55.0 ? "WARN_HOT" : "OK");
+  }
+}
+```
+  </TabItem>
+  <TabItem label="VEXcode C++">
+```cpp title="VEXcode V5 C++ 4.6 · motor & IMU health printout (illustrative)"
+#include "vex.h"
+#include <cstdio>
+
+using namespace vex;
+
+void printMotorHealth(const char* name, motor& m) {
+  double tempC = m.temperature(celsius);
+  double currA = m.current(amp);
+  std::printf("%s: inst=%d temp=%.0fC curr=%.2fA %s\n",
+              name, m.installed(), tempC, currA, tempC >= 55.0 ? "WARN_HOT" : "OK");
+}
+```
+  </TabItem>
+</Tabs>
+
+## Practice task
+
+### Graded drills
+
+| Level | Drill | Pass criteria |
+|---|---|---|
+| Warmup | Run a 3-second free-spin test on blocks at `25%` (`3000 mV`) and log `temperature` and `current_draw` for every drive motor. | Every motor reports `< 45 °C` and balanced unloaded current (`< 0.5 A`). |
+| Match | Add a `>= 55 °C` warning check to your Brain screen or Controller screen so drivers see overheating before a match. | Warning threshold triggers accurately when tested with a simulated value (`56.0`). |
+| Challenge | Compare left-side vs right-side free-spin efficiency and coast-down time; identify which side has higher mechanical friction. | Written bench note documents the friction gap before any software tuning. |
+
+<details>
+<summary>Check your work: why does <code>get_current_draw_all()</code> beat checking only the group average?</summary>
+
+If one motor in a 3-motor `MotorGroup` is unplugged (`0 mA`) while the other two carry extra load, a group average hides the dead motor. Per-motor arrays (`get_current_draw_all()` / `get_temperature_all()`) pinpoint the exact port immediately.
+
+</details>
+
+<details>
+<summary>Common mistake: tuning PID on a <code>55 °C</code> drivetrain</summary>
+
+- **Symptom:** Gains tuned at the end of a long practice overshoot wildly on a cold robot at the tournament.
+- **Fix:** Check `get_temperature_all()` before logging any PID trace; rest or cool motors whenever any drive motor reaches `50–55 °C`.
+
+</details>
+
+## Completion check
+
+1. Capture a free-spin telemetry snapshot showing temperature, current draw, and sensor readiness for all drive motors and your primary sensor.
+2. Demonstrate or verify a `>= 55 °C` thermal alert before entering tuning.
+3. Mark this lesson passed and continue to [Migrate from VEXcode C++ to PROS 4](/lessons/vexcode-to-pros-migration/).
+
+## Robot-free option
+
+Diagnose this hypothetical free-spin snapshot (`3000 mV` command on blocks): `L[0]: 38C 220mA`, `L[1]: 60C 1980mA`, `L[2]: 39C 240mA`, `R[0..2]: 37C 210mA`. Identify the two faults (`L[1]` is mechanically binding or reversed against its geared partners, AND `L[1]` has hit Level 2 thermal throttling at `60 °C` -> 25% current cap).
+
+## Sources and version notes
+
+Reference baselines: PROS 4 `MotorGroup::get_temperature_all()` / `get_current_draw_all()` and VEXcode V5 4.6 `motor` telemetry API. See [Motor Overheating Troubleshooting](/troubleshooting/motor-overheating/) and [PROS Reference](/toolchains/pros/).

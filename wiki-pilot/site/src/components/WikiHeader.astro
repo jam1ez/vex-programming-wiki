@@ -1,0 +1,169 @@
+---
+import config from 'virtual:starlight/user-config';
+import LanguageSelect from 'virtual:starlight/components/LanguageSelect';
+import Search from 'virtual:starlight/components/Search';
+import SiteTitle from 'virtual:starlight/components/SiteTitle';
+import SocialIcons from 'virtual:starlight/components/SocialIcons';
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect';
+
+const shouldRenderSearch =
+  config.pagefind || config.components.Search !== '@astrojs/starlight/components/Search.astro';
+
+const rawId = Astro.locals.starlightRoute.entry?.id ?? '';
+const id = rawId.replace(/\.(md|mdx)$/, '');
+
+const advancedIds = new Set([
+  'curriculum/electives',
+  'lessons/pros-motion-workshop',
+  'lessons/lemlib-project-conventions',
+  'lessons/lemlib-drivecode-conventions',
+  'lessons/lemlib-auton-patterns',
+  'lessons/tracking-wheel-calibration',
+  'lessons/odometry-and-path-following',
+  'lessons/motion-chaining-and-boomerang',
+  'lessons/pure-pursuit-and-path-generation',
+  'lessons/distance-wall-resets-and-mcl',
+  'lessons/lift-position-control',
+  'lessons/optical-sorting-and-intake',
+  'lessons/clean-architecture-and-multitasking',
+  'lessons/brain-screen-selector-and-telemetry',
+  'lessons/full-auton-and-skills-architecture',
+]);
+
+const isAdvanced = advancedIds.has(id);
+const isReference = id.startsWith('toolchains/') || id === 'start-here/coding-good-practices';
+
+const sections = [
+  {
+    label: 'Start Here',
+    href: '/start-here/placement-quiz/',
+    active: id.startsWith('start-here/') && !isReference,
+  },
+  {
+    label: 'Foundations',
+    href: '/curriculum/entry-paths/',
+    active: !isAdvanced && (id.startsWith('curriculum/') || id.startsWith('lessons/') || id === 'lessons'),
+  },
+  {
+    label: 'Advanced',
+    href: '/curriculum/electives/',
+    active: isAdvanced,
+  },
+  {
+    label: 'Troubleshoot',
+    href: '/troubleshooting/',
+    active: id.startsWith('troubleshooting/') || id === 'troubleshooting',
+  },
+  {
+    label: 'Reference',
+    href: '/toolchains/vexcode/',
+    active: isReference,
+  },
+  {
+    label: 'Team',
+    href: '/team-workflow/competition-day-checklist/',
+    active: id.startsWith('team-workflow/'),
+  },
+];
+---
+
+<div class="header wiki-header">
+  <div class="title-wrapper sl-flex"><SiteTitle /></div>
+
+  <nav class="wiki-top-nav print:hidden" aria-label="Primary sections">
+    {sections.map(({ label, href, active }) => (
+      <a href={href} class:list={[{ active }]} aria-current={active ? 'true' : undefined}>
+        {label}
+      </a>
+    ))}
+  </nav>
+
+  <div class="wiki-header-right sl-flex print:hidden">
+    <div class="sl-flex wiki-search-slot">{shouldRenderSearch && <Search />}</div>
+    <div class="sl-hidden md:sl-flex right-group">
+      {config.social?.length ? <div class="sl-flex social-icons"><SocialIcons /></div> : null}
+      <ThemeSelect />
+      <LanguageSelect />
+    </div>
+  </div>
+</div>
+
+<style>
+  @layer starlight.core {
+    .header {
+      display: flex;
+      gap: var(--sl-nav-gap);
+      justify-content: space-between;
+      align-items: center;
+      height: 100%;
+    }
+
+    .title-wrapper {
+      overflow: clip;
+      padding: 0.25rem;
+      margin: -0.25rem;
+      min-width: 0;
+      flex: none;
+    }
+
+    .wiki-header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .wiki-search-slot {
+      min-width: 0;
+      flex: 1;
+      justify-content: flex-end;
+    }
+
+    .right-group,
+    .social-icons {
+      gap: 0.75rem;
+      align-items: center;
+      flex: none;
+    }
+
+    .social-icons::after {
+      content: '';
+      height: 2rem;
+      border-inline-end: 1px solid var(--sl-color-gray-5);
+    }
+
+    .wiki-top-nav {
+      display: none;
+    }
+
+    @media (min-width: 50rem) {
+      .wiki-search-slot {
+        flex: none;
+      }
+    }
+
+    @media (min-width: 64rem) {
+      .header {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .wiki-top-nav {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        min-width: 0;
+        overflow-x: auto;
+        scrollbar-width: thin;
+      }
+
+      .wiki-header-right {
+        flex: none;
+      }
+    }
+  }
+</style>

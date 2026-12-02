@@ -1,0 +1,102 @@
+---
+title: VEX V5 Hardware & Sensors
+description: Electrical, thermal, Smart Port, sensor, and pneumatic reference for VEX V5 motors, Optical, Distance, IMU, Rotation, and 3-wire ADI.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+Keep this sheet at the bench when wiring ports, diagnosing motor slowdown, or setting sensor thresholds in code.
+
+## V5 Smart Motor specs & thermal throttling
+
+Every 11W V5 Smart Motor runs an onboard Cortex-M0 controller with a `10 ms` internal PID loop (`2.1 Nm` peak stall torque with the 100 RPM red cartridge—proportionally lower with green/blue cartridges—and `2.5 A` stall current cap). When internal temperature rises during heavy stalling or prolonged practice, VEXos firmware scales down maximum current automatically:
+
+| Motor temperature | Firmware current cap | Symptom at the field |
+|---|---|---|
+| Below `55 °C` | Full current (`2.5 A` cap) | Normal torque and acceleration |
+| `55 °C` | **1/2** maximum current | Mechanism stalls on load; drive feels sluggish |
+| `60 °C` | **1/4** maximum current | Autonomous motions consistently fall short |
+| `65 °C` | **1/8** maximum current | Lift or drivetrain barely moves |
+| `70 °C` | **Disabled (`0 A`)** | Motor stops completely until cooled |
+
+- **More than 8 motors:** Current VEXos dynamically limits per-motor current once more than 8 11W motors are configured on the Brain (5.5W motors count as half an 11W motor in the 88 W competition motor-power budget).
+- **Smart Port protection:** Keep aluminum shavings off Brain ports to prevent electrical shorts, and avoid loose hand-crimped connectors or static discharges (ESD), which can permanently damage RS-485 port chips.
+
+## V5 Smart Sensors & 3-wire ADI specs
+
+| Sensor / Device | Port type | Measurement range & rules |
+|---|---|---|
+| **Inertial Sensor (IMU)** | Smart Port | 3-axis `±4g` accelerometer + `±1000°/s` gyro; keep completely still during ~`2 s` calibration |
+| **Rotation Sensor** | Smart Port | `0–35999` centidegrees absolute (`get_angle` survives power off) vs. cumulative relative position (resets on power off) |
+| **Optical Sensor** | Smart Port | `0°–360°` Hue wheel (red wraps across `0° / 360°`—typically `345°–15°`, tune per venue); optimal color range under `100 mm`; set white LED `0–100%` to beat venue lighting |
+| **Distance Sensor** | Smart Port | Class 1 laser `20–2,000 mm` nominal; PROS exposes `0–63` confidence score |
+| **3-Wire ADI & Pneumatics** | 3-wire (`A–H`) | Legal limit `100 psi`; insert with **white signal wire closest to the Brain screen**; depressurize before servicing |
+
+![0 to 360 degree optical sensor hue color wheel showing red wrapping across 350 to 10 degrees.](/figures/blrs-optical-hue-wheel.png)
+
+Hue wheel diagram from [Purdue SIGBots BLRS-Wiki](https://wiki.purduesigbots.com/) ([CC BY-SA 2.0 notice](/figures/blrs-wiki-CC-BY-SA-2.0.txt)).
+
+## Switchable sensor & pneumatic code reference
+
+<Tabs syncKey="toolchain">
+  <TabItem label="VEXcode C++">
+```cpp title="VEXcode V5 C++ · motor telemetry, Optical, Distance, Rotation, & Pneumatics"
+// Motor thermal check
+double tempC = IntakeMotor.temperature(vex::temperatureUnits::celsius);
+double amps  = IntakeMotor.current(vex::currentUnits::amp);
+
+// Optical sensor hue + white LED illumination
+Optical1.setLightPower(100, vex::percent);
+bool nearObj = Optical1.isNearObject();
+double hue   = Optical1.hue(); // 0..360 deg (red: hue >= 345 || hue <= 15)
+
+// Distance sensor (mm)
+double distMm = FrontDistance.objectDistance(vex::distanceUnits::mm);
+
+// Rotation sensor (degrees)
+double absAngle = ArmRot.angle(vex::rotationUnits::deg);
+double relPos   = ArmRot.position(vex::rotationUnits::deg);
+
+// 3-wire pneumatic solenoid on port A
+vex::digital_out clampSolenoid(Brain.ThreeWirePort.A);
+clampSolenoid.set(true);
+```
+  </TabItem>
+  <TabItem label="PROS 4">
+```cpp title="PROS 4 · motor telemetry, Optical, Distance, Rotation, & Pneumatics"
+pros::Motor intake(5);
+pros::Optical optical(6);
+pros::Distance frontDist(7);
+pros::Rotation armRot(8);
+pros::adi::DigitalOut clampSolenoid('A', false); // Safe default false
+
+// Motor thermal check
+double tempC = intake.get_temperature();
+int32_t mA   = intake.get_current_draw();
+
+// Optical sensor (0-255 analog proximity + hue)
+optical.set_led_pwm(100);
+int32_t prox = optical.get_proximity(); // Higher = closer
+double hue   = optical.get_hue();       // 0..360 deg
+
+// Distance sensor (mm + 0-63 confidence)
+int32_t distMm = frontDist.get();
+int32_t conf   = frontDist.get_confidence();
+
+// Rotation sensor (centidegrees -> divide by 100.0 for degrees)
+double absAngle = armRot.get_angle() / 100.0;
+double relPos   = armRot.get_position() / 100.0;
+
+// Pneumatic actuation
+clampSolenoid.set_value(true);
+```
+  </TabItem>
+</Tabs>
+
+## Pneumatics bench diagnostics
+
+1. **Manual valve button test:** Press the small manual override button on the solenoid body to confirm air reaches the cylinder before debugging software or 3-wire ports.
+2. **3-wire LED substitution test:** Unplug the solenoid cable and plug a 3-wire LED into the same Brain port (`A–H`); toggle your code output to verify the digital signal works.
+3. **Exhaust vs. continuous leak:** A brief puff from the solenoid exhaust on state change is normal; a continuous hiss means a loose fitting, nicked tubing end, or missing Teflon tape on a threaded valve.
+
+Continue with [Configure VEX Hardware](/lessons/configure-vex-hardware/) or [Bench Troubleshooting](/troubleshooting/).

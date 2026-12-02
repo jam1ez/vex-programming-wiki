@@ -1,0 +1,129 @@
+---
+title: Migrate from VEXcode C++ to PROS 4
+description: Translate VEXcode V5 C++ lifecycle callbacks, motor reversal, controller scaling, delays, and 3-wire ports cleanly into a PROS 4 project.
+lesson:
+  stage: Entry D · Team code
+  minutes: 30
+  toolchain: PROS 4
+  hardware: Robot-free · local build
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+**Hardware** — Computer with VS Code + PROS extension (or PROS CLI). **No physical robot is required to pass this lesson.**
+
+## Goal
+
+Translate a working VEXcode V5 C++ Competition Template program into a clean, compiling **PROS 4** project using `project.pros`, negative-port motor reversal, `[-127, +127]` stick scaling, and FreeRTOS `pros::delay(...)`.
+
+## Prerequisites
+
+Experience writing or modifying VEXcode V5 C++ programs and familiarity with [Choose & Set Up Your Toolchain](/start-here/setup-and-toolchains/). Keep the [PROS Reference](/toolchains/pros/) open alongside this lesson.
+
+## Safety and setup
+
+Always inspect `project.pros` (`pros conduct info-project`) before copying snippets so you confirm the project runs **PROS 4** (not legacy PROS 3). Compile locally with `pros make` before touching any physical Brain slot, and never overwrite Slot 1 until verified on blocks.
+
+## Worked example
+
+### Transferable concept
+
+VEXcode C++ and PROS 4 both run on the same V5 Brain hardware (VEXcode compiles with Clang; PROS 4 compiles with `arm-none-eabi-gcc`)—only the **API names, motor command semantics, sign conventions, and input scales** change:
+
+![Side-by-side translation map from VEXcode V5 C++ 4.6 idioms to PROS 4 equivalents.](/figures/vexcode-to-pros-mapping.svg)
+
+| Concept | VEXcode V5 C++ (4.6) | PROS 4 | Migration gotcha |
+|---|---|---|---|
+| **Lifecycle hooks** | `pre_auton()`, `autonomous()`, `usercontrol()` | `initialize()`, `disabled()`, `competition_initialize()`, `autonomous()`, `opcontrol()` | No `Competition` registration needed in `main()` |
+| **Motor reversal** | `motor(PORT1, ratio6_1, true)` | `pros::MotorGroup({-1, 2}, pros::v5::MotorGears::blue)` | Negative port number `-1` flips direction |
+| **Stick & drive scale** | `[-100, +100]` (`percent`) | `[-127, +127]` (`move`) or `[-12000, +12000]` (`move_voltage` mV) | Scaling a `[-100, 100]` cap blindly changes speed |
+| **Velocity vs. voltage** | `spin(fwd, pct, percent)` uses the motor's built-in **closed-loop velocity PID** | `move()` / `move_voltage()` are **open-loop voltage**; use `move_velocity(rpm)` for built-in velocity PID | `move(32)` feels softer under load than VEXcode `25%` velocity PID because voltage does not auto-compensate for friction |
+| **Loop yield** | `vex::wait(20, vex::msec);` | `pros::delay(20);` | Mandatory in every FreeRTOS loop |
+| **3-Wire output** | `vex::digital_out(Brain.ThreeWirePort.A)` | `pros::adi::DigitalOut('A', false)` | PROS 3 used `ADIDigitalOut`; PROS 4 uses `pros::adi::` |
+| **Edge button toggle** | Manual `curr && !prev` boolean | `master.get_digital_new_press(DIGITAL_A)` | Built-in rising-edge helper |
+
+### Side-by-side Competition Template migration
+
+<Tabs syncKey="toolchain">
+  <TabItem label="VEXcode C++ (Before)">
+```cpp title="VEXcode V5 C++ 4.6 · original driver + clamp loop"
+motor LeftFront(PORT1, ratio6_1, true);
+motor LeftBack(PORT2, ratio6_1, false);
+motor_group LeftDrive(LeftFront, LeftBack);
+digital_out Clamp(Brain.ThreeWirePort.A);
+
+void usercontrol() {
+  bool clampOpen = false, prevA = false;
+  while (Competition.isEnabled() && Competition.isDriverControl()) {
+    int fwd = Controller1.Axis3.position(); // [-100, +100]
+    LeftDrive.spin(forward, fwd * 0.25, percent);
+    bool currA = Controller1.ButtonA.pressing();
+    if (currA && !prevA) { clampOpen = !clampOpen; Clamp.set(clampOpen); }
+    prevA = currA;
+    wait(20, msec);
+  }
+}
+```
+  </TabItem>
+  <TabItem label="PROS 4 (After)">
+```cpp title="PROS 4 · migrated driver + clamp loop in src/main.cpp (illustrative)"
+#include "main.h"
+
+pros::MotorGroup leftDrive({-1, 2}, pros::v5::MotorGears::blue);
+pros::adi::DigitalOut clamp('A', false);
+pros::Controller master(pros::E_CONTROLLER_MASTER);
+
+void opcontrol() {
+  bool clampOpen = false;
+  while (true) {
+    int fwd = master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y); // [-127, +127]
+    leftDrive.move(static_cast<int>(fwd * 0.25));
+    if (master.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
+      clampOpen = !clampOpen;
+      clamp.set_value(clampOpen);
+    }
+    pros::delay(20);
+  }
+}
+```
+  </TabItem>
+</Tabs>
+
+## Practice task
+
+### Graded drills
+
+| Level | Drill | Pass criteria |
+|---|---|---|
+| Warmup | Translate `motor(PORT3, ratio18_1, true)` and `motor(PORT4, ratio18_1, false)` into one PROS 4 `pros::MotorGroup`. | Uses `{-3, 4}` and `pros::v5::MotorGears::green`. |
+| Match | Port a 15-line VEXcode `usercontrol()` loop (arcade drive + 1 rising-edge piston toggle) into PROS 4 `opcontrol()` and compile with `pros make`. | Builds with `0` errors and uses `pros::delay(20)` + `get_digital_new_press()`. |
+| Challenge | Inspect `project.pros` via `pros conduct info-project` and identify whether a snippet using `pros::ADIDigitalOut` targets PROS 3 or PROS 4. | Correctly upgrades legacy PROS 3 names to `pros::adi::DigitalOut` and `pros::v5::MotorGears`. |
+
+<details>
+<summary>Check your work: why does PROS 4 <code>opcontrol()</code> use <code>while (true)</code> without checking <code>Competition.isEnabled()</code>?</summary>
+
+PROS runs `opcontrol()` inside a FreeRTOS task that the PROS kernel automatically terminates and restarts across competition mode transitions (`disabled`, `autonomous`, `opcontrol`). Always keep `pros::delay(10–20)` inside the loop so the scheduler stays responsive.
+
+</details>
+
+<details>
+<summary>Common mistake: mixing PROS 3 enums (<code>E_MOTOR_GEARSET_06</code>) into a PROS 4 project</summary>
+
+- **Symptom:** Compiler fails with `not a member of 'pros'` on gearsets or `ADIDigitalOut`.
+- **Fix:** Use PROS 4 namespaces: `pros::v5::MotorGears::blue` and `pros::adi::DigitalOut`. See the compatibility table in [PROS Reference](/toolchains/pros/).
+
+</details>
+
+## Completion check
+
+1. Translate motor reversal, stick scaling (`100` vs `127`), delays, and 3-wire digital outputs from VEXcode C++ to PROS 4 without errors.
+2. Run `pros make` locally (or dry-check syntax) with zero compiler errors.
+3. Mark this lesson passed and continue to [Read and Modify a Team Project](/lessons/read-and-modify-team-project/).
+
+## Robot-free option
+
+This entire migration exercise runs locally on your computer using the PROS CLI (`pros make`) with no physical robot attached.
+
+## Sources and version notes
+
+Reference baselines: VEXcode V5 4.6 C++ and PROS 4. See [PROS Reference](/toolchains/pros/) and [PROS 4 Migration Guide](https://pros.cs.purdue.edu/v5/pros-4/index.html).

@@ -1,0 +1,221 @@
+---
+import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
+import SidebarSublist from '@astrojs/starlight/components/SidebarSublist.astro';
+
+const sidebarEntries = Astro.locals.starlightRoute.sidebar;
+const hasCurrent = (entry: (typeof sidebarEntries)[number]): boolean =>
+  entry.type === 'link' ? Boolean(entry.isCurrent) : entry.entries.some(hasCurrent);
+const activeIndex = sidebarEntries.findIndex(hasCurrent);
+---
+
+<div class="wiki-sidebar-scope" data-active-section={activeIndex >= 0 ? String(activeIndex) : undefined}>
+  <SidebarSublist sublist={sidebarEntries} />
+</div>
+<div class="md:sl-hidden"><MobileMenuFooter /></div>
+
+<script>
+  const sidebar = document.getElementById('starlight__sidebar');
+  if (sidebar) {
+    const scope = sidebar.querySelector<HTMLElement>('.wiki-sidebar-scope');
+    const activeIdx = scope?.dataset.activeSection !== undefined ? Number(scope.dataset.activeSection) : -1;
+    const desktopMq = window.matchMedia('(min-width: 64rem)');
+    const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const animations = new WeakMap<HTMLDetailsElement, Animation>();
+    const targetOpen = new WeakMap<HTMLDetailsElement, boolean>();
+
+    const topLevelItems = [...sidebar.querySelectorAll<HTMLLIElement>('ul.top-level > li')];
+    const foundationsLi = topLevelItems[1] ?? null;
+
+    const getList = (details: HTMLDetailsElement) =>
+      details.querySelector<HTMLUListElement>(':scope > ul');
+
+    const isTopLevelDetails = (details: HTMLDetailsElement) =>
+      Boolean(details.parentElement?.parentElement?.classList.contains('top-level'));
+
+    const isFoundationsSubgroup = (details: HTMLDetailsElement) =>
+      Boolean(foundationsLi && foundationsLi.contains(details) && !isTopLevelDetails(details));
+
+    const getSiblingDetails = (details: HTMLDetailsElement) => {
+      const parentList = details.parentElement?.parentElement;
+      if (!parentList) return [];
+      return [...parentList.querySelectorAll<HTMLDetailsElement>(':scope > li > details')].filter(
+        (item) => item !== details
+      );
+    };
+
+    const isDetailsIntendedOpen = (details: HTMLDetailsElement) =>
+      targetOpen.get(details) ?? details.open;
+
+    const clearAnimation = (details: HTMLDetailsElement, list: HTMLUListElement | null) => {
+      const current = animations.get(details);
+      if (current) {
+        current.onfinish = null;
+        current.oncancel = null;
+        current.cancel();
+        animations.delete(details);
+      }
+      delete details.dataset.closing;
+      if (list) {
+        list.style.height = '';
+        list.style.overflow = '';
+      }
+    };
+
+    const setDetailsOpen = (details: HTMLDetailsElement, shouldOpen: boolean, animate: boolean) => {
+      const list = getList(details);
+      const currentHeight = list && details.open ? list.getBoundingClientRect().height : 0;
+
+      clearAnimation(details, list);
+      targetOpen.set(details, shouldOpen);
+
+      if (!list || !animate || reducedMotionMq.matches) {
+        details.open = shouldOpen;
+        targetOpen.delete(details);
+        return;
+      }
+
+      if (shouldOpen) {
+        details.open = true;
+        const targetHeight = list.scrollHeight;
+        if (targetHeight <= 0 || Math.abs(targetHeight - currentHeight) < 1) {
+          targetOpen.delete(details);
+          return;
+        }
+        const startOpacity = currentHeight > 0 ? Math.min(1, currentHeight / targetHeight) : 0;
+        list.style.overflow = 'hidden';
+        const anim = list.animate(
+          [
+            { height: `${currentHeight}px`, opacity: startOpacity },
+            { height: `${targetHeight}px`, opacity: 1 },
+          ],
+          { duration: 200, easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)' }
+        );
+        animations.set(details, anim);
+        anim.onfinish = () => {
+          list.style.height = '';
+          list.style.overflow = '';
+          animations.delete(details);
+          targetOpen.delete(details);
+        };
+      } else {
+        if (!details.open) {
+          targetOpen.delete(details);
+          return;
+        }
+        const startHeight = currentHeight > 0 ? currentHeight : list.scrollHeight;
+        if (startHeight <= 0) {
+          details.open = false;
+          targetOpen.delete(details);
+          return;
+        }
+        details.dataset.closing = 'true';
+        list.style.overflow = 'hidden';
+        const anim = list.animate(
+          [
+            { height: `${startHeight}px`, opacity: 1 },
+            { height: '0px', opacity: 0 },
+          ],
+          { duration: 180, easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)' }
+        );
+        animations.set(details, anim);
+        anim.onfinish = () => {
+          details.open = false;
+          delete details.dataset.closing;
+          list.style.height = '';
+          list.style.overflow = '';
+          animations.delete(details);
+          targetOpen.delete(details);
+        };
+      }
+    };
+
+    // Ensure the active section and the current page's ancestor group(s) are always open.
+    const currentLinks = [...sidebar.querySelectorAll<HTMLAnchorElement>('a[aria-current="page"]')];
+    const activeAncestors = new Set<HTMLDetailsElement>();
+    for (const link of currentLinks) {
+      let node: HTMLElement | null = link.parentElement;
+      while (node && sidebar.contains(node)) {
+        if (node instanceof HTMLDetailsElement) activeAncestors.add(node);
+        node = node.parentElement;
+      }
+    }
+
+    topLevelItems.forEach((item, idx) => {
+      const topDetails = item.querySelector<HTMLDetailsElement>(':scope > details');
+      if (!topDetails) return;
+      if (activeIdx >= 0) {
+        topDetails.open = idx === activeIdx;
+      }
+    });
+
+    for (const ancestor of activeAncestors) {
+      ancestor.open = true;
+    }
+
+    // In Foundations (5 path groups), fold inactive sibling paths while keeping the active page's path open.
+    if (foundationsLi) {
+      for (const sub of foundationsLi.querySelectorAll<HTMLDetailsElement>(':scope > details > ul details')) {
+        sub.open = activeAncestors.has(sub);
+      }
+    }
+
+    // Sync desktop scoped header behavior on initial load and viewport resizes across 64rem.
+    const syncViewportState = () => {
+      const desktop = desktopMq.matches;
+      topLevelItems.forEach((item, idx) => {
+        const topDetails = item.querySelector<HTMLDetailsElement>(':scope > details');
+        const topSummary = topDetails?.querySelector<HTMLElement>(':scope > summary');
+        if (!topDetails || !topSummary) return;
+
+        if (desktop && activeIdx >= 0) {
+          if (idx === activeIdx) {
+            setDetailsOpen(topDetails, true, false);
+            topSummary.setAttribute('tabindex', '-1');
+            topSummary.setAttribute('aria-disabled', 'true');
+          } else {
+            topSummary.removeAttribute('tabindex');
+            topSummary.removeAttribute('aria-disabled');
+          }
+        } else {
+          topSummary.removeAttribute('tabindex');
+          topSummary.removeAttribute('aria-disabled');
+        }
+      });
+    };
+
+    syncViewportState();
+    desktopMq.addEventListener('change', syncViewportState);
+
+    // Keep the active sidebar item visible if the section scrolls.
+    const firstCurrent = currentLinks[0];
+    if (firstCurrent && desktopMq.matches) {
+      firstCurrent.scrollIntoView({ block: 'nearest' });
+    }
+
+    // Accordion toggle + sibling auto-folding on summary click.
+    sidebar.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const summary = target.closest('summary');
+      if (!summary || !sidebar.contains(summary)) return;
+      const details = summary.parentElement;
+      if (!(details instanceof HTMLDetailsElement)) return;
+
+      // On desktop scoped view, keep the single active top-level section header pinned open.
+      if (desktopMq.matches && activeIdx >= 0 && isTopLevelDetails(details)) {
+        event.preventDefault();
+        setDetailsOpen(details, true, false);
+        return;
+      }
+
+      event.preventDefault();
+      const willOpen = !isDetailsIntendedOpen(details);
+      if (willOpen && (isTopLevelDetails(details) || isFoundationsSubgroup(details))) {
+        for (const sibling of getSiblingDetails(details)) {
+          if (isDetailsIntendedOpen(sibling)) setDetailsOpen(sibling, false, true);
+        }
+      }
+      setDetailsOpen(details, willOpen, true);
+    });
+  }
+</script>

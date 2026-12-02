@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 300" width="820" height="300" role="img" aria-labelledby="pid-title pid-desc">
+  <title id="pid-title">Closed-Loop PID Controller Block Diagram</title>
+  <desc id="pid-desc">Feedback block diagram showing Target minus Measured into Error, parallel P, I with anti-windup, and D branches, summed into Saturation Cap and Timeout, driving Plant and Sensor feedback.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#135b55"/>
+    </marker>
+    <style>
+      .blk { fill: #f9f8f3; stroke: #135b55; stroke-width: 1.8; rx: 7; }
+      .gain { fill: #eef7f5; stroke: #135b55; stroke-width: 1.8; rx: 7; }
+      .guard { fill: #fdf4f2; stroke: #9d382c; stroke-width: 1.8; rx: 7; }
+      .title { font: 700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #131b20; }
+      .sub { font: 500 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; fill: #39514f; }
+      .code { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: #123f3b; }
+      .edge { fill: none; stroke: #135b55; stroke-width: 1.8; marker-end: url(#arr); }
+      .line { fill: none; stroke: #135b55; stroke-width: 1.8; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="820" height="300" fill="#ffffff"/>
+
+  <!-- Target input -->
+  <text x="16" y="114" class="title">Target</text>
+  <text x="16" y="131" class="code">90°</text>
+  <path d="M 60 116 L 102 116" class="edge"/>
+
+  <!-- Summing junction 1 -->
+  <circle cx="122" cy="116" r="18" fill="#f9f8f3" stroke="#135b55" stroke-width="2"/>
+  <text x="122" y="121" text-anchor="middle" class="title">Σ</text>
+  <text x="92" y="108" class="code">+</text>
+  <text x="128" y="148" class="code">−</text>
+
+  <!-- Error bus -->
+  <path d="M 140 116 L 200 116" class="line"/>
+  <text x="170" y="106" text-anchor="middle" class="code">e(t)</text>
+  <line x1="200" y1="46" x2="200" y2="186" stroke="#135b55" stroke-width="1.8"/>
+
+  <!-- P branch -->
+  <path d="M 200 46 L 238 46" class="edge"/>
+  <rect x="240" y="22" width="165" height="48" class="gain"/>
+  <text x="322" y="43" text-anchor="middle" class="title">P · Proportional</text>
+  <text x="322" y="60" text-anchor="middle" class="code">kP · e(t)</text>
+  <path d="M 405 46 L 444 46 L 444 96" class="edge"/>
+
+  <!-- I branch -->
+  <path d="M 200 116 L 238 116" class="edge"/>
+  <rect x="240" y="90" width="165" height="52" class="gain"/>
+  <text x="322" y="111" text-anchor="middle" class="title">I · Integral (optional)</text>
+  <text x="322" y="128" text-anchor="middle" class="code">kI · Σ e·dt (anti-windup)</text>
+  <path d="M 405 116 L 424 116" class="edge"/>
+
+  <!-- D branch -->
+  <path d="M 200 186 L 238 186" class="edge"/>
+  <rect x="240" y="162" width="165" height="48" class="gain"/>
+  <text x="322" y="183" text-anchor="middle" class="title">D · Derivative</text>
+  <text x="322" y="200" text-anchor="middle" class="code">kD · (e − prev) / dt</text>
+  <path d="M 405 186 L 444 186 L 444 136" class="edge"/>
+
+  <!-- Summing junction 2 -->
+  <circle cx="444" cy="116" r="18" fill="#f9f8f3" stroke="#135b55" stroke-width="2"/>
+  <text x="444" y="121" text-anchor="middle" class="title">Σ</text>
+  <path d="M 462 116 L 498 116" class="edge"/>
+
+  <!-- Cap & Exit -->
+  <rect x="500" y="80" width="142" height="72" class="guard"/>
+  <text x="571" y="103" text-anchor="middle" class="title">Cap &amp; Exit Check</text>
+  <text x="571" y="121" text-anchor="middle" class="code">clamp(u, ±max%)</text>
+  <text x="571" y="139" text-anchor="middle" class="sub">Settled or Timeout?</text>
+  <path d="M 642 116 L 674 116" class="edge"/>
+
+  <!-- Robot / Plant -->
+  <rect x="676" y="84" width="126" height="64" class="blk"/>
+  <text x="739" y="110" text-anchor="middle" class="title">Drivetrain / Lift</text>
+  <text x="739" y="129" text-anchor="middle" class="sub">Left +, Right −</text>
+
+  <!-- Feedback Path -->
+  <path d="M 739 148 L 739 252 L 560 252" class="edge"/>
+  <rect x="366" y="228" width="192" height="48" class="blk"/>
+  <text x="462" y="249" text-anchor="middle" class="title">Sensor Measurement</text>
+  <text x="462" y="266" text-anchor="middle" class="sub">IMU / Rotation (same sign)</text>
+  <path d="M 366 252 L 122 252 L 122 136" class="edge"/>
+  <text x="244" y="243" text-anchor="middle" class="code">actual(t) · 10–20 ms sample</text>
+</svg>

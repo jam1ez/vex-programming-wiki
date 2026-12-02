@@ -1,0 +1,22 @@
+{
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.2",
+    "@fontsource/ibm-plex-mono": "^5.3.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "astro": "^7.4.13",
+    "sharp": "^0.35.5"
+  },
+  "name": "vex-programming-wiki-pilot",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev --host 127.0.0.1",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview --host 127.0.0.1",
+    "check": "npm run build && node scripts/check-site.mjs",
+    "scaffold": "node scripts/scaffold-page.mjs",
+    "lint:docs": "node scripts/verify-edit.mjs --skip-build",
+    "verify": "node scripts/verify-edit.mjs",
+    "verify:browser": "node scripts/verify-edit.mjs --browser"
+  },
+  "private": true
+}

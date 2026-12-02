@@ -1,0 +1,164 @@
+---
+title: PROS
+description: Complete PROS 4 reference for project structure, CLI workflow, competition hooks, motors, sensors, pneumatics, and FreeRTOS tasks/mutexes.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+Use **PROS 4** as the reference C/C++ environment for competition teams using [LemLib](/toolchains/lemlib/) or [EZ-Template](/toolchains/ez-template/). Before editing an existing team project, clone a known-good copy and inspect `project.pros` for the pinned kernel and library versions.
+
+## Project structure & CLI workflow
+
+![PROS 4 VS Code project layout and CLI pipeline from pros conduct info-project and pros make to pros upload --slot 2 and pros terminal.](/figures/pros-vscode-cli-workflow.svg)
+
+```text title="Recommended PROS 4 directory layout"
+team-bot/
+├── project.pros               # Pinned PROS kernel & installed templates (LemLib / EZ-Template)
+├── Makefile                   # Auto-compiles src/**/*.cpp and searches include/
+├── include/
+│   ├── main.h                 # Competition lifecycle declarations & shared headers
+│   ├── robot-config.hpp       # extern declarations for motors, sensors, and chassis
+│   ├── autons.hpp             # Declarations for autonomous routines
+│   └── subsystems/            # Optional per-mechanism headers (intake.hpp, lift.hpp)
+└── src/
+    ├── main.cpp               # initialize(), disabled(), competition_initialize(), autonomous(), opcontrol()
+    ├── robot-config.cpp       # Single source of truth for ports, gearsets, sensors, & chassis
+    ├── autons.cpp             # Named autonomous routines (called from autonomous())
+    └── subsystems/            # Mechanism helpers/tasks (intake.cpp, lift.cpp)
+```
+
+- **How `Makefile` handles new files:** The default PROS 4 `Makefile` automatically compiles every `.cpp` file under `src/` (including `src/subsystems/`) and adds `include/` to the compiler include path. You do not need to register new `.cpp` files manually—just run `pros make clean` if you delete or rename an existing `.cpp` file so stale `.o` objects are cleared.
+- **Recommended layout vs. split lifecycle files:** Some older PROS templates split `main.cpp` into separate `src/initialize.cpp`, `src/autonomous.cpp`, and `src/opcontrol.cpp` files. Keeping `initialize()` and `opcontrol()` together in a short `src/main.cpp`, while putting hardware definitions in `src/robot-config.cpp` and match routes in `src/autons.cpp`, keeps lifecycle hooks easy to scan without scattering tiny files.
+
+| PROS CLI command | Purpose |
+|---|---|
+| `pros conduct info-project` | Inspect installed PROS kernel and template versions (`project.pros`) |
+| `pros make` | Compile `src/` and check compiler errors without touching the Brain |
+| `pros upload --slot 1` | Upload compiled binary to a mentor-approved Brain slot |
+| `pros terminal` | Stream `std::printf` telemetry over USB from the Brain or Controller |
+
+## Competition lifecycle & library entry points
+
+PROS runs `initialize()` on boot, `disabled()` whenever the robot is disabled by the field controller, `competition_initialize()` when plugged into field control while disabled, `autonomous()` during the 15-second match autonomous (or 60-second Programming Skills) phase, and `opcontrol()` during driver control.
+
+<Tabs syncKey="motion-lib">
+  <TabItem label="LemLib v0.5.6">
+```cpp title="PROS 4 + LemLib v0.5.6 · src/main.cpp lifecycle"
+#include "main.h"
+#include "robot-config.hpp" // Declares extern chassis, leftMotors, rightMotors, master
+
+void initialize() {
+  pros::lcd::initialize();
+  chassis.calibrate(); // Calibrates IMU & resets tracking sensors while still
+}
+
+void disabled() {}
+void competition_initialize() {}
+
+void autonomous() {
+  chassis.setPose(0, 0, 0);
+  chassis.turnToHeading(90, 1200);
+}
+
+void opcontrol() {
+  while (true) {
+    int fwd = master.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);   // [-127, +127]
+    int trn = master.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X);  // [-127, +127]
+    chassis.arcade(fwd, trn);
+    pros::delay(20); // Yields CPU so LemLib background tasks run
+  }
+}
+```
+  </TabItem>
+  <TabItem label="EZ-Template v3.2.2">
+```cpp title="PROS 4 + EZ-Template v3.2.2 · src/main.cpp lifecycle"
+#include "main.h"
+
+void initialize() {
+  ez::ez_template_print();
+  pros::delay(500); // Wait for legacy 3-wire ADI ports to settle
+
+  default_constants();
+  chassis.initialize();
+  ez::as::initialize();
+  master.rumble(chassis.drive_imu_calibrated() ? "." : "---");
+}
+
+void disabled() {}
+void competition_initialize() {}
+
+void autonomous() {
+  chassis.pid_targets_reset();
+  chassis.drive_imu_reset();
+  chassis.drive_sensor_reset();
+  ez::as::auton_selector.selected_auton_call();
+}
+
+void opcontrol() {
+  chassis.drive_brake_set(MOTOR_BRAKE_COAST);
+  while (true) {
+    chassis.opcontrol_arcade_standard(ez::SPLIT);
+    pros::delay(ez::util::DELAY_TIME); // 10 ms loop required by EZ-Template
+  }
+}
+```
+  </TabItem>
+</Tabs>
+
+## PROS 4 API quick reference
+
+### Motors, controller, & 3-wire ADI
+
+| Device class | Constructor & common calls | Parameters & return | Notes |
+|---|---|---|---|
+| `pros::Motor` / `pros::MotorGroup` | `pros::MotorGroup g({-1, 2}, pros::v5::MotorGears::blue);` `g.move(127);` `g.move_voltage(12000);` | `move(int32_t [-127, 127]) -> int32_t`; `move_voltage(int32_t mV) -> int32_t` | Negative port flips direction; `brake()` stops cleanly |
+| Motor telemetry | `m.get_temperature()`, `m.get_current_draw()`, `m.get_voltage()`, `m.get_position()` | `double` (°C, deg) / `int32_t` (mA, mV) | Check `get_temperature()` (`>= 55 °C` throttles power) |
+| `pros::Controller` | `master.get_analog(ANALOG_LEFT_Y)`, `master.get_digital(DIGITAL_R1)`, `master.get_digital_new_press(DIGITAL_A)` | `int32_t [-127, 127]` / `bool` | `get_digital_new_press()` handles rising-edge toggles |
+| `pros::adi::DigitalOut` | `pros::adi::DigitalOut clamp('A', false);` `clamp.set_value(true);` | `char` port `'A'–'H'`, `bool` state -> `int32_t` | Initial `false` keeps pistons safe at startup |
+
+### Smart sensors & Brain screen
+
+| Sensor / UI | Common PROS 4 calls | Return & range | Notes |
+|---|---|---|---|
+| `pros::Imu` | `imu.reset(true);` `imu.get_heading()`, `imu.get_rotation()`, `imu.is_calibrating()` | `double` (`[0, 360)` / continuous) / `bool` | Pass `true` to `reset(true)` when blocking on calibration |
+| `pros::Rotation` | `rot.reset_position();` `rot.get_angle()`, `rot.get_position()`, `rot.get_velocity()` | `int32_t` (centidegrees: `0–35999` / cumulative) | Divide by `100.0` for degrees |
+| `pros::Optical` | `opt.set_led_pwm(100);` `opt.get_hue()`, `opt.get_saturation()`, `opt.get_proximity()` | `double` (`0°–360°`) / `int32_t` (`0–255`) | Higher proximity = closer object |
+| `pros::Distance` | `dist.get()`, `dist.get_object_size()`, `dist.get_confidence()` | `int32_t` (`20–2,000 mm`, confidence `0–63`) | Reject readings with low confidence |
+| `pros::lcd` (LLEMU) | `pros::lcd::initialize();` `pros::lcd::print(0, "Rot: %.1f", rot);` | `bool` | Prints diagnostic lines `0–7` on the V5 Brain screen |
+
+## Version compatibility (PROS 4 vs PROS 3)
+
+| Feature | PROS 4 (this wiki's baseline) | PROS 3 (legacy team repos) |
+|---|---|---|
+| **Motor gearset enum** | `pros::v5::MotorGears::blue` / `green` / `red` | `pros::E_MOTOR_GEARSET_06` / `18` / `36` |
+| **3-Wire ADI classes** | `pros::adi::DigitalOut`, `pros::adi::Encoder` | `pros::ADIDigitalOut`, `pros::ADIEncoder` |
+| **Motor group init** | `pros::MotorGroup g({-1, 2}, MotorGears::blue)` | `pros::MotorGroup g({m1, m2})` from individual `pros::Motor` objects |
+| **Controller / Imu** | `pros::Controller`, `pros::Imu` | Same names; check `project.pros` before copying snippets |
+
+## Multitasking (`pros::Task` & `pros::Mutex`)
+
+PROS runs on FreeRTOS, so every loop must call `pros::delay(...)` (usually `10–20 ms`) to yield CPU time to background tasks (odometry, PID controllers, screen updates). Protect shared variables read and written across tasks with `pros::Mutex`:
+
+```cpp title="PROS 4 · background task with Mutex synchronization"
+pros::Mutex targetMutex;
+double liftTargetDeg = 0.0;
+
+void liftControlTask(void* /*param*/) {
+  while (true) {
+    targetMutex.take();
+    double target = liftTargetDeg;
+    targetMutex.give();
+
+    // Compute lift command toward `target` (single owner of liftMotor)
+    pros::delay(10);
+  }
+}
+
+void setLiftTarget(double deg) {
+  targetMutex.take();
+  liftTargetDeg = deg;
+  targetMutex.give();
+}
+```
+
+Continue with [Read and Modify a Team Project](/lessons/read-and-modify-team-project/), [LemLib](/toolchains/lemlib/), [EZ-Template](/toolchains/ez-template/), or [VEX V5 Hardware & Sensors](/toolchains/vex-hardware-and-sensors/). [PROS 4 First Time Users Guide](https://pros.cs.purdue.edu/v5/pros-4/new-users.html) · [PROS 4 Multitasking](https://pros.cs.purdue.edu/v5/pros-4/multitasking.html)

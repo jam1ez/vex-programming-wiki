@@ -1,0 +1,133 @@
+---
+title: Verify Competition Modes
+description: Prove that initialization, autonomous, driver control and disable behave correctly.
+lesson:
+  stage: Entry D · Team code
+  minutes: 25
+  toolchain: VEXcode C++ or PROS 4
+  hardware: Robot check · offline practice
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+**Hardware** — Configured practice robot, V5 Controller, and a competition switch or practice field control. Use a support stand for the first test and a supervised test slot.
+
+## Goal
+
+Trace the mode that owns motor commands and show that the same project works in both match periods.
+
+## Prerequisites
+
+Know how to deploy, stop, and check motor direction. Use the [CCC-to-VEX exercise](/lessons/ccc-to-vex-template/) as the VEXcode starter or a known-good project matching the team’s PROS kernel.
+
+## Safety and setup
+
+Leave mechanisms disconnected for the first drive test. Assign a partner to enable and disable. Secure the chassis with the wheels clear and start disabled. Confirm the selected program and mode indicator before enabling.
+
+## Worked example
+
+![VEX V5 Competition mode lifecycle showing Pre-Auton initialization, Disabled, 15-second Autonomous, mid-match Disabled, and 1:45 Driver Control.](/figures/competition-mode-flow.svg)
+
+| State | What should happen | What to observe |
+|---|---|---|
+| Project starts disabled | Initialization sets up devices. | Wheels stay stopped while sensors get ready. |
+| Autonomous enabled | The fixed routine has control. | A short command runs and ends. Moving the joystick does not drive the robot. |
+| Disabled during motion | Motion is interrupted. | Wheels stop. |
+| Driver enabled | The joystick owns drive output. | The robot responds to stick input and stops at neutral. |
+| Final disable | Drive output ceases. | A moved stick has no effect. |
+
+Select your team's toolchain tab to inspect the exact callbacks that must own each row of the table:
+
+<Tabs syncKey="toolchain">
+  <TabItem label="VEXcode C++">
+```cpp title="VEXcode V5 C++ · competition callback registration"
+vex::competition Competition;
+
+void pre_auton() {
+  vexcodeInit();
+  // Sensor calibration only; never drive motors here
+}
+
+void autonomous() {
+  // Runs only during 15 s Autonomous
+}
+
+void usercontrol() {
+  while (Competition.isEnabled() && Competition.isDriverControl()) {
+    // Joystick loop
+    vex::wait(20, vex::msec);
+  }
+  stopDrive();
+}
+
+int main() {
+  Competition.autonomous(autonomous);
+  Competition.drivercontrol(usercontrol);
+  pre_auton();
+  while (true) vex::wait(100, vex::msec);
+}
+```
+  </TabItem>
+  <TabItem label="PROS 4">
+```cpp title="PROS 4 · competition lifecycle hooks in src/main.cpp"
+void initialize() {
+  pros::lcd::initialize();
+  // Sensor calibration only; keep chassis stationary
+}
+
+void disabled() {
+  // Runs while field control is disabled
+}
+
+void competition_initialize() {
+  // Pre-match selector / setup while plugged into field control
+}
+
+void autonomous() {
+  // Runs only during 15 s Autonomous
+}
+
+void opcontrol() {
+  while (true) {
+    // Driver loop
+    pros::delay(20);
+  }
+}
+```
+  </TabItem>
+</Tabs>
+
+<details>
+<summary>Check your prediction: why should you never put a drive command inside pre_auton() or initialize()?</summary>
+
+Startup runs before a match begins—and when disconnected from a field controller on the bench, motors can spin immediately on program launch instead of staying still for IMU calibration and repeatable starting-pose setup. (On a real competition field, VEXos keeps motors disabled while the field controller is disabled, so any drive move in `pre_auton()` would be silently ignored anyway.)
+
+</details>
+
+## Practice task
+
+Run the table in order. First use a short, low-speed autonomous. In a second attempt, disable while it is moving. Record expected and actual behavior for each row. If one row fails, trace the selected Brain slot, field-control indicator, and the entry point before editing code.
+
+### Graded drills
+
+| Level | Drill | Pass criteria |
+|---|---|---|
+| Warmup | Predict expected behavior for each row of the mode table before running anything. | Every row has a written expectation for Autonomous, Driver, and Disabled. |
+| Match | Run the table in order with a short, low-speed autonomous. | Actual behavior matches expected in every row, or the failure is traced to its cause. |
+| Challenge | Disable the robot while autonomous is moving, then enable Driver Control. | Motion stops on disable, and driver control starts with no leftover autonomous command. |
+
+## Completion check
+
+- Use one project to demonstrate autonomous, driver control, joystick neutral, and disable.
+- Identify the project’s actual mode entry points and show why startup leaves motors still.
+- Diagnose one mismatch or describe exactly which evidence rules it out.
+
+If Autonomous does not start, follow the [mode troubleshooting guide](/troubleshooting/autonomous-does-not-start/). Next, [First Match Autonomous](/lessons/first-match-autonomous/).
+
+## Robot-free option
+
+Draw a timeline from disabled startup through driver control. Mark the code that owns each row and explain why moving the routine into initialization would fail the table. Complete the final mode test on the physical robot with a mentor.
+
+## Sources and version notes
+
+See [VEXcode](/toolchains/vexcode/) and [PROS](/toolchains/pros/) for full lifecycle details. [VEX competition API](https://api.vex.com/v5/home/cpp/Competition.html) · [VEX field connection and indicators](https://kb.vex.com/hc/en-us/articles/360036168431-Connecting-to-the-VEX-V5-Competition-Field) · [PROS 4 first-time guide](https://pros.cs.purdue.edu/v5/pros-4/new-users.html)

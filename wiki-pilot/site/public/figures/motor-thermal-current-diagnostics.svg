@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 300" width="840" height="300" role="img" aria-labelledby="therm-title therm-desc">
+  <title id="therm-title">V5 Smart Motor Thermal Throttling Staircase and Current Diagnostics</title>
+  <desc id="therm-desc">Chart showing V5 Smart Motor maximum current limit stepping down at 55 degrees Celsius (50 percent), 60 degrees (25 percent), 65 degrees (12.5 percent), and 70 degrees (0 percent shutoff), paired with bench diagnostic thresholds.</desc>
+  <defs>
+    <pattern id="therm-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="#e2ddd4"/>
+    </pattern>
+    <style>
+      .hdr { font: 600 12.5px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #161513; }
+      .sub { font: 500 11.5px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #2c2a26; }
+      .code { font: 600 11.5px "IBM Plex Mono", ui-monospace, Menlo, monospace; fill: #10325a; }
+      .rust { font: 600 11.5px "IBM Plex Mono", ui-monospace, Menlo, monospace; fill: #9b2c20; }
+      .card { fill: #ffffff; stroke: #d2ccc2; stroke-width: 1.3; rx: 4; }
+      .warn { fill: #faecea; stroke: #9b2c20; stroke-width: 1.3; rx: 4; }
+      .axis { stroke: #656057; stroke-width: 1.4; }
+      .hgrid { stroke: #e2ddd4; stroke-width: 1; }
+      .curve { fill: none; stroke: #9b2c20; stroke-width: 2.6; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="840" height="300" fill="#faf9f6"/>
+  <rect x="0" y="0" width="840" height="300" fill="url(#therm-grid)"/>
+
+  <!-- Left: Thermal Throttling Step Chart -->
+  <rect x="20" y="20" width="468" height="260" class="card"/>
+  <text x="36" y="44" class="hdr">V5 Smart Motor Thermal Current Limit vs. Temperature</text>
+
+  <!-- Danger zone shading >= 55C -->
+  <rect x="280" y="64" width="186" height="174" fill="#faecea" fill-opacity="0.7"/>
+  <line x1="76" y1="84" x2="466" y2="84" class="hgrid"/>
+  <line x1="76" y1="161" x2="466" y2="161" class="hgrid"/>
+  <line x1="76" y1="200" x2="466" y2="200" class="hgrid"/>
+
+  <line x1="76" y1="64" x2="76" y2="238" class="axis"/>
+  <line x1="76" y1="238" x2="466" y2="238" class="axis"/>
+
+  <!-- Y labels -->
+  <text x="68" y="88" text-anchor="end" class="code">100%</text>
+  <text x="68" y="165" text-anchor="end" class="code">50%</text>
+  <text x="68" y="204" text-anchor="end" class="code">25%</text>
+  <text x="68" y="242" text-anchor="end" class="code">0%</text>
+
+  <!-- X labels -->
+  <text x="90" y="256" text-anchor="middle" class="sub">25°C</text>
+  <text x="185" y="256" text-anchor="middle" class="sub">40°C</text>
+  <text x="280" y="256" text-anchor="middle" class="rust">55°C</text>
+  <text x="336" y="256" text-anchor="middle" class="rust">60°C</text>
+  <text x="392" y="256" text-anchor="middle" class="rust">65°C</text>
+  <text x="448" y="256" text-anchor="middle" class="rust">70°C</text>
+
+  <!-- Staircase curve -->
+  <path d="M 76 84 L 280 84 L 280 161 L 336 161 L 336 200 L 392 200 L 392 219 L 448 219 L 448 238 L 466 238" class="curve"/>
+  <circle cx="280" cy="84" r="3.5" fill="#9b2c20"/>
+  <text x="288" y="76" class="rust">Level 1 throttle (55°C)</text>
+  <text x="342" y="152" class="rust">50% current</text>
+  <text x="398" y="191" class="rust">25%</text>
+
+  <!-- Right: Telemetry Fault Checks -->
+  <rect x="504" y="20" width="316" height="126" class="card"/>
+  <rect x="504" y="20" width="4" height="126" fill="#135b55" rx="2"/>
+  <text x="522" y="44" class="hdr">Healthy Bench Baseline (Free-Spin)</text>
+  <text x="522" y="68" class="sub">• Temp: &lt; 45 °C (cool before tuning PID)</text>
+  <text x="522" y="88" class="sub">• Free current: ~0.1–0.3 A per motor</text>
+  <text x="522" y="108" class="sub">• Left vs right draw within ±15%</text>
+  <text x="522" y="128" class="code">m.get_current_draw() // mA in PROS</text>
+
+  <rect x="504" y="160" width="316" height="120" class="warn"/>
+  <text x="522" y="184" class="hdr" fill="#9b2c20">Red Flags (Fix Hardware Before Code)</text>
+  <text x="522" y="206" class="sub">• &gt; 1.5 A on blocks → bent shaft or fighting</text>
+  <text x="522" y="224" class="sub">  reversed motor inside MotorGroup.</text>
+  <text x="522" y="244" class="sub">• Temp ≥ 55 °C → auton falls short mid-run.</text>
+  <text x="522" y="264" class="sub">• Current = 0 mA / NaN → dead port or cable.</text>
+</svg>

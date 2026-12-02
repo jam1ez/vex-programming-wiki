@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 290" width="820" height="290" role="img" aria-labelledby="wr-title wr-desc">
+  <title id="wr-title">Distance-Sensor Wall Reset Geometry and Safety Gate</title>
+  <desc id="wr-desc">Diagram showing a robot tilted by theta error measuring distance d to a known field wall at X = +72 inches, projecting perpendicular offset with cos(theta), and passing a 3-step safety gate before resetting odometry.</desc>
+  <defs>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1b4f8a"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#9b2c20"/>
+    </marker>
+    <style>
+      .panel { fill: #f5f3ee; stroke: #d2ccc2; stroke-width: 1.5; rx: 8; }
+      .wall { fill: #d2ccc2; stroke: #656057; stroke-width: 1.5; }
+      .bot { fill: #e6eff8; stroke: #1b4f8a; stroke-width: 2; }
+      .ray { fill: none; stroke: #9b2c20; stroke-width: 2.2; stroke-dasharray: 5 4; marker-end: url(#arr-r); }
+      .perp { fill: none; stroke: #1b4f8a; stroke-width: 2; marker-start: url(#arr-b); marker-end: url(#arr-b); }
+      .title { font: 700 13.5px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #161513; }
+      .sub { font: 500 11.5px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #524e47; }
+      .code { font: 600 11.5px "IBM Plex Mono", ui-monospace, Menlo, monospace; fill: #10325a; }
+      .rust { font: 600 11.5px "IBM Plex Mono", ui-monospace, Menlo, monospace; fill: #9b2c20; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="820" height="290" fill="#ffffff"/>
+
+  <!-- Left Panel: Geometry -->
+  <rect x="16" y="16" width="440" height="258" class="panel"/>
+  <text x="32" y="42" class="title">Cosine-Corrected Wall Reset (Right Wall at X = +72 in)</text>
+
+  <!-- Field wall on right side of diagram -->
+  <rect x="396" y="56" width="22" height="198" class="wall"/>
+  <text x="430" y="155" transform="rotate(-90 430 155)" text-anchor="middle" class="code">Wall (X = +72 in)</text>
+
+  <!-- Rotated robot chassis centered at (165, 165), tilted by -8 deg -->
+  <g transform="translate(165, 165) rotate(-8)">
+    <rect x="-46" y="-46" width="92" height="92" rx="5" class="bot"/>
+    <!-- Tracking center -->
+    <circle cx="0" cy="0" r="4" fill="#1b4f8a"/>
+    <text x="-40" y="-26" class="sub">Center</text>
+    <!-- Right-facing Distance sensor at x=+46 -->
+    <rect x="42" y="-10" width="8" height="20" fill="#9b2c20"/>
+    <text x="16" y="-14" class="rust">offsetX</text>
+    <!-- Dashed perpendicular axis & tilt -->
+    <line x1="0" y1="0" x2="72" y2="0" stroke="#656057" stroke-width="1.2" stroke-dasharray="3 3"/>
+  </g>
+
+  <!-- Laser ray from sensor (~211, 159) along -8 deg to wall x=396 -->
+  <line x1="214" y1="158" x2="394" y2="133" class="ray"/>
+  <text x="305" y="131" text-anchor="middle" class="rust">distIn (laser)</text>
+
+  <!-- Horizontal reference line from center (165, 165) to wall (396, 165) -->
+  <line x1="165" y1="165" x2="394" y2="165" class="perp"/>
+  <text x="282" y="185" text-anchor="middle" class="code">d_perp = (distIn + offsetX) · cos(θ_err)</text>
+
+  <!-- Tilt note -->
+  <text x="32" y="246" class="code">newX = +72.0 − d_perp</text>
+  <text x="225" y="246" class="sub">Valid only when |θ_err| ≤ 12°</text>
+
+  <!-- Right Panel: 3-Step Safety Gate -->
+  <rect x="472" y="16" width="332" height="258" class="panel"/>
+  <text x="492" y="42" class="title">3-Gate Outlier Filter (Never Blind-Reset)</text>
+
+  <rect x="492" y="58" width="292" height="52" fill="#ffffff" stroke="#d2ccc2" rx="5"/>
+  <text x="506" y="79" class="code">1. Confidence ≥ 40 &amp; range ≤ 60 in</text>
+  <text x="506" y="98" class="sub">Rejects weak angled hits or distant noise</text>
+
+  <rect x="492" y="122" width="292" height="52" fill="#ffffff" stroke="#d2ccc2" rx="5"/>
+  <text x="506" y="143" class="code">2. |θ_err| ≤ 12° from wall normal</text>
+  <text x="506" y="162" class="sub">Steep angles inflate cos(θ) error</text>
+
+  <rect x="492" y="186" width="292" height="68" fill="#ffffff" stroke="#d2ccc2" rx="5"/>
+  <text x="506" y="207" class="rust">3. |newX − odomX| ≤ 6.0 in</text>
+  <text x="506" y="226" class="sub">Blocks passing game pieces or robots</text>
+  <text x="506" y="243" class="code">All pass → chassis.setPose(newX, y, θ)</text>
+</svg>

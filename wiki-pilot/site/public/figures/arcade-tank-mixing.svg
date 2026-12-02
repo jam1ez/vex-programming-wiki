@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 310" width="840" height="310" role="img" aria-labelledby="mix-title mix-desc">
+  <title id="mix-title">Controller Input to Motor Output Mixing Pipeline</title>
+  <desc id="mix-desc">Flow diagram showing raw controller stick ranges, deadband and expo curve, Tank, Arcade, and Curvature mixing formulas, ratio-preserving output cap, and final LeftDrive and RightDrive commands with a worked example.</desc>
+  <defs>
+    <pattern id="mix-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="#e2ddd4"/>
+    </pattern>
+    <marker id="mix-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#135b55"/>
+    </marker>
+    <style>
+      .card { fill: #ffffff; stroke: #656057; stroke-width: 1.4; rx: 4; }
+      .mode { fill: #ffffff; stroke: #135b55; stroke-width: 1.4; rx: 4; }
+      .subbox { fill: #faf9f6; stroke: #d2ccc2; stroke-width: 1.1; rx: 4; }
+      .cap { fill: #faecea; stroke: #9b2c20; stroke-width: 1.4; rx: 4; }
+      .ex { fill: #f3f1ec; stroke: #d2ccc2; stroke-width: 1.2; rx: 4; }
+      .title { font: 600 12.5px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #161513; }
+      .sub { font: 500 11px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #524e47; }
+      .code { font: 600 11px "IBM Plex Mono", ui-monospace, Menlo, monospace; fill: #135b55; }
+      .edge { fill: none; stroke: #135b55; stroke-width: 1.5; marker-end: url(#mix-arr); }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="840" height="310" fill="#faf9f6"/>
+  <rect x="0" y="0" width="840" height="310" fill="url(#mix-grid)"/>
+
+  <!-- 1. Raw Sticks -->
+  <rect x="20" y="48" width="152" height="94" class="card"/>
+  <rect x="20" y="48" width="152" height="4" fill="#135b55" rx="2"/>
+  <text x="96" y="72" text-anchor="middle" class="title">1. Raw Sticks</text>
+  <text x="96" y="92" text-anchor="middle" class="code">VEXcode: [-100, +100]</text>
+  <text x="96" y="109" text-anchor="middle" class="code">PROS: [-127, +127]</text>
+  <text x="96" y="128" text-anchor="middle" class="sub">Read once per loop</text>
+
+  <path d="M 172 95 L 194 95" class="edge"/>
+
+  <!-- 2. Deadband & Curve -->
+  <rect x="196" y="48" width="156" height="94" class="card"/>
+  <rect x="196" y="48" width="156" height="4" fill="#135b55" rx="2"/>
+  <text x="274" y="72" text-anchor="middle" class="title">2. Deadband &amp; Curve</text>
+  <text x="274" y="92" text-anchor="middle" class="code">|stick| &lt; 8 → 0</text>
+  <text x="274" y="110" text-anchor="middle" class="sub">Prevents neutral drift</text>
+  <text x="274" y="126" text-anchor="middle" class="sub">Optional expo curve</text>
+
+  <path d="M 352 95 L 372 95" class="edge"/>
+
+  <!-- 3. Drive Mixing Modes -->
+  <rect x="374" y="20" width="248" height="196" class="mode"/>
+  <text x="498" y="44" text-anchor="middle" class="title">3. Drive Style Mixing</text>
+
+  <rect x="386" y="56" width="224" height="44" class="subbox"/>
+  <text x="396" y="74" class="title">Tank</text>
+  <text x="442" y="74" class="code">L = LeftY, R = RightY</text>
+  <text x="396" y="91" class="sub">Direct side-by-side control</text>
+
+  <rect x="386" y="108" width="224" height="46" class="subbox"/>
+  <text x="396" y="126" class="title">Arcade</text>
+  <text x="450" y="126" class="code">L = F + T, R = F − T</text>
+  <text x="396" y="143" class="sub">Turn rate stays constant vs speed</text>
+
+  <rect x="386" y="162" width="224" height="44" class="subbox"/>
+  <text x="396" y="180" class="title">Curvature</text>
+  <text x="466" y="180" class="code">Turn ∝ |F| / spin</text>
+  <text x="396" y="196" class="sub">Smooth arcs at high speed</text>
+
+  <path d="M 622 95 L 644 95" class="edge"/>
+
+  <!-- 4. Proportional Scale & Cap -->
+  <rect x="646" y="48" width="174" height="94" class="cap"/>
+  <text x="733" y="72" text-anchor="middle" class="title">4. Ratio-Safe Cap</text>
+  <text x="733" y="92" text-anchor="middle" class="code">peak = max(|L|, |R|)</text>
+  <text x="733" y="110" text-anchor="middle" class="code">s = cap / max(in, peak)</text>
+  <text x="733" y="128" text-anchor="middle" class="sub">Preserves turn ratio</text>
+
+  <path d="M 733 142 L 733 166" class="edge"/>
+
+  <!-- 5. Output -->
+  <rect x="646" y="168" width="174" height="72" class="card"/>
+  <rect x="646" y="168" width="174" height="4" fill="#135b55" rx="2"/>
+  <text x="733" y="192" text-anchor="middle" class="title">5. Motor Groups</text>
+  <text x="733" y="212" text-anchor="middle" class="code">LeftDrive(L * s)</text>
+  <text x="733" y="229" text-anchor="middle" class="code">RightDrive(R * s)</text>
+
+  <!-- Worked example bar -->
+  <rect x="20" y="234" width="602" height="54" class="ex"/>
+  <text x="34" y="255" class="title">Worked Arcade Example (cap = 20%, maxIn = 100):</text>
+  <text x="34" y="274" class="code">F = 70, T = 50 → L = 120, R = 20 → peak = 120 → s = 20/120 → L = +20.0%, R = +3.3%</text>
+</svg>

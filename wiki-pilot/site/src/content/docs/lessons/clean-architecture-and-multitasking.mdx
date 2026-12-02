@@ -1,0 +1,142 @@
+---
+title: Clean Architecture & Multitasking
+description: Organize multi-file VEX subsystems, write clean state machines, and run background tasks safely without race conditions.
+lesson:
+  stage: Elective · Subsystems & Match
+  minutes: 35
+  toolchain: PROS 4 or VEXcode V5 C++
+  hardware: Robot-free · local build
+---
+
+import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+**Hardware** — Computer with local build toolchain. **No physical robot is required to pass this lesson.**
+
+## Goal
+
+Split a tangled `main.cpp` into clean `.hpp` / `.cpp` subsystem modules, manage mechanism modes with an `enum class` state machine, and pass commands into a background task without two tasks fighting over the same motor.
+
+## Prerequisites
+
+Complete [Read and Modify a Team Project](/lessons/read-and-modify-team-project/) and read [C++ Essentials for VEX](/toolchains/cpp-essentials-for-vex/).
+
+## Safety and setup
+
+Work in a new Git branch (e.g. `git switch -c refactor/subsystem-split`). Never run two tasks that both call `.move()` or `.spin()` on the same motor—one background task owns the motor, and `autonomous()` / `opcontrol()` only update the **target state**.
+
+## Worked example
+
+### Transferable concept
+
+![Comparison of safe single-owner task and Mutex target handoff versus unsafe motor-fighting race condition between two tasks.](/figures/multitasking-mutex-ownership.svg)
+
+When autonomous and driver control share subsystem code, keep hardware definitions in **one `.cpp` file**, expose only clean functions in its **`.hpp` header**, and use `std::atomic<State>` when a background task reads a target updated by `autonomous()` or `opcontrol()`.
+
+```text title="Recommended competition directory layout"
+include/subsystems/lift.hpp   ── declares LiftState enum + setLiftTarget()
+src/subsystems/lift.cpp       ── defines liftMotor, liftTaskFn(), and PID loop
+src/main.cpp                  ── starts lift task in initialize(); calls setLiftTarget()
+```
+
+<Aside type="caution">
+  Every PROS `pros::Task` loop must include `pros::delay(10)` (or `pros::Task::delay_until`) and every VEXcode `vex::task` must include `vex::wait(10, vex::msec)`. Omitting the delay starves all other tasks and can hang odometry.
+</Aside>
+
+### Toolchain-specific implementations
+
+<Tabs syncKey="toolchain">
+  <TabItem label="PROS 4">
+```cpp title="PROS 4 · include/subsystems/lift.hpp & src/subsystems/lift.cpp"
+// --- include/subsystems/lift.hpp ---
+#pragma once
+enum class LiftState { STOWED, LOAD, HIGH_STAKE };
+void setLiftState(LiftState next);
+void startLiftTask();
+
+// --- src/subsystems/lift.cpp ---
+#include "main.h"
+#include "subsystems/lift.hpp"
+#include <algorithm>
+#include <atomic>
+
+static pros::Motor liftMotor(9, pros::v5::MotorGears::red);
+static pros::Rotation liftRot(10);
+static std::atomic<LiftState> desiredState{LiftState::STOWED};
+
+void setLiftState(LiftState next) { desiredState.store(next); }
+
+static void liftLoop(void*) {
+  while (true) {
+    double targetDeg = 5.0;
+    LiftState s = desiredState.load();
+    if (s == LiftState::LOAD) targetDeg = 32.0;
+    else if (s == LiftState::HIGH_STAKE) targetDeg = 135.0;
+
+    // Use get_position() (continuous centidegrees) so lift error never wraps across 0°/360°
+    double err = targetDeg - (liftRot.get_position() / 100.0);
+    liftMotor.move(std::clamp(err * 2.5, -100.0, 100.0));
+    pros::delay(10); // Mandatory yield
+  }
+}
+
+void startLiftTask() {
+  static pros::Task task(liftLoop, nullptr, "LiftTask");
+}
+```
+  </TabItem>
+  <TabItem label="VEXcode C++">
+```cpp title="VEXcode V5 C++ · single-owner background task pattern"
+#include "vex.h"
+#include <algorithm>
+#include <atomic>
+
+enum class LiftState { STOWED, LOAD, HIGH_STAKE };
+static std::atomic<LiftState> desiredState{LiftState::STOWED};
+
+void setLiftState(LiftState next) { desiredState.store(next); }
+
+int liftTaskFn() {
+  while (true) {
+    if (!Competition.isEnabled()) {
+      LiftMotor.stop(vex::hold);
+      vex::wait(20, vex::msec);
+      continue;
+    }
+    double targetDeg = (desiredState.load() == LiftState::HIGH_STAKE) ? 135.0 : 5.0;
+    double err = targetDeg - LiftRot.angle(vex::degrees);
+    LiftMotor.spin(vex::forward, std::clamp(err * 0.8, -60.0, 60.0), vex::percent);
+    vex::wait(10, vex::msec);
+  }
+  return 0;
+}
+```
+  </TabItem>
+</Tabs>
+
+## Practice task
+
+1. Pick one mechanism (lift, clamp, or intake) currently written inline in `main.cpp` and move it into `include/subsystems/<name>.hpp` + `src/subsystems/<name>.cpp`.
+2. Replace magic integer states (`0, 1, 2`) with a typed `enum class`.
+3. Compile cleanly (`pros make` or VEXcode Build) and check `git diff` to verify `main.cpp` no longer touches the motor directly.
+
+### Graded drills
+
+| Level | Drill | Pass criteria |
+|---|---|---|
+| Warmup | List every place in `main.cpp` that commands your chosen mechanism motor. | The list matches a search of the project for that motor name. |
+| Match | Move the mechanism into its own `.hpp` / `.cpp` pair with an `enum class` for its states. | The project builds cleanly and `main.cpp` no longer touches the motor directly. |
+| Challenge | Add a background task that owns the motor and receives state requests from driver code. | Only one task writes to the motor, and driver control stays responsive during state changes. |
+
+## Completion check
+
+- Show a clean build with zero compiler or linker warnings/errors.
+- Point to the single loop that owns the motor, the `std::atomic` state interface, and the mandatory `10–20 ms` delay.
+- Mark **Clean Architecture & Multitasking** passed in the current session.
+
+## Robot-free option
+
+The full refactor, state enum, `extern` header check, and local build verification require only a laptop and compiler.
+
+## Sources and version notes
+
+[PROS 4 Multitasking](https://pros.cs.purdue.edu/v5/pros-4/multitasking.html) · [C++ Essentials for VEX](/toolchains/cpp-essentials-for-vex/)

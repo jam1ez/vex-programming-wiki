@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 320" width="820" height="320" role="img" aria-labelledby="arc-title arc-desc">
+  <title id="arc-title">2D Arc Odometry Chord Displacement Model</title>
+  <desc id="arc-desc">Diagram comparing initial and final robot poses along a circular turning arc of angle delta theta, showing chord displacement localX and localY and global rotation by midpoint heading.</desc>
+  <defs>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1b4f8a"/>
+    </marker>
+    <marker id="arr-rust" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#9b2c20"/>
+    </marker>
+    <style>
+      .panel { fill: #f5f3ee; stroke: #d2ccc2; stroke-width: 1.5; rx: 8; }
+      .chassis-start { fill: #ffffff; stroke: #656057; stroke-width: 1.8; stroke-dasharray: 5 4; }
+      .chassis-end { fill: #e6eff8; stroke: #1b4f8a; stroke-width: 2; }
+      .arc { fill: none; stroke: #1b4f8a; stroke-width: 2.2; stroke-dasharray: 6 4; }
+      .chord { fill: none; stroke: #9b2c20; stroke-width: 2.4; marker-end: url(#arr-rust); }
+      .radius { fill: none; stroke: #656057; stroke-width: 1.4; stroke-dasharray: 3 3; }
+      .title { font: 700 13.5px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #161513; }
+      .sub { font: 500 11.5px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #524e47; }
+      .code { font: 600 11.5px "IBM Plex Mono", ui-monospace, Menlo, monospace; fill: #10325a; }
+      .rust { font: 600 11.5px "IBM Plex Mono", ui-monospace, Menlo, monospace; fill: #9b2c20; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="820" height="320" fill="#ffffff"/>
+
+  <!-- Left Diagram: Circular Arc & Chord Vector -->
+  <rect x="16" y="16" width="424" height="288" class="panel"/>
+  <text x="32" y="40" class="title">Arc Path vs. Local Chord Vector</text>
+
+  <!-- Instantaneous Center of Curvature (ICC) -->
+  <circle cx="380" cy="252" r="4" fill="#524e47"/>
+  <text x="380" y="272" text-anchor="middle" class="sub">ICC (turning center)</text>
+
+  <!-- Radii from ICC (380, 252) to Start (120, 252) and End (~168, 108) -->
+  <line x1="380" y1="252" x2="120" y2="252" class="radius"/>
+  <line x1="380" y1="252" x2="178" y2="92" class="radius"/>
+  <text x="255" y="268" text-anchor="middle" class="sub">R + sR</text>
+
+  <!-- Angle deltaTheta arc near ICC -->
+  <path d="M 328 252 A 52 52 0 0 1 339 220" fill="none" stroke="#1b4f8a" stroke-width="2"/>
+  <text x="314" y="232" text-anchor="end" class="code">Δθ</text>
+
+  <!-- Circular path of tracking center -->
+  <path d="M 120 252 A 260 260 0 0 1 178 92" class="arc"/>
+
+  <!-- Start Chassis at (120, 252), heading 0 deg (+y up) -->
+  <g transform="translate(120, 252)">
+    <rect x="-34" y="-34" width="68" height="68" rx="4" class="chassis-start"/>
+    <circle cx="0" cy="0" r="3.5" fill="#656057"/>
+    <line x1="0" y1="0" x2="0" y2="-46" stroke="#656057" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  </g>
+  <text x="78" y="294" text-anchor="middle" class="sub">(x₀, y₀, θ₀)</text>
+
+  <!-- End Chassis at (178, 92), rotated +38 deg -->
+  <g transform="translate(178, 92) rotate(38)">
+    <rect x="-34" y="-34" width="68" height="68" rx="4" class="chassis-end"/>
+    <circle cx="0" cy="0" r="3.5" fill="#1b4f8a"/>
+    <line x1="0" y1="0" x2="0" y2="-46" stroke="#1b4f8a" stroke-width="1.8" marker-end="url(#arr-blue)"/>
+  </g>
+  <text x="252" y="76" class="code">(x₁, y₁, θ₁)</text>
+
+  <!-- Local chord vector from Start (120, 252) to End (178, 92) -->
+  <line x1="120" y1="252" x2="175" y2="98" class="chord"/>
+  <text x="134" y="160" text-anchor="end" class="rust">chord</text>
+  <text x="134" y="176" text-anchor="end" class="rust">(localX, localY)</text>
+
+  <!-- Right Panel: Equations & Midpoint Rotation -->
+  <rect x="456" y="16" width="348" height="288" class="panel"/>
+  <text x="476" y="42" class="title">1. Local Chord Displacement</text>
+  <text x="476" y="62" class="sub">When Δθ = 0 (straight push):</text>
+  <rect x="476" y="70" width="308" height="34" fill="#ffffff" stroke="#d2ccc2" rx="4"/>
+  <text x="486" y="91" class="code">localX = ΔS ,   localY = ΔR</text>
+
+  <text x="476" y="124" class="sub">When Δθ ≠ 0 (curved arc, Δθ in radians):</text>
+  <rect x="476" y="132" width="308" height="54" fill="#ffffff" stroke="#d2ccc2" rx="4"/>
+  <text x="486" y="153" class="code">localX = 2·sin(Δθ/2)·(ΔS/Δθ + sS)</text>
+  <text x="486" y="174" class="code">localY = 2·sin(Δθ/2)·(ΔR/Δθ + sR)</text>
+
+  <text x="476" y="212" class="title">2. Rotate by Midpoint Heading</text>
+  <rect x="476" y="222" width="308" height="66" fill="#ffffff" stroke="#d2ccc2" rx="4"/>
+  <text x="486" y="242" class="rust">θ_avg = θ₀ + Δθ / 2</text>
+  <text x="486" y="261" class="code" font-size="10.5">Δx = localX·cos(θ_avg)+localY·sin(θ_avg)</text>
+  <text x="486" y="279" class="code" font-size="10.5">Δy = localY·cos(θ_avg)−localX·sin(θ_avg)</text>
+</svg>

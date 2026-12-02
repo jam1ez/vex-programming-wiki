@@ -1,0 +1,122 @@
+---
+title: Distance-Sensor Wall Resets & MCL
+description: Correct cumulative odometry drift during long Skills runs using cosine-projected V5 Distance Sensor readings and 3-gate outlier rejection.
+lesson:
+  stage: Elective · Pathing & Localization
+  minutes: 45
+  toolchain: PROS 4 · LemLib v0.5.6 or VEXcode C++
+  hardware: Robot check · offline practice
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+**Hardware** — Odometry chassis with calibrated IMU and a side- or front-facing V5 Distance Sensor mounted rigidly at a measured offset `(offsetX, offsetY)` from the tracking center.
+
+## Goal
+
+Eliminate odometry drift mid-routine by projecting a V5 Distance Sensor reading onto a known `±72 in` field perimeter wall—while rejecting angled noise and passing game pieces with a 3-gate filter.
+
+## Prerequisites
+
+Complete [Odometry and Path Following](/lessons/odometry-and-path-following/) and read [VEX V5 Hardware & Sensors](/toolchains/vex-hardware-and-sensors/).
+
+## Safety and setup
+
+- Measure the physical sensor face distance from the tracking center (`sensorOffsetIn`) with a ruler—every `0.25 in` error shifts the reset pose by `0.25 in`.
+- Never run a wall reset near goal posts, loaders, or stacks where an object could sit between the sensor and the perimeter wall.
+- Test first in a **print-only mode** (`printf` proposed `newX` vs `odomX`) before letting code call `chassis.setPose(...)`.
+
+## Worked example
+
+### Transferable concept
+
+Over a 60-second Programming Skills run, tiny wheel-slip errors add up to `2–5 in` of drift. Because the VEX field perimeter walls sit at fixed coordinates (`x = ±72.0 in`, `y = ±72.0 in` from field center), a perpendicular laser reading resets one axis back to truth:
+
+![Distance-sensor wall reset geometry showing cosine projection of laser distance plus sensor offset and a 3-gate outlier filter.](/figures/wall-reset-geometry.svg)
+
+1. **Cosine projection:** If a sensor points nearly perpendicular to the `+X` wall with small tilt `thetaErr` (degrees), the true perpendicular distance from tracking center to wall is `(distIn + sensorOffsetIn) * cos(thetaErr)`.
+2. **Three safety gates before accepting:**
+   - **Confidence & range:** `confidence >= 40` and `distIn <= 60.0 in` (note: PROS `get_confidence()` is only meaningful beyond `~200 mm` / `8 in`; below `200 mm`, rely on range and angle gates).
+   - **Angle bound:** `|thetaErr| <= 12°` (steep angles distort laser bounce).
+   - **Outlier clamp:** `|proposedX - odomX| <= 6.0 in` (prevents a stray ring/robot from teleporting odometry across the field).
+
+<Aside type="note">
+  **Next step — Monte Carlo Localization (MCL):** Elite teams running multiple Distance Sensors generalize this same idea into a *particle filter*: hundreds of candidate poses move with odometry each tick and re-weight against expected ray distances to all four walls, surviving heavy defense without single-sensor blind spots.
+</Aside>
+
+### Toolchain-specific C++17 wall-reset helper
+
+```cpp title="C++17 · 3-gate cosine-projected right-wall (+72 in) reset"
+#include <cmath>
+
+struct WallResetResult {
+  bool accepted;
+  double newX;
+};
+
+WallResetResult tryWallResetRightX(double distMm, int confidence,
+                                   double sensorOffsetIn,
+                                   double thetaDeg, double expectedWallNormalDeg,
+                                   double odomXIn) {
+  constexpr double kWallXIn = 72.0;
+  constexpr double kDegToRad = 3.14159265358979323846 / 180.0;
+
+  double distIn = distMm / 25.4;
+  double thetaErr = std::fmod(thetaDeg - expectedWallNormalDeg, 360.0);
+  if (thetaErr > 180.0) thetaErr -= 360.0;
+  if (thetaErr < -180.0) thetaErr += 360.0;
+
+  // Gate 1: confidence & valid range
+  if (confidence < 40 || distIn < 1.0 || distIn > 60.0) return {false, odomXIn};
+  // Gate 2: nearly square to the wall
+  if (std::fabs(thetaErr) > 12.0) return {false, odomXIn};
+
+  double perpIn = (distIn + sensorOffsetIn) * std::cos(thetaErr * kDegToRad);
+  double proposedX = kWallXIn - perpIn;
+
+  // Gate 3: reject objects/game pieces sitting in front of the wall
+  if (std::fabs(proposedX - odomXIn) > 6.0) return {false, odomXIn};
+
+  return {true, proposedX};
+}
+```
+
+In PROS + LemLib, when `res.accepted` is `true`, update only the reset axis while keeping `y` and `theta`:
+`chassis.setPose(res.newX, chassis.getPose().y, chassis.getPose().theta);`
+
+## Practice task
+
+1. **Warmup:** Mount a V5 Distance Sensor facing a wall, record `sensorOffsetIn`, and print `distMm`, `confidence`, and `proposedX` at `12 in`, `24 in`, and `36 in`.
+2. **Match:** Hold a game piece `8 in` in front of the sensor and verify Gate 3 rejects the bogus reset (`accepted == false`).
+3. **Challenge:** Tilt the robot `20°` by hand and confirm Gate 2 rejects the angled reading before testing an enabled reset inside a Skills quadrant transition.
+
+### Graded check-your-work drills
+
+<details>
+<summary>Warmup drill: why is <code>(distIn + sensorOffsetIn) * cos(thetaErr)</code> multiplied by cosine instead of dividing by cosine?</summary>
+
+The slanted laser ray is the **hypotenuse** (`distIn + sensorOffsetIn`), so the perpendicular distance to the wall is the adjacent side: `hypotenuse * cos(thetaErr)`.
+
+</details>
+
+<details>
+<summary>Common mistake: wall reset fires while driving past a stake or alliance ring, teleporting odometry <code>20 in</code> off</summary>
+
+Gate 3 (`|proposedX - odomX| <= 6.0`) was missing or set too loose. Always clamp the maximum allowed single-reset jump and only run wall resets in open perimeter zones.
+
+</details>
+
+## Completion check
+
+- Show stationary wall readings matching tape measurements within `±0.75 in`.
+- Demonstrate both Gate 2 (angle > 12°) and Gate 3 (obstacle jump > 6 in) rejecting bad resets cleanly.
+- Mark **Distance-Sensor Wall Resets & MCL** passed in the current session.
+
+## Robot-free option
+
+Compute `tryWallResetRightX(distMm = 508.0, confidence = 55, sensorOffsetIn = 6.0, thetaDeg = 0.0, expectedWallNormalDeg = 0.0, odomXIn = 48.0)` (for a right-side-mounted sensor pointing toward `+X` when robot heading is `0.0°`):
+`508.0 / 25.4 = 20.0 in`, `perpIn = (20.0 + 6.0) * 1.0 = 26.0 in`, `proposedX = 72.0 - 26.0 = 46.0 in` (`|46.0 - 48.0| = 2.0 <= 6.0`, so **`accepted = true, newX = 46.0`**). Next evaluate `distMm = 254.0` (`10.0 in`) at `odomXIn = 48.0` (**`proposedX = 56.0`, jump `8.0 > 6.0`, rejected**).
+
+## Sources and version notes
+
+[V5 Distance Sensor API](https://api.vex.com/v5/home/cpp/Smart_Port_Devices/Distance_Sensor.html) · [PROS 4 Distance API](https://pros.cs.purdue.edu/v5/pros-4/api/cpp/distance.html) · [LemLib v0.5.6 Pose API](https://lemlib.readthedocs.io/en/v0.5.6/api/chassis.html)

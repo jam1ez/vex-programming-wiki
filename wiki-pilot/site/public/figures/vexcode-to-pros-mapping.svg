@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 310" width="840" height="310" role="img" aria-labelledby="v2p-title v2p-desc">
+  <title id="v2p-title">VEXcode V5 C++ to PROS 4 Architecture and API Migration Map</title>
+  <desc id="v2p-desc">Side-by-side translation table diagram mapping VEXcode V5 C++ lifecycle callbacks, motor reversal flags, wait calls, controller scales, and 3-wire ports to their exact PROS 4 equivalents.</desc>
+  <defs>
+    <pattern id="v2p-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="#e2ddd4"/>
+    </pattern>
+    <marker id="v2p-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1b4f8a"/>
+    </marker>
+    <style>
+      .hdr { font: 600 12.5px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #161513; }
+      .sub { font: 500 11px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #524e47; }
+      .code { font: 600 11px "IBM Plex Mono", ui-monospace, Menlo, monospace; fill: #1f1e1b; }
+      .pros { font: 600 11px "IBM Plex Mono", ui-monospace, Menlo, monospace; fill: #10325a; }
+      .card { fill: #ffffff; stroke: #d2ccc2; stroke-width: 1.3; rx: 4; }
+      .row { fill: #faf9f6; stroke: #d2ccc2; stroke-width: 1; rx: 4; }
+      .edge { fill: none; stroke: #1b4f8a; stroke-width: 1.4; marker-end: url(#v2p-arr); }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="840" height="310" fill="#faf9f6"/>
+  <rect x="0" y="0" width="840" height="310" fill="url(#v2p-grid)"/>
+
+  <rect x="20" y="20" width="376" height="270" class="card"/>
+  <rect x="20" y="20" width="376" height="4" fill="#656057" rx="2"/>
+  <text x="36" y="44" class="hdr">VEXcode V5 C++ (4.6)</text>
+
+  <rect x="444" y="20" width="376" height="270" class="card"/>
+  <rect x="444" y="20" width="376" height="4" fill="#1b4f8a" rx="2"/>
+  <text x="460" y="44" class="hdr">PROS 4 (Kernel 4 + FreeRTOS)</text>
+
+  <!-- Row 1: Lifecycle -->
+  <rect x="34" y="58" width="348" height="36" class="row"/>
+  <text x="46" y="80" class="code">pre_auton() / usercontrol()</text>
+  <path d="M 384 76 L 454 76" class="edge"/>
+  <rect x="458" y="58" width="348" height="36" class="row"/>
+  <text x="470" y="80" class="pros">initialize() / opcontrol()</text>
+
+  <!-- Row 2: Motor reversal -->
+  <rect x="34" y="102" width="348" height="36" class="row"/>
+  <text x="46" y="124" class="code">motor(PORT1, ratio6_1, true)</text>
+  <path d="M 384 120 L 454 120" class="edge"/>
+  <rect x="458" y="102" width="348" height="36" class="row"/>
+  <text x="470" y="124" class="pros">MotorGroup({-1, 2}, MotorGears::blue)</text>
+
+  <!-- Row 3: Controller & Drive scale -->
+  <rect x="34" y="146" width="348" height="36" class="row"/>
+  <text x="46" y="168" class="code">Axis3.position() → [-100, +100]</text>
+  <path d="M 384 164 L 454 164" class="edge"/>
+  <rect x="458" y="146" width="348" height="36" class="row"/>
+  <text x="470" y="168" class="pros">get_analog(LEFT_Y) → [-127, +127]</text>
+
+  <!-- Row 4: Loop yield -->
+  <rect x="34" y="190" width="348" height="36" class="row"/>
+  <text x="46" y="212" class="code">vex::wait(20, vex::msec);</text>
+  <path d="M 384 208 L 454 208" class="edge"/>
+  <rect x="458" y="190" width="348" height="36" class="row"/>
+  <text x="470" y="212" class="pros">pros::delay(20);</text>
+
+  <!-- Row 5: 3-Wire ADI -->
+  <rect x="34" y="234" width="348" height="36" class="row"/>
+  <text x="46" y="256" class="code">digital_out(Brain.ThreeWirePort.A)</text>
+  <path d="M 384 252 L 454 252" class="edge"/>
+  <rect x="458" y="234" width="348" height="36" class="row"/>
+  <text x="470" y="256" class="pros">pros::adi::DigitalOut('A', false)</text>
+</svg>

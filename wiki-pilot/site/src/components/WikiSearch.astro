@@ -1,0 +1,127 @@
+---
+import Default from '@astrojs/starlight/components/Search.astro';
+
+const groups = [
+  {
+    heading: 'Quick starts & core references',
+    items: [
+      {
+        title: 'Placement Quiz',
+        href: '/start-here/placement-quiz/',
+        summary: 'Find your recommended starting lesson',
+      },
+      {
+        title: 'Lesson Library',
+        href: '/lessons/',
+        summary: 'Browse all 41 lessons by path or toolchain',
+      },
+      {
+        title: 'PID Tuning Lab',
+        href: '/lessons/pid-tuning-lab/',
+        summary: 'Tune P and D turns from logged trials',
+      },
+      {
+        title: 'LemLib v0.5.6 Reference',
+        href: '/toolchains/lemlib/',
+        summary: 'Drivetrain, odometry, and PID configuration',
+      },
+    ],
+  },
+  {
+    heading: 'Common bench fixes',
+    items: [
+      {
+        title: 'One side drives backward',
+        href: '/troubleshooting/one-side-backwards/',
+        summary: 'Check Smart Ports and motor reversal',
+      },
+      {
+        title: 'Autonomous does not start',
+        href: '/troubleshooting/autonomous-does-not-start/',
+        summary: 'Trace slot, field switch, and callbacks',
+      },
+      {
+        title: 'Motor overheating or losing power',
+        href: '/troubleshooting/motor-overheating/',
+        summary: 'Diagnose 55 °C thermal throttling',
+      },
+      {
+        title: 'Turns overshoot',
+        href: '/troubleshooting/turn-overshoots/',
+        summary: 'Separate sign bugs from PID gains',
+      },
+    ],
+  },
+];
+---
+
+<Default {...Astro.props} />
+
+<template data-wiki-search-recs>
+  <nav class="wiki-search-recs" aria-label="Recommended pages">
+    {groups.map((group) => (
+      <section class="wiki-search-recs-group">
+        <p class="wiki-search-recs-heading">{group.heading}</p>
+        <ul class="wiki-search-recs-list" role="list">
+          {group.items.map((item) => (
+            <li>
+              <a href={item.href}>
+                <strong>{item.title}</strong>
+                <span>{item.summary}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </nav>
+</template>
+
+<script>
+  const searchEl = document.querySelector('site-search');
+  const template = document.querySelector<HTMLTemplateElement>('template[data-wiki-search-recs]');
+  const dialog = searchEl?.querySelector('dialog');
+  const dialogFrame = searchEl?.querySelector('.dialog-frame');
+
+  if (dialog && dialogFrame && template) {
+    let recs = dialogFrame.querySelector<HTMLElement>('.wiki-search-recs');
+    if (!recs) {
+      const fragment = template.content.cloneNode(true) as DocumentFragment;
+      const nav = fragment.querySelector<HTMLElement>('.wiki-search-recs');
+      if (nav) {
+        dialogFrame.append(nav);
+        recs = nav;
+      }
+    }
+
+    const syncRecs = () => {
+      if (!recs) return;
+      const input = dialogFrame.querySelector<HTMLInputElement>('input.pagefind-ui__search-input');
+      recs.hidden = Boolean(input && input.value.trim().length > 0);
+    };
+
+    syncRecs();
+
+    dialogFrame.addEventListener('input', (event) => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement && target.classList.contains('pagefind-ui__search-input')) {
+        syncRecs();
+      }
+    });
+
+    dialogFrame.addEventListener('click', (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (recs && target.closest('.wiki-search-recs a[href]')) {
+        dialog.close();
+        return;
+      }
+      requestAnimationFrame(syncRecs);
+    });
+
+    const observer = new MutationObserver(() => {
+      if (dialog.hasAttribute('open')) syncRecs();
+    });
+    observer.observe(dialog, { attributes: true, attributeFilter: ['open'] });
+  }
+</script>

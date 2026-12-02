@@ -1,0 +1,159 @@
+---
+import { getCollection } from 'astro:content';
+import catalog from '../quiz/catalog.json';
+
+const { paths } = catalog;
+const lessons = await getCollection('docs', ({ id }) => id.startsWith('lessons/') && id !== 'lessons');
+const labels = {
+  A: 'New to coding', B: 'Coding or CCC', C: 'VEX Blocks experience',
+  D: 'VEX C++ or PROS', shared: 'Shared stages', elective: 'Electives',
+};
+const toolchains = {
+  blocks: 'VEXcode Blocks',
+  'vexcode-cpp': 'VEXcode C++',
+  pros: 'PROS / LemLib / EZ-Template',
+  transferable: 'Transferable & Git',
+};
+const stretchSlugs = new Set([
+  'pure-pursuit-and-path-generation',
+  'motion-chaining-and-boomerang',
+  'distance-wall-resets-and-mcl',
+  'optical-sorting-and-intake',
+  'full-auton-and-skills-architecture',
+]);
+const recommendedSlugs = new Set([
+  'lift-position-control',
+  'pros-motion-workshop',
+  'lemlib-drivecode-conventions',
+  'lemlib-auton-patterns',
+  'lemlib-project-conventions',
+  'tracking-wheel-calibration',
+  'odometry-and-path-following',
+  'clean-architecture-and-multitasking',
+  'brain-screen-selector-and-telemetry',
+]);
+const priorityFor = (id: string) => {
+  if (stretchSlugs.has(id)) return 'Stretch';
+  if (recommendedSlugs.has(id)) return 'Recommended';
+  return 'Core';
+};
+const toolchainTags = (raw = '') => {
+  const s = raw.toLowerCase();
+  const tags: string[] = [];
+  if (s.includes('blocks')) tags.push('blocks');
+  if (s.includes('c++') || s === 'vexcode v5') tags.push('vexcode-cpp');
+  if (s.includes('pros') || s.includes('lemlib') || s.includes('ez-template')) tags.push('pros');
+  if (s.includes('transferable') || s.includes('git')) tags.push('transferable');
+  return tags.length ? tags.join(' ') : 'vexcode-cpp';
+};
+const pathMembership = (id: string) => Object.entries(paths)
+  .filter(([, entries]) => entries.includes(id))
+  .map(([route]) => route).join(' ') || 'elective';
+const ordered = [...new Set([...Object.values(paths).flat(), ...Object.keys(catalog.lessons)])];
+const lessonById = new Map(lessons.map((lesson) => [lesson.id.slice('lessons/'.length), lesson]));
+---
+
+<form class="wiki-library-filters" aria-label="Filter lessons" data-library-filters hidden>
+  <label>Learning path
+    <select name="path">
+      <option value="">All paths</option>
+      {Object.entries(labels).map(([id, label]) => <option value={id}>{label}</option>)}
+    </select>
+  </label>
+  <label>Toolchain
+    <select name="toolchain">
+      <option value="">All toolchains</option>
+      {Object.entries(toolchains).map(([id, label]) => <option value={id}>{label}</option>)}
+    </select>
+  </label>
+  <label>Priority
+    <select name="priority">
+      <option value="">All levels</option>
+      <option value="Core">Core</option>
+      <option value="Recommended">Recommended</option>
+      <option value="Stretch">Stretch</option>
+    </select>
+  </label>
+  <label>Robot access
+    <select name="robotFree">
+      <option value="">All lessons</option>
+      <option value="yes">Complete without robot</option>
+    </select>
+  </label>
+  <button class="wiki-library-reset" type="button" data-library-reset hidden>Reset filters</button>
+</form>
+<p class="wiki-library-count" data-library-count role="status" aria-live="polite" aria-atomic="true"></p>
+<ul class="wiki-library-list" data-lesson-library role="list">
+  {ordered.map((id) => {
+    const entry = lessonById.get(id);
+    if (!entry) throw new Error(`Missing lesson page for ${id}`);
+    const { title, description, lesson } = entry.data;
+    const priority = priorityFor(id);
+    const robotFree = lesson?.hardware.toLowerCase().includes('robot-free') ? 'yes' : 'partly';
+    return (
+      <li
+        data-path={pathMembership(id)}
+        data-toolchain={toolchainTags(lesson?.toolchain)}
+        data-priority={priority}
+        data-robot-free={robotFree}
+      >
+        <div class="wiki-library-main">
+          <a href={`/lessons/${id}/`}>{title}</a>
+          <p>{description}</p>
+        </div>
+        <div class="wiki-library-meta-col">
+          <div class="wiki-tag-row">
+            <span class="wiki-tag" data-priority={priority}>{priority}</span>
+            {robotFree === 'yes' && <span class="wiki-tag" data-tag="robot-free">Robot-free</span>}
+            <span class="wiki-library-kind">{lesson ? `${lesson.minutes} min` : 'Lesson guide'}</span>
+          </div>
+          {lesson && <p class="wiki-library-meta">{lesson.toolchain} · {lesson.hardware}</p>}
+        </div>
+      </li>
+    );
+  })}
+</ul>
+
+<script>
+  const filters = document.querySelector<HTMLFormElement>('[data-library-filters]');
+  const library = document.querySelector('[data-lesson-library]');
+  const status = document.querySelector('[data-library-count]');
+  const reset = document.querySelector<HTMLButtonElement>('[data-library-reset]');
+  if (filters && library && status && reset) {
+    filters.hidden = false;
+    const path = filters.elements.namedItem('path') as HTMLSelectElement;
+    const toolchain = filters.elements.namedItem('toolchain') as HTMLSelectElement;
+    const priority = filters.elements.namedItem('priority') as HTMLSelectElement;
+    const robotFree = filters.elements.namedItem('robotFree') as HTMLSelectElement;
+    const cards = library.querySelectorAll<HTMLLIElement>('li');
+
+    const applyFilters = () => {
+      let matches = 0;
+      for (const card of cards) {
+        card.hidden = Boolean(
+          (path.value && !card.dataset.path?.split(' ').includes(path.value)) ||
+          (toolchain.value && !card.dataset.toolchain?.split(' ').includes(toolchain.value)) ||
+          (priority.value && card.dataset.priority !== priority.value) ||
+          (robotFree.value && card.dataset.robotFree !== robotFree.value)
+        );
+        if (!card.hidden) matches += 1;
+      }
+      reset.hidden = !path.value && !toolchain.value && !priority.value && !robotFree.value;
+      status.textContent = matches
+        ? `Showing ${matches} of ${cards.length} lessons.`
+        : 'No matches. Try resetting or widening a filter.';
+    };
+
+    filters.addEventListener('submit', (event) => event.preventDefault());
+    filters.addEventListener('change', applyFilters);
+    reset.addEventListener('click', () => {
+      path.value = '';
+      toolchain.value = '';
+      priority.value = '';
+      robotFree.value = '';
+      applyFilters();
+      path.focus();
+    });
+    applyFilters();
+  }
+</script>

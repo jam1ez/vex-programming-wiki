@@ -1,0 +1,179 @@
+---
+title: PROS Motion Workshop
+description: Compare versioned LemLib and EZ-Template calls for capped turns, exit conditions and reliable autonomous.
+lesson:
+  stage: Elective · LemLib & PROS
+  minutes: 45
+  toolchain: PROS 4 · LemLib v0.5.6 or EZ-Template v3.2.2
+  hardware: Robot check · offline practice
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+**Hardware** — A known-good configured V5 drivetrain, a calibrated inertial sensor, a practice control setup, and a marked test area. LemLib lateral examples require verified odometry. Use separate builds for the two libraries.
+
+## Goal
+
+Reproduce one turn and one drive test. Determine what a returned motion call proves and what still needs to be measured.
+
+## Prerequisites
+
+Complete [Verify Competition Modes](/lessons/verify-competition-modes/), [Sensor Feedback](/lessons/sensor-feedback/), and [PID Tuning Lab](/lessons/pid-tuning-lab/). Know your actual kernel, library version, and drive configuration.
+
+## Safety and setup
+
+Use a practice copy with a low speed cap. Verify disable and one capped turn on a suitable test setup before chaining moves. Keep a safe abort route and note how the starter cancels its active controller.
+
+## Worked example
+
+### Capped 45° turn probe
+
+Set the coordinate origin and heading to match the physical start. Pass a low speed cap (`35/127`) and synchronous wait for this isolated test.
+
+<Tabs syncKey="motion-lib">
+  <TabItem label="LemLib v0.5.6">
+```cpp title="PROS 4 + LemLib v0.5.6 · turn probe"
+// Assumes configured & calibrated lemlib::Chassis
+void runTurnProbe() {
+  chassis.setPose(0.0f, 0.0f, 0.0f);
+  lemlib::TurnToHeadingParams turn{};
+  turn.maxSpeed = 35;
+  chassis.turnToHeading(45.0f, 1200, turn, false);
+
+  const auto result = chassis.getPose();
+  std::printf("target=45 deg, observed=%.2f deg\n", result.theta);
+}
+```
+Include `<cstdio>` where needed. The call returns after the motion exits (which can include a timeout). Use `chassis.cancelAllMotions()` if your starter needs to abandon queued motions early. [LemLib v0.5.6 Chassis API](https://lemlib.readthedocs.io/en/v0.5.6/api/chassis.html)
+  </TabItem>
+  <TabItem label="EZ-Template v3.2.2">
+```cpp title="PROS 4 + EZ-Template v3.2.2 · turn probe"
+// Assumes configured & initialized ez::Drive
+void runTurnProbe() {
+  chassis.drive_angle_set(0_deg);
+  chassis.pid_turn_set(45_deg, 35);
+  chassis.pid_wait();
+  // Record the observed heading and verify your acceptance criterion.
+}
+```
+EZ-Template's background PID task can remain active after a wait finishes. Verify how your starter transitions to `opcontrol()` or zeroes drive targets before combining independent actions. [EZ-Template turns](https://ez-robotics.github.io/EZ-Template/tutorials/turn_movements)
+  </TabItem>
+</Tabs>
+
+### Short drive after the turn test
+
+<Tabs syncKey="motion-lib">
+  <TabItem label="LemLib v0.5.6">
+```cpp title="PROS 4 + LemLib v0.5.6 · 10-inch move from verified (0, 0) start"
+lemlib::MoveToPointParams drive{};
+drive.maxSpeed = 35;
+chassis.moveToPoint(0.0f, 10.0f, 1400, drive, false);
+```
+  </TabItem>
+  <TabItem label="EZ-Template v3.2.2">
+```cpp title="PROS 4 + EZ-Template v3.2.2 · 10-inch relative drive"
+chassis.pid_drive_set(10_in, 35);
+chassis.pid_wait();
+```
+  </TabItem>
+</Tabs>
+
+Compare a measured distance or pose against the pass band after return. A returned call and an attained target are separate observations.
+
+### Swing turns and motion chaining
+
+When you need to pivot around one locked side of the drivetrain (a **swing turn**) or transition smoothly between consecutive autonomous moves without coming to a full stop, both libraries provide dedicated APIs.
+
+![LemLib v0.5.6 swing turn diagram showing one drivetrain side locked while the opposite side arcs around it.](/figures/lemlib-v0.5.6-swing-turn.svg)
+
+![LemLib v0.5.6 motion chaining diagram transitioning from a lateral segment through an early exit into a turn.](/figures/lemlib-v0.5.6-chain-with-turn.svg)
+
+Diagrams from LemLib v0.5.6 documentation. Copyright © 2024 Liam Teale and LemLib contributors. [MIT license notice](/figures/lemlib-v0.5.6-LICENSE.txt)
+
+<Tabs syncKey="motion-lib">
+  <TabItem label="LemLib v0.5.6">
+```cpp title="PROS 4 + LemLib v0.5.6 · swingToHeading + earlyExitRange chaining"
+// Pivot around left side to 90 deg, chaining cleanly at minSpeed
+lemlib::SwingToHeadingParams swingOpts{};
+swingOpts.maxSpeed = 60;
+swingOpts.minSpeed = 20;
+swingOpts.earlyExitRange = 5.0f; // Exit within 5 deg instead of waiting for full settle
+chassis.swingToHeading(90.0f, lemlib::DriveSide::LEFT, 1200, swingOpts);
+
+// Chained point move starts immediately while robot keeps momentum
+lemlib::MoveToPointParams nextMove{};
+nextMove.maxSpeed = 70;
+chassis.moveToPoint(24.0f, 24.0f, 1500, nextMove);
+chassis.waitUntilDone();
+```
+  </TabItem>
+  <TabItem label="EZ-Template v3.2.2">
+```cpp title="PROS 4 + EZ-Template v3.2.2 · swing, wait_until, and quick chain"
+void default_constants() {
+  // Configure exit conditions once during initialize()
+  chassis.pid_drive_exit_condition_set(90_ms, 1_in, 250_ms, 3_in, 500_ms, 500_ms);
+}
+
+void chainedExample() {
+  chassis.pid_drive_set(24_in, 80);
+  chassis.pid_wait_until(18_in);          // Trigger intake or arm mid-drive
+  intake.move(127);
+  chassis.pid_wait_quick_chain();         // Exit early while carrying speed into next turn
+
+  // RIGHT_SWING drives the right side and locks the left side (matching LemLib DriveSide::LEFT)
+  chassis.pid_swing_set(ez::RIGHT_SWING, 90_deg, 70);
+  chassis.pid_wait();
+}
+```
+  </TabItem>
+</Tabs>
+
+Use `pid_wait()` (EZ-Template) or `waitUntilDone()` (LemLib) whenever a mechanism or precise final stop requires the chassis to be settled before the next action.
+
+<details>
+<summary>Check your prediction: why does a chained move skip the final stop?</summary>
+
+Setting `minSpeed` + `earlyExitRange` (LemLib) or `pid_wait_quick_chain()` (EZ-Template) exits the controller as soon as the robot enters the tolerance window instead of waiting for velocity to drop to zero, so the next motion inherits the robot's existing momentum.
+
+</details>
+
+## Practice task
+
+1. **Warmup:** Run one capped `45°` turn from a marked heading and log timeout, peak angle, and final angle.
+2. **Match:** Test a `10 in` drive after the turn, then demonstrate an abort (`cancelAllMotions` or partner disable) before a second move.
+3. **Challenge:** Compare a full settled stop (`pid_wait` / `waitUntilDone`) vs. a chained transition (`earlyExitRange` / `pid_wait_quick_chain`) on an L-shaped path.
+
+### Graded check-your-work drills
+
+<details>
+<summary>Warmup drill: <code>turnToHeading(45, 1200, turn, false)</code> returns, yet <code>getPose().theta</code> prints <code>32°</code>—did it finish on target?</summary>
+
+No—the call exited because its `1200 ms` timeout expired. Always check final pose error against your pass band before actuating a scoring mechanism.
+
+</details>
+
+<details>
+<summary>Common mistake: EZ-Template <code>pid_wait()</code> finishes, then the robot keeps resisting when switching to driver or manual push</summary>
+
+EZ-Template's background PID task remains active until an `opcontrol_*` drive function runs or you call `chassis.drive_mode_set(ez::DISABLE)` (`drive_brake_set()` alone only changes brake mode—it does not stop the PID task). Call `chassis.drive_brake_set(MOTOR_BRAKE_COAST)` alongside `opcontrol_arcade_standard()`/`opcontrol_tank()` (or `chassis.drive_mode_set(ez::DISABLE)` during manual bench pushes).
+
+</details>
+
+## Completion check
+
+Supply the exact project versions, your drivetrain configuration and a trace that supports your motion check. Identify one case where the next scoring step should be skipped. Explain how your selected library stops or cancels a running motion.
+
+## Robot-free option
+
+Trace both snippets. Suppose the measured angle was `32°` when a `45°` command returned and your acceptance band is `±3°`. Decide which action should follow the exit and what you would log. Physical tests are required for the checkpoint.
+
+## Sources and version notes
+
+Excerpts target **LemLib v0.5.6** and **EZ-Template v3.2.2** on **PROS 4** (pending verification on your team build).
+
+| Resource | Best for |
+|---|---|
+| [LemLib v0.5.6 Reference](/toolchains/lemlib/) | Complete Chassis configuration, constants, and API quick sheet |
+| [EZ-Template v3.2.2 Reference](/toolchains/ez-template/) | `default_constants()`, exit conditions, wait variants, and mirroring |
+| [LemLib v0.5.6 Motion Chaining](https://lemlib.readthedocs.io/en/v0.5.6/tutorials/8_motion_chaining.html) | `minSpeed` + `earlyExitRange` chaining rules |
+| [EZ-Template Exit Conditions](https://ez-robotics.github.io/EZ-Template/tutorials/exiting_movements) | `pid_wait()`, `pid_wait_until()`, and `pid_wait_quick_chain()` behavior |

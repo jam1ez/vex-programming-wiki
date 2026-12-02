@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 300" width="840" height="300" role="img" aria-labelledby="mtx-title mtx-desc">
+  <title id="mtx-title">Single-Owner Subsystem Task and Mutex Pattern vs Motor Fighting</title>
+  <desc id="mtx-desc">Comparison showing safe single-owner architecture where autonomous and opcontrol update a target guarded by pros::Mutex for liftTaskFn, versus an unsafe race condition where two tasks command liftMotor simultaneously.</desc>
+  <defs>
+    <pattern id="mtx-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="#e2ddd4"/>
+    </pattern>
+    <marker id="mtx-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#135b55"/>
+    </marker>
+    <marker id="mtx-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#9b2c20"/>
+    </marker>
+    <style>
+      .hdr { font: 600 12.5px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #161513; }
+      .sub { font: 500 11.5px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #2c2a26; }
+      .mono { font: 600 11.5px "IBM Plex Mono", ui-monospace, Menlo, monospace; fill: #135b55; }
+      .rust { font: 600 11.5px "IBM Plex Mono", ui-monospace, Menlo, monospace; fill: #9b2c20; }
+      .ok { fill: #ffffff; stroke: #135b55; stroke-width: 1.4; rx: 4; }
+      .bad { fill: #faecea; stroke: #9b2c20; stroke-width: 1.4; rx: 4; }
+      .box { fill: #faf9f6; stroke: #656057; stroke-width: 1.2; rx: 4; }
+      .wbox { fill: #ffffff; stroke: #9b2c20; stroke-width: 1.2; rx: 4; }
+      .edge { fill: none; stroke: #135b55; stroke-width: 1.5; marker-end: url(#mtx-arr); }
+      .ebad { fill: none; stroke: #9b2c20; stroke-width: 1.5; marker-end: url(#mtx-bad); }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="840" height="300" fill="#faf9f6"/>
+  <rect x="0" y="0" width="840" height="300" fill="url(#mtx-grid)"/>
+
+  <text x="20" y="30" class="hdr">Safe: Single-Owner Task + Mutex / Atomic State</text>
+  <rect x="20" y="42" width="800" height="118" class="ok"/>
+  <rect x="20" y="42" width="800" height="4" fill="#135b55" rx="2"/>
+
+  <rect x="38" y="64" width="182" height="76" class="box"/>
+  <text x="129" y="88" text-anchor="middle" class="hdr">opcontrol / auton</text>
+  <text x="129" y="108" text-anchor="middle" class="mono">setLiftTarget(HIGH);</text>
+  <text x="129" y="126" text-anchor="middle" class="sub">Never calls move()</text>
+
+  <path d="M 220 102 L 260 102" class="edge"/>
+
+  <rect x="262" y="64" width="176" height="76" class="box"/>
+  <text x="350" y="88" text-anchor="middle" class="hdr">pros::Mutex / atomic</text>
+  <text x="350" y="108" text-anchor="middle" class="mono">LiftState target</text>
+  <text x="350" y="126" text-anchor="middle" class="sub">Safe cross-task handoff</text>
+
+  <path d="M 438 102 L 478 102" class="edge"/>
+
+  <rect x="480" y="64" width="178" height="76" class="box"/>
+  <text x="569" y="88" text-anchor="middle" class="hdr">liftTaskFn (10 ms)</text>
+  <text x="569" y="108" text-anchor="middle" class="mono">pros::delay(10);</text>
+  <text x="569" y="126" text-anchor="middle" class="sub">Sole owner of motor</text>
+
+  <path d="M 658 102 L 696 102" class="edge"/>
+
+  <rect x="698" y="74" width="104" height="56" class="box"/>
+  <text x="750" y="98" text-anchor="middle" class="hdr">liftMotor</text>
+  <text x="750" y="116" text-anchor="middle" class="sub">Clean output</text>
+
+  <text x="20" y="190" class="hdr" fill="#9b2c20">Unsafe Bug: Two Tasks Commanding the Same Motor</text>
+  <rect x="20" y="202" width="800" height="78" class="bad"/>
+
+  <rect x="38" y="216" width="212" height="50" class="wbox"/>
+  <text x="144" y="237" text-anchor="middle" class="hdr">Task A (background)</text>
+  <text x="144" y="255" text-anchor="middle" class="rust">liftMotor.move(0);</text>
+
+  <rect x="278" y="216" width="212" height="50" class="wbox"/>
+  <text x="384" y="237" text-anchor="middle" class="hdr">Task B (opcontrol)</text>
+  <text x="384" y="255" text-anchor="middle" class="rust">liftMotor.move(127);</text>
+
+  <path d="M 490 241 L 550 241" class="ebad"/>
+
+  <rect x="554" y="216" width="248" height="50" class="wbox"/>
+  <text x="678" y="237" text-anchor="middle" class="rust">Motor Jitter &amp; Stuttering</text>
+  <text x="678" y="255" text-anchor="middle" class="sub">0 vs 127 alternate every 10 ms</text>
+</svg>

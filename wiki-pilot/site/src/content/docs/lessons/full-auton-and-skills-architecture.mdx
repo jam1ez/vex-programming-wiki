@@ -1,0 +1,137 @@
+---
+title: Full 15s Autonomous & Skills Architecture
+description: Coordinate drive paths, background lift/intake FSMs, mid-drive triggers, wall resets, and selectors into one clean competition routine.
+lesson:
+  stage: Elective · Subsystems & Match
+  minutes: 45
+  toolchain: PROS 4 · LemLib v0.5.6 or EZ-Template v3.2.2
+  hardware: Robot check · offline practice
+---
+
+import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+**Hardware** — Full competition robot (drivetrain, intake, lift, pneumatic clamp, Optical + Distance sensors, IMU) on a practice field with competition switch.
+
+## Goal
+
+Structure a complete **15-second Match Autonomous** and **60-second Programming Skills** routine that runs drive paths in parallel with background subsystem state machines without blocking or dropping steps.
+
+## Prerequisites
+
+Complete [Match-Ready Routine](/lessons/match-ready-routine/), [Motion Chaining & Boomerang Control](/lessons/motion-chaining-and-boomerang/), [Optical Color Sorting & Intake FSM](/lessons/optical-sorting-and-intake/), and [Clean Architecture & Multitasking](/lessons/clean-architecture-and-multitasking/).
+
+## Safety and setup
+
+- Verify every individual subsystem (`intake`, `lift`, `clamp`) and every individual motion segment before assembling the full 15s / 60s sequence.
+- Start Skills qualification with a fresh battery (`>= 75%`) and cool motors (`< 45 °C`) using the [Auton Testing & Tuning Protocol](/team-workflow/testing-and-tuning-protocol/).
+- Keep a quick-disable partner at the competition switch during all full-field runs.
+
+## Worked example
+
+### Transferable 15s & 60s time-budget pattern
+
+| Phase | Time window (15s Match) | Actions running in parallel (illustrative High Stakes–style example) |
+|---|---|---|
+| **1. Launch & Goal Grab** | `0.0–2.5 s` | Drive backward to mobile goal (`waitUntil`), trigger pneumatic clamp, raise lift to `LOAD` |
+| **2. Ring Sweep (Chained)** | `2.5–9.0 s` | `intakeFSM` sorts alliance rings while `moveToPoint`/`follow` sweeps 2–3 rings with `minSpeed` chaining |
+| **3. Stake & Touch** | `9.0–14.5 s` | Settle at high/alliance stake, command lift `HIGH_STAKE`, then clear path to ladder touch |
+
+In **60-second Programming Skills**, divide the field into **4 quadrants** and insert a stationary/slow-approach **wall reset** ([Distance-Sensor Wall Resets](/lessons/distance-wall-resets-and-mcl/)) between quadrants so cumulative drift never carries into the second half of the field.
+
+### Coordinated competition routine examples
+
+<Tabs syncKey="motion-lib">
+  <TabItem label="LemLib v0.5.6">
+```cpp title="PROS 4 + LemLib v0.5.6 · coordinated 15s autonomous"
+#include "main.h"
+#include "subsystems/intake.hpp"
+#include "subsystems/lift.hpp"
+
+void redRightMatchAuton() {
+  chassis.setPose(-48.0f, -24.0f, 270.0f); // Facing -X (270°) so backing up moves toward +X (-24, -24)
+  setLiftState(LiftState::STOWED);
+
+  // 1. Back into mobile goal and clamp as soon as robot arrives
+  chassis.moveToPoint(-24.0f, -24.0f, 1400, {.forwards = false, .maxSpeed = 75});
+  chassis.waitUntilDone();
+  clampPiston.set_value(true);
+  pros::delay(120);
+
+  // 2. Start non-blocking color-sorting intake while chaining toward ring pair
+  setIntakeMode(true, /*sortRedOut=*/false); // Keep Red, eject Blue
+  chassis.moveToPoint(-24.0f, -48.0f, 1500, {
+    .maxSpeed = 85, .minSpeed = 30, .earlyExitRange = 4.0f
+  });
+
+  // 3. Boomerang into alliance stake and raise lift mid-drive
+  chassis.moveToPose(0.0f, -56.0f, 180.0f, 2000, {.lead = 0.4f, .maxSpeed = 75});
+  chassis.waitUntil(18.0f);
+  setLiftState(LiftState::HIGH_STAKE);
+  chassis.waitUntilDone();
+
+  // 4. Safe end state before 15 s expires
+  setIntakeMode(false, false);
+}
+```
+  </TabItem>
+  <TabItem label="EZ-Template v3.2.2">
+```cpp title="PROS 4 + EZ-Template v3.2.2 · coordinated 15s autonomous"
+void redRightMatchAuton() {
+  chassis.pid_targets_reset();
+  chassis.drive_imu_reset();
+  chassis.drive_sensor_reset();
+  setLiftState(LiftState::STOWED);
+
+  // 1. Back into goal and clamp
+  chassis.pid_drive_set(-24_in, 75);
+  chassis.pid_wait();
+  clampPiston.set(true);
+  pros::delay(120);
+
+  // 2. Turn + chain drive while background intake FSM runs
+  chassis.pid_turn_set(180_deg, 80);
+  chassis.pid_wait_quick_chain();
+
+  setIntakeMode(true, false);
+  chassis.pid_drive_set(24_in, 85);
+  chassis.pid_wait_until(16_in);
+  setLiftState(LiftState::HIGH_STAKE);
+  chassis.pid_wait();
+
+  setIntakeMode(false, false);
+}
+```
+  </TabItem>
+</Tabs>
+
+<Aside type="tip">
+  Notice that `autonomous()` never runs motor-stall `while` loops for the lift or intake—background subsystem tasks own those motors cleanly while `autonomous()` stays a readable 25-line sequence!
+</Aside>
+
+## Practice task
+
+1. Draw a 3-phase timeline (`0–15 s`) for your team's primary match autonomous listing drivetrain path, intake state, lift state, and clamp timing.
+2. Refactor one long autonomous routine so subsystem actions happen via `setLiftState` / `setIntakeMode` and `waitUntil` triggers.
+3. Run 5 back-to-back trials logging battery %, max drive temp, elapsed time, and score.
+
+### Graded drills
+
+| Level | Drill | Pass criteria |
+|---|---|---|
+| Warmup | Draw a `0–15 s` timeline listing drive path, intake, lift, and clamp states. | Every subsystem action has a start trigger and a time or condition to end. |
+| Match | Refactor one routine so subsystem actions use state setters and `waitUntil` triggers. | The routine builds and runs with no blocking subsystem calls in the drive sequence. |
+| Challenge | Run five back-to-back trials logging battery, hottest drive motor, elapsed time, and score. | Results stay within your agreed score target, and any outlier has a named cause. |
+
+## Completion check
+
+- Show a clean, readable `autonomous()` sequence using background subsystem state setters and `waitUntil` triggers.
+- Demonstrate completing the full sequence inside `15.0 s` (or `60.0 s` for Skills) with a clean transition to Driver Control.
+- Mark **Full 15s Autonomous & Skills Architecture** passed in the current session.
+
+## Robot-free option
+
+Audit a 3-segment `autonomous()` script and construct a concurrency timeline (`t = 0..15 s`) marking exactly which loop owns the drivetrain, intake, lift, and pneumatic clamp at every second—flagging any moment two functions might command the same motor.
+
+## Sources and version notes
+
+[LemLib v0.5.6 Chassis API](https://lemlib.readthedocs.io/en/v0.5.6/api/chassis.html) · [EZ-Template Tutorials](https://ez-robotics.github.io/EZ-Template/) · [Clean Architecture & Multitasking](/lessons/clean-architecture-and-multitasking/)

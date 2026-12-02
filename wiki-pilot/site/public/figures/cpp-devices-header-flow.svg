@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 300" width="840" height="300" role="img" aria-labelledby="cdev-title cdev-desc">
+  <title id="cdev-title">Manual VEXcode C++ Device and Sensor Declaration Flow</title>
+  <desc id="cdev-desc">Diagram showing physical V5 Brain Smart Ports and 3-Wire Port A declared once in robot-config.cpp, exposed as extern declarations in robot-config.h, and controlled cleanly from main.cpp.</desc>
+  <defs>
+    <pattern id="cdev-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="#e2ddd4"/>
+    </pattern>
+    <marker id="cdev-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1b4f8a"/>
+    </marker>
+    <style>
+      .hdr { font: 600 12.5px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #161513; }
+      .sub { font: 500 11px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #2c2a26; }
+      .code { font: 600 11px "IBM Plex Mono", ui-monospace, Menlo, monospace; fill: #10325a; }
+      .teal { font: 600 11px "IBM Plex Mono", ui-monospace, Menlo, monospace; fill: #135b55; }
+      .card { fill: #ffffff; stroke: #d2ccc2; stroke-width: 1.3; rx: 4; }
+      .edge { fill: none; stroke: #1b4f8a; stroke-width: 1.5; marker-end: url(#cdev-arr); }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="840" height="300" fill="#faf9f6"/>
+  <rect x="0" y="0" width="840" height="300" fill="url(#cdev-grid)"/>
+
+  <!-- 1. Physical Brain Ports -->
+  <rect x="20" y="24" width="224" height="252" class="card"/>
+  <rect x="20" y="24" width="224" height="4" fill="#656057" rx="2"/>
+  <text x="36" y="48" class="hdr">1. Physical V5 Brain</text>
+  <line x1="36" y1="58" x2="228" y2="58" stroke="#d2ccc2" stroke-width="1"/>
+  <text x="36" y="82" class="teal">PORT1, PORT2</text>
+  <text x="36" y="98" class="sub">Left drive (6:1 blue, rev)</text>
+  <text x="36" y="124" class="teal">PORT11, PORT12</text>
+  <text x="36" y="140" class="sub">Right drive (6:1 blue)</text>
+  <text x="36" y="166" class="teal">PORT20</text>
+  <text x="36" y="182" class="sub">Inertial Sensor (IMU)</text>
+  <text x="36" y="208" class="teal">ThreeWirePort.A</text>
+  <text x="36" y="224" class="sub">Pneumatic clamp solenoid</text>
+  <text x="36" y="256" class="sub">Verify ports on Brain Devices</text>
+
+  <path d="M 244 150 L 278 150" class="edge"/>
+
+  <!-- 2. robot-config.cpp / .h -->
+  <rect x="280" y="24" width="276" height="252" class="card"/>
+  <rect x="280" y="24" width="276" height="4" fill="#1b4f8a" rx="2"/>
+  <text x="296" y="48" class="hdr">2. robot-config.cpp (Define Once)</text>
+  <line x1="296" y1="58" x2="540" y2="58" stroke="#d2ccc2" stroke-width="1"/>
+  <text x="296" y="80" class="code">motor L1(PORT1, ratio6_1, true);</text>
+  <text x="296" y="98" class="code">motor L2(PORT2, ratio6_1, true);</text>
+  <text x="296" y="116" class="code">motor_group LeftDrive(L1, L2);</text>
+  <text x="296" y="140" class="code">inertial Imu(PORT20);</text>
+  <text x="296" y="158" class="code">digital_out Clamp(</text>
+  <text x="308" y="174" class="code">Brain.ThreeWirePort.A);</text>
+  <line x1="296" y1="194" x2="540" y2="194" stroke="#d2ccc2" stroke-width="1"/>
+  <text x="296" y="216" class="hdr">robot-config.h (Share)</text>
+  <text x="296" y="236" class="teal">extern motor_group LeftDrive;</text>
+  <text x="296" y="254" class="teal">extern inertial Imu;</text>
+
+  <path d="M 556 150 L 590 150" class="edge"/>
+
+  <!-- 3. main.cpp -->
+  <rect x="592" y="24" width="228" height="252" class="card"/>
+  <rect x="592" y="24" width="228" height="4" fill="#135b55" rx="2"/>
+  <text x="608" y="48" class="hdr">3. main.cpp (Use Safely)</text>
+  <line x1="608" y1="58" x2="804" y2="58" stroke="#d2ccc2" stroke-width="1"/>
+  <text x="608" y="82" class="code">#include "vex.h"</text>
+  <text x="608" y="108" class="sub">Check installed() first:</text>
+  <text x="608" y="128" class="code">if (Imu.installed()) {</text>
+  <text x="618" y="146" class="code">Imu.calibrate();</text>
+  <text x="608" y="164" class="code">}</text>
+  <text x="608" y="192" class="sub">Read live values:</text>
+  <text x="608" y="212" class="teal">Imu.rotation(degrees)</text>
+  <text x="608" y="230" class="teal">LeftDrive.position(deg)</text>
+  <text x="608" y="256" class="sub">Zero hidden Blocks auto-config</text>
+</svg>

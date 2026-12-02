@@ -1,0 +1,36 @@
+---
+title: Coding Standards & Review Guide
+description: Team naming rules, file organization, brake mode policy, and peer review checklist before flashing a competition robot.
+---
+
+Consistent style means any programmer on the team can step up to the laptop during an elimination match and understand every line in seconds.
+
+## Team naming & formatting rules
+
+| Element | Convention | Example |
+|---|---|---|
+| Files & folders | `kebab-case` or `snake_case` | `src/subsystems/intake.cpp` |
+| Functions & variables | `camelCase` with unit suffix where physical | `turnTimeoutMs`, `driveToInches()` |
+| Constants | `kPascalCase` or `UPPER_SNAKE_CASE` | `constexpr double kTrackWidthIn = 12.5;` |
+| Classes & enums | `PascalCase` | `enum class LiftState { IDLE, SCORE };` |
+| Comments | Explain **why** (hardware quirk, sign, gear ratio), not what | `// Reversed: gearbox faces inward` |
+
+## Brake mode policy
+
+| Subsystem | Recommended stop mode | Why |
+|---|---|---|
+| **Drivetrain (Driver Control)** | `coast` | Smooth driving, less motor heat, easier to push back if pinned |
+| **Drivetrain (Autonomous)** | `brake` | Prevents rolling past targets between PID moves |
+| **Intakes & rollers** | `coast` | Avoids fighting game elements or stalling on release |
+| **Lifts, arms & clamps** | `hold` (plus verified mechanical stops / PID hold — see [Lift Position Control](/lessons/lift-position-control/)) | Resists gravity when sticks are released |
+
+## Six-point peer review checklist before flashing Slot 1
+
+1. **Single ownership:** Does only one loop or task command each motor during any mode?
+2. **Ports & units verified:** Do Smart Ports, motor reversals, cartridges, and wheel constants match the current robot?
+3. **Loop yield present:** Does every `while` loop sleep `10–20 ms`?
+4. **Safe exits:** Does every autonomous motion have a realistic timeout and safe stop?
+5. **Clean build & diff:** Did the project build with zero errors and does `git diff` show only intended changes?
+6. **Verified on hardware:** Was the revised code tested on a stand first and then across repeated field trials?
+
+See [Git & GitHub for VEX Teams](/team-workflow/git-for-vex-teams/) and [Match-Day Handoff](/team-workflow/match-day-handoff/).

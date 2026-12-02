@@ -1,0 +1,31 @@
+---
+const { data } = Astro.locals.starlightRoute.entry;
+const { title, tagline, actions = [] } = data.hero ?? {};
+---
+
+<section class="wiki-intro" aria-labelledby="_top">
+  <div class="hero-message">
+    <h1 id="_top" data-page-title>{title ?? data.title}</h1>
+    {tagline && <p class="hero-copy">{tagline}</p>}
+    <div class="hero-actions">
+      {actions.map(({ link, text, variant }) => (
+        <a class:list={['wiki-button', { primary: variant === 'primary' }]} href={link}>{text}</a>
+      ))}
+    </div>
+    <nav class="wiki-section-nav" aria-label="Wiki sections">
+      <a href="/curriculum/entry-paths/">Entry paths</a>
+      <a href="/lessons/">Lesson library</a>
+      <a href="/troubleshooting/">Bench troubleshooting</a>
+      <a href="/toolchains/vexcode/">Toolchains</a>
+      <a href="/team-workflow/submit-a-lesson/">Team workflow</a>
+    </nav>
+  </div>
+  <div class="wiki-first-session">
+    <h2>First bench session</h2>
+    <ol>
+      <li><a href="/lessons/vex-toolchain-and-deploy/"><strong>Deploy a program</strong><span>Connect to the Brain and choose a practice slot.</span></a></li>
+      <li><a href="/lessons/configure-vex-hardware/"><strong>Verify the hardware setup</strong><span>Check Smart Ports and motor direction on a stand.</span></a></li>
+      <li><a href="/lessons/ccc-to-vex-template/"><strong>Test both match modes</strong><span>Run basic driver control and autonomous on the same bot.</span></a></li>
+    </ol>
+  </div>
+</section>

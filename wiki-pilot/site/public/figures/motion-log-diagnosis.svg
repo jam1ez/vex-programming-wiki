@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 290" width="840" height="290" role="img" aria-labelledby="mlog-title mlog-desc">
+  <title id="mlog-title">Three Motion Log Signatures: Runaway Sign Bug, Underdamped Ringing, and Tuned PD</title>
+  <desc id="mlog-desc">Three-panel trace chart showing time versus measured angle for a 90 degree target: Panel A diverges negative due to inverted sign, Panel B oscillates around 90 degrees due to low kD, and Panel C settles cleanly inside plus-or-minus 3 degrees.</desc>
+  <defs>
+    <pattern id="mlog-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="#e2ddd4"/>
+    </pattern>
+    <style>
+      .hdr { font: 600 12.5px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #161513; }
+      .sub { font: 500 11px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #2c2a26; }
+      .rust { font: 600 12px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #9b2c20; }
+      .amber { font: 600 12px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #9d650c; }
+      .teal { font: 600 12px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #135b55; }
+      .panel { fill: #ffffff; stroke: #d2ccc2; stroke-width: 1.3; rx: 4; }
+      .axis { stroke: #656057; stroke-width: 1.3; }
+      .hgrid { stroke: #e2ddd4; stroke-width: 1; }
+      .target { stroke: #161513; stroke-width: 1.2; stroke-dasharray: 4 3; }
+      .bad { fill: none; stroke: #9b2c20; stroke-width: 2.2; }
+      .warn { fill: none; stroke: #c9861b; stroke-width: 2.2; }
+      .good { fill: none; stroke: #135b55; stroke-width: 2.4; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="840" height="290" fill="#faf9f6"/>
+  <rect x="0" y="0" width="840" height="290" fill="url(#mlog-grid)"/>
+
+  <!-- Panel A -->
+  <rect x="20" y="20" width="252" height="250" class="panel"/>
+  <rect x="20" y="20" width="252" height="4" fill="#9b2c20" rx="2"/>
+  <text x="34" y="46" class="rust">A. Wrong Sign (Runaway)</text>
+  <line x1="42" y1="115" x2="254" y2="115" class="hgrid"/>
+  <line x1="42" y1="185" x2="254" y2="185" class="hgrid"/>
+  <line x1="42" y1="150" x2="254" y2="150" class="axis"/>
+  <line x1="42" y1="62" x2="42" y2="218" class="axis"/>
+  <line x1="42" y1="84" x2="254" y2="84" class="target"/>
+  <text x="48" y="78" class="sub">Target +90°</text>
+  <path d="M 42 150 L 105 170 L 175 198 L 246 216" class="bad"/>
+  <circle cx="246" cy="216" r="3" fill="#9b2c20"/>
+  <text x="34" y="240" class="sub">|error| grows (+20% cmd, −35°)</text>
+  <text x="34" y="256" class="sub">Fix: disable; flip motor/IMU sign</text>
+
+  <!-- Panel B -->
+  <rect x="294" y="20" width="252" height="250" class="panel"/>
+  <rect x="294" y="20" width="252" height="4" fill="#c9861b" rx="2"/>
+  <text x="308" y="46" class="amber">B. kP High / kD Low (Ringing)</text>
+  <line x1="316" y1="152" x2="528" y2="152" class="hgrid"/>
+  <line x1="316" y1="200" x2="528" y2="200" class="axis"/>
+  <line x1="316" y1="62" x2="316" y2="218" class="axis"/>
+  <line x1="316" y1="104" x2="528" y2="104" class="target"/>
+  <text x="322" y="98" class="sub">Target +90°</text>
+  <path d="M 316 200 L 368 80 L 402 126 L 434 90 L 466 116 L 498 98 L 524 108" class="warn"/>
+  <circle cx="524" cy="108" r="3" fill="#c9861b"/>
+  <text x="308" y="240" class="sub">Crosses 90° and oscillates</text>
+  <text x="308" y="256" class="sub">Fix: raise kD in small steps</text>
+
+  <!-- Panel C -->
+  <rect x="568" y="20" width="252" height="250" class="panel"/>
+  <rect x="568" y="20" width="252" height="4" fill="#135b55" rx="2"/>
+  <text x="582" y="46" class="teal">C. Tuned PD + Settle Band</text>
+  <line x1="590" y1="152" x2="802" y2="152" class="hgrid"/>
+  <line x1="590" y1="200" x2="802" y2="200" class="axis"/>
+  <line x1="590" y1="62" x2="590" y2="218" class="axis"/>
+  <rect x="590" y="96" width="212" height="16" fill="#eef7f5"/>
+  <line x1="590" y1="104" x2="802" y2="104" class="target"/>
+  <text x="596" y="92" class="sub">±3° settle band</text>
+  <path d="M 590 200 Q 642 104 686 101 Q 720 104 798 104" class="good"/>
+  <circle cx="798" cy="104" r="3" fill="#135b55"/>
+  <text x="582" y="240" class="sub">Clean rise, zero overshoot</text>
+  <text x="582" y="256" class="sub">Exits after 200 ms inside ±3°</text>
+</svg>

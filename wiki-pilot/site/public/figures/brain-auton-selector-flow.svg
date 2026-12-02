@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 300" width="840" height="300" role="img" aria-labelledby="bsel-title bsel-desc">
+  <title id="bsel-title">V5 Brain 480x240 Touchscreen Auton Selector and Live Telemetry Layout</title>
+  <desc id="bsel-desc">Diagram of the V5 Brain 480 by 240 pixel screen showing four selectable autonomous tiles, live pose, battery, and motor temperature telemetry, and the pre-match selection lock before autonomous starts.</desc>
+  <defs>
+    <pattern id="bsel-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="#e2ddd4"/>
+    </pattern>
+    <marker id="bsel-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1b4f8a"/>
+    </marker>
+    <style>
+      .hdr { font: 600 12.5px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #161513; }
+      .sub { font: 500 11.5px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #2c2a26; }
+      .whdr { font: 600 12px "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif; fill: #ffffff; }
+      .wsub { font: 500 11px "IBM Plex Mono", ui-monospace, Menlo, monospace; fill: #e6e9ee; }
+      .bezel { fill: #1e2228; stroke: #30363f; stroke-width: 1.8; rx: 6; }
+      .scr { fill: #101215; stroke: #30363f; stroke-width: 1; rx: 4; }
+      .red { fill: #7f2319; stroke: #f09a8e; stroke-width: 1.8; rx: 4; }
+      .red-dim { fill: #4a1c17; stroke: #848e9c; stroke-width: 1; rx: 4; }
+      .blue { fill: #1b2c40; stroke: #6ea8eb; stroke-width: 1.3; rx: 4; }
+      .card { fill: #ffffff; stroke: #d2ccc2; stroke-width: 1.3; rx: 4; }
+      .code { font: 600 11.5px "IBM Plex Mono", ui-monospace, Menlo, monospace; fill: #10325a; }
+      .edge { fill: none; stroke: #1b4f8a; stroke-width: 1.5; marker-end: url(#bsel-arr); }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="840" height="300" fill="#faf9f6"/>
+  <rect x="0" y="0" width="840" height="300" fill="url(#bsel-grid)"/>
+
+  <text x="20" y="28" class="hdr">V5 Brain Touchscreen (480 × 240 px)</text>
+  <rect x="20" y="40" width="464" height="236" class="bezel"/>
+  <rect x="38" y="56" width="428" height="204" class="scr"/>
+
+  <rect x="52" y="70" width="192" height="58" class="red"/>
+  <text x="148" y="96" text-anchor="middle" class="whdr">RED LEFT · AWP (ACTIVE)</text>
+  <text x="148" y="114" text-anchor="middle" class="wsub">Touch selected</text>
+
+  <rect x="260" y="70" width="192" height="58" class="red-dim"/>
+  <text x="356" y="96" text-anchor="middle" class="whdr">RED RIGHT · RINGS</text>
+  <text x="356" y="114" text-anchor="middle" class="wsub">Tap to arm</text>
+
+  <rect x="52" y="138" width="192" height="58" class="blue"/>
+  <text x="148" y="164" text-anchor="middle" class="whdr">BLUE LEFT · RINGS</text>
+  <text x="148" y="182" text-anchor="middle" class="wsub">Tap to arm</text>
+
+  <rect x="260" y="138" width="192" height="58" class="blue"/>
+  <text x="356" y="164" text-anchor="middle" class="whdr">BLUE RIGHT · SKILLS</text>
+  <text x="356" y="182" text-anchor="middle" class="wsub">Tap to arm</text>
+
+  <rect x="52" y="208" width="400" height="38" fill="#1e2228" stroke="#30363f" stroke-width="1" rx="4"/>
+  <text x="68" y="231" class="wsub">IMU: 0.0°   Bat: 92%   MaxTemp: 41°C (OK)</text>
+
+  <rect x="504" y="40" width="316" height="106" class="card"/>
+  <rect x="504" y="40" width="4" height="106" fill="#1b4f8a" rx="2"/>
+  <text x="522" y="64" class="hdr">1. Poll Touch Only While Disabled</text>
+  <text x="522" y="84" class="sub">Run touch polling in initialize() or</text>
+  <text x="522" y="100" class="sub">competition_initialize() so fast PID</text>
+  <text x="522" y="116" class="sub">loops never stall during match play.</text>
+  <text x="522" y="134" class="code">selectedAuton = 0; // locked on start</text>
+
+  <path d="M 662 146 L 662 168" class="edge"/>
+
+  <rect x="504" y="170" width="316" height="106" class="card"/>
+  <rect x="504" y="170" width="4" height="106" fill="#135b55" rx="2"/>
+  <text x="522" y="194" class="hdr">2. Pre-Match Health Gate</text>
+  <text x="522" y="214" class="sub">• IMU must read ~0.0° (not NaN/spinning).</text>
+  <text x="522" y="232" class="sub">• Warn if any motor ≥ 55 °C (50% throttle).</text>
+  <text x="522" y="250" class="sub">• Active routine name matches field side.</text>
+</svg>

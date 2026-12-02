@@ -1,0 +1,174 @@
+---
+title: Optical Color Sorting & Intake FSM
+description: Build a non-blocking intake state machine using Optical hue, proximity gating, motor current jam detection, and timed eject.
+lesson:
+  stage: Elective · Subsystems & Match
+  minutes: 40
+  toolchain: VEXcode V5 C++ or PROS 4
+  hardware: Robot check · offline practice
+---
+
+import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+**Hardware** — V5 Brain, intake motor (`5.5W` or `11W` on Smart Port 5), V5 Optical Sensor (Smart Port 6) mounted `< 80 mm` from the game-piece path, and sample red/blue game pieces.
+
+## Goal
+
+Write a non-blocking **Finite State Machine (FSM)** that runs an intake, detects wrong-color rings with an Optical Sensor, pulses an eject without freezing the drivetrain loop, and reverses briefly if motor current indicates a jam.
+
+## Prerequisites
+
+Complete [Driver and Mechanism Control](/lessons/driver-and-mechanism-control/) and read [VEX V5 Hardware & Sensors](/toolchains/vex-hardware-and-sensors/).
+
+## Safety and setup
+
+- Secure the robot on a stand with hands and hair clear of spinning intake rollers.
+- Keep the Optical Sensor shielded from overhead arena lights and set its white LED (`100%`) so hue readings stay consistent.
+- Never use `wait(300, msec)` or `pros::delay(300)` inside the main driver loop to time an eject—use a non-blocking timestamp instead.
+
+## Worked example
+
+### Transferable concept
+
+The V5 Optical Sensor reports **Hue** on a `0°–360°` circle. Because **red sits right on the `0° / 360°` boundary** (a common starting window is `345°–360°` and `0°–15°`, tuned per venue lighting), checking red requires an `OR` condition (`hue >= 345 || hue <= 15`), while blue sits cleanly in `200°–240°`. Always gate color checks with **proximity** (or object distance) so an empty intake never triggers false ejects.
+
+![0 to 360 degree optical sensor hue color wheel showing red wrapping across 350 to 10 degrees.](/figures/blrs-optical-hue-wheel.png)
+
+Hue wheel from [Purdue SIGBots BLRS-Wiki Optical Sensor](https://wiki.purduesigbots.com/electronics/vex-sensors/v5-optical-sensor) ([CC BY-SA 2.0 notice](/figures/blrs-wiki-CC-BY-SA-2.0.txt)).
+
+```text title="Non-blocking intake & color-sort state machine"
+IDLE     ──(intake button / auton on)──▶ RUNNING
+RUNNING  ──(wrong color && near)──────▶ EJECTING (record startMs; reverse intake for 180 ms)
+RUNNING  ──(current > 2200mA & vel<10)─▶ UNJAMMING (reverse 150 ms, then resume RUNNING)
+EJECTING ──(nowMs - startMs >= 180)───▶ RUNNING
+ANY      ──(button released / disabled)▶ IDLE (intake stop coast)
+```
+
+<Aside type="tip">
+  If your intake ejects *too late* after seeing the ring, measure the millisecond delay between optical detection and the top roller release, and add a short `WAIT_TO_EJECT` timer state before reversing.
+</Aside>
+
+### Toolchain-specific implementations
+
+<Tabs syncKey="toolchain">
+  <TabItem label="VEXcode C++">
+```cpp title="VEXcode V5 C++ · non-blocking optical sort & jam-recovery FSM"
+#include <cmath>
+
+enum class IntakeMode { OFF, INTAKE, EJECT, UNJAM };
+
+void updateIntakeFSM(bool wantIntake, bool sortRedOut) {
+  static IntakeMode mode = IntakeMode::OFF;
+  static uint32_t stateUntilMs = 0;
+  uint32_t nowMs = Brain.Timer.time(vex::msec);
+
+  if (!wantIntake) {
+    mode = IntakeMode::OFF;
+    IntakeMotor.stop(vex::coast);
+    return;
+  }
+
+  Optical1.setLightPower(100, vex::percent);
+  double hue = Optical1.hue();
+  bool isRed = (hue >= 345.0 || hue <= 15.0);
+  bool isBlue = (hue >= 200.0 && hue <= 240.0);
+  bool wrongColor = Optical1.isNearObject() && (sortRedOut ? isRed : isBlue);
+
+  if (mode == IntakeMode::EJECT || mode == IntakeMode::UNJAM) {
+    IntakeMotor.spin(vex::reverse, 100, vex::percent);
+    if (nowMs >= stateUntilMs) mode = IntakeMode::INTAKE;
+    return;
+  }
+
+  if (wrongColor) {
+    mode = IntakeMode::EJECT;
+    stateUntilMs = nowMs + 180;
+    IntakeMotor.spin(vex::reverse, 100, vex::percent);
+  } else if (IntakeMotor.current(vex::amp) > 2.2 && // 11W motor threshold; lower to ~1.0 A for a 5.5W motor
+             std::fabs(IntakeMotor.velocity(vex::rpm)) < 10.0) {
+    mode = IntakeMode::UNJAM;
+    stateUntilMs = nowMs + 150;
+    IntakeMotor.spin(vex::reverse, 80, vex::percent);
+  } else {
+    mode = IntakeMode::INTAKE;
+    IntakeMotor.spin(vex::forward, 100, vex::percent);
+  }
+}
+```
+  </TabItem>
+  <TabItem label="PROS 4">
+```cpp title="PROS 4 · non-blocking optical sort & jam-recovery FSM"
+#include <cmath>
+
+enum class IntakeMode { OFF, INTAKE, EJECT, UNJAM };
+
+void updateIntakeFSM(bool wantIntake, bool sortRedOut) {
+  static IntakeMode mode = IntakeMode::OFF;
+  static uint32_t stateUntilMs = 0;
+  uint32_t nowMs = pros::millis();
+
+  if (!wantIntake) {
+    mode = IntakeMode::OFF;
+    intake.set_brake_mode(pros::E_MOTOR_BRAKE_COAST);
+    intake.brake();
+    return;
+  }
+
+  optical.set_led_pwm(100);
+  double hue = optical.get_hue();
+  bool near = optical.get_proximity() > 150;
+  bool isRed = (hue >= 345.0 || hue <= 15.0);
+  bool isBlue = (hue >= 200.0 && hue <= 240.0);
+  bool wrongColor = near && (sortRedOut ? isRed : isBlue);
+
+  if (mode == IntakeMode::EJECT || mode == IntakeMode::UNJAM) {
+    intake.move(-127);
+    if (nowMs >= stateUntilMs) mode = IntakeMode::INTAKE;
+    return;
+  }
+
+  if (wrongColor) {
+    mode = IntakeMode::EJECT;
+    stateUntilMs = nowMs + 180;
+    intake.move(-127);
+  } else if (intake.get_current_draw() > 2200 && // 11W motor threshold; lower to ~1000 mA for a 5.5W motor
+             std::fabs(intake.get_actual_velocity()) < 10.0) {
+    mode = IntakeMode::UNJAM;
+    stateUntilMs = nowMs + 150;
+    intake.move(-100);
+  } else {
+    mode = IntakeMode::INTAKE;
+    intake.move(127);
+  }
+}
+```
+  </TabItem>
+</Tabs>
+
+## Practice task
+
+1. Print `hue`, `proximity`/`isNearObject`, and `current` to the Brain screen while holding red and blue rings in front of the Optical Sensor at `30 mm`, `60 mm`, and `100 mm`.
+2. Tune your team's `wrongColor` hue windows and `stateUntilMs` duration (`120–220 ms`).
+3. Verify that your drivetrain sticks continue responding smoothly **while** the intake is ejecting a ring.
+
+### Graded drills
+
+| Level | Drill | Pass criteria |
+|---|---|---|
+| Warmup | Log `hue`, proximity, and current with red and blue rings held at three distances. | Your hue windows separate the two colors at every tested distance. |
+| Match | Tune the eject duration within `120–220 ms` on the stand. | Wrong-color rings are ejected and right-color rings pass in repeated trials. |
+| Challenge | Drive while the intake ejects and simulate a jam. | The drivetrain stays responsive, and the jam reverse triggers and recovers. |
+
+## Completion check
+
+- Demonstrate sorting out one alliance color while keeping the other, with zero blocking freeze on the drivetrain.
+- Explain why red requires `>= 345 || <= 15` and why proximity gating is required.
+- Mark **Optical Color Sorting & Intake FSM** passed in the current session.
+
+## Robot-free option
+
+Trace `updateIntakeFSM(true, true)` across four ticks at `nowMs = 1000, 1020, 1180, 1200` when a `352°` hue object passes at `nowMs = 1000` (`EJECT` starts until `1180`, reverses at `1020`, and returns to `INTAKE` at `1180`).
+
+## Sources and version notes
+
+[V5 Optical Sensor API](https://api.vex.com/v5/home/cpp/Smart_Port_Devices/Optical_Sensor.html) · [PROS 4 Optical API](https://pros.cs.purdue.edu/v5/pros-4/api/cpp/optical.html) · [Purdue SIGBots Optical Sensor](https://wiki.purduesigbots.com/electronics/vex-sensors/v5-optical-sensor)

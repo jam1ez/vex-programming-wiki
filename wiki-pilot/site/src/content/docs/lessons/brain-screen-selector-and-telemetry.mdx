@@ -1,0 +1,152 @@
+---
+title: Brain Screen Auton Selector & Telemetry
+description: Build a touch-screen autonomous selector and live pre-match diagnostic readout showing pose, battery, and motor temperatures.
+lesson:
+  stage: Elective · Subsystems & Match
+  minutes: 35
+  toolchain: VEXcode V5 C++, PROS 4, or EZ-Template v3.2.2
+  hardware: Robot check · offline practice
+---
+
+import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+**Hardware** — V5 Brain (480 × 272 px physical display; 480 × 240 px drawable user area below the status bar), charged battery, and existing competition project.
+
+## Goal
+
+Give your drivers a Brain touchscreen menu to pick the match autonomous while disabled, plus live telemetry showing IMU heading, battery percentage, and motor temperatures (`>= 55 °C` thermal warning).
+
+## Prerequisites
+
+Complete [Verify Competition Modes](/lessons/verify-competition-modes/) and [Match-Ready Routine](/lessons/match-ready-routine/).
+
+## Safety and setup
+
+- Run touch selector polling **only while disabled** (or in `initialize` / `competition_initialize`), never inside fast PID loops.
+- Keep `autonomous()` reading the selected index once when the match starts so an accidental bump cannot switch routines mid-match.
+- Confirm the Brain screen clearly displays the **active routine name** so the drive team can verify it at the field perimeter.
+
+## Worked example
+
+### Transferable concept
+
+![V5 Brain 480x240 touchscreen autonomous selector tiles, live IMU, battery, and motor temperature telemetry bar, and pre-match lock flow.](/figures/brain-auton-selector-flow.svg)
+
+A good match screen answers three pre-match questions at a glance:
+1. **Which autonomous is armed?** (e.g., `Red Right · 2 Ring` vs `Blue Left · Skills`)
+2. **Are sensors ready?** (`IMU heading: 0.0°`—if spinning or `NaN`, re-calibrate before enabling)
+3. **Are any motors thermal-throttling?** (Warn at `>= 55 °C`, because VEXos cuts current to 50% at `55 °C` and disables motors at `70 °C`)
+
+<Aside type="tip">
+  Check motor temperatures between practice runs. If any drive motor reads `55 °C` or higher, rest the robot or use canned air/cooling fan before logging autonomous tuning data.
+</Aside>
+
+### Toolchain-specific implementations
+
+<Tabs syncKey="toolchain">
+  <TabItem label="EZ-Template v3.2.2">
+```cpp title="PROS 4 + EZ-Template v3.2.2 · built-in LLEMU auton selector"
+void initialize() {
+  ez::ez_template_print();
+  chassis.initialize();
+
+  // Register routines on the Brain screen (tap left/right buttons to cycle)
+  ez::as::auton_selector.autons_add({
+    {"Red Right\nScores 2 rings + touch", red_right},
+    {"Blue Left\nMirrored 2 rings", blue_left},
+    {"Solo AWP\nCrosses line + 2 stakes", solo_awp},
+  });
+  ez::as::initialize();
+}
+
+void autonomous() {
+  chassis.pid_targets_reset();
+  chassis.drive_imu_reset();
+  chassis.drive_sensor_reset();
+  ez::as::auton_selector.selected_auton_call(); // Runs selected routine
+}
+```
+  </TabItem>
+  <TabItem label="PROS 4 LLEMU">
+```cpp title="PROS 4 · custom LLEMU 3-button selector + thermal telemetry"
+static int selectedAuton = 0;
+static const char* autonNames[] = {"Red Right", "Blue Left", "Skills"};
+
+void onCenterBtn() {
+  selectedAuton = (selectedAuton + 1) % 3;
+  pros::lcd::set_text(1, std::string("Auton: ") + autonNames[selectedAuton]);
+}
+
+void initialize() {
+  pros::lcd::initialize();
+  pros::lcd::set_text(1, std::string("Auton: ") + autonNames[selectedAuton]);
+  pros::lcd::register_btn1_cb(onCenterBtn);
+}
+
+void competition_initialize() {
+  while (true) {
+    // Note: pros::battery::get_capacity() returns a double; leftMotors.get_temperature() reads motor index 0
+    // (use leftMotors.get_temperature_all() if you want the hottest motor in the group).
+    pros::lcd::print(2, "Bat: %.0f%% | Left0Temp: %.0fC",
+                     pros::battery::get_capacity(), leftMotors.get_temperature());
+    pros::delay(200);
+  }
+}
+```
+  </TabItem>
+  <TabItem label="VEXcode C++">
+```cpp title="VEXcode V5 C++ · Brain.Screen tap selector + telemetry"
+static int selectedAuton = 0;
+static const char* autonNames[] = {"Red Right", "Blue Left", "Skills"};
+
+void drawScreen() {
+  Brain.Screen.clearScreen();
+  Brain.Screen.drawRectangle(20, 20, 200, 60, vex::blue);
+  Brain.Screen.printAt(35, 55, "Next Auton: %s", autonNames[selectedAuton]);
+  Brain.Screen.printAt(20, 120, "IMU: %.1f deg | Bat: %d%%",
+                       TurnSensor.rotation(vex::degrees), Brain.Battery.capacity());
+  Brain.Screen.printAt(20, 150, "LeftMotor Temp: %.0f C",
+                       LeftDrive.temperature(vex::celsius));
+}
+
+void pre_auton() {
+  vexcodeInit();
+  drawScreen();
+  Brain.Screen.pressed([]() {
+    if (!Competition.isEnabled()) {
+      selectedAuton = (selectedAuton + 1) % 3;
+      drawScreen();
+    }
+  });
+}
+```
+  </TabItem>
+</Tabs>
+
+## Practice task
+
+1. Add at least two selectable autonomous options (`Red` and `Blue` or `Skills`) to your Brain screen while disabled.
+2. Add live readout lines for **Battery %**, **IMU heading/rotation**, and **hottest drive motor temperature (°C)**.
+3. Cycle the selector on the Brain touchscreen, enable Autonomous with a competition switch, and confirm the matching routine executes.
+
+### Graded drills
+
+| Level | Drill | Pass criteria |
+|---|---|---|
+| Warmup | Sketch the screen layout: selector buttons, battery line, heading line, and hottest-motor line. | Every element has a position and touch area that do not overlap. |
+| Match | Build a two-option selector and select each option while disabled. | The screen shows the selected option and the matching routine runs on the switch. |
+| Challenge | Add the `>= 55 °C` warning and trigger it in a trace by substituting a test temperature value. | The warning appears at `55 °C` and clears below it without freezing the selector. |
+
+## Completion check
+
+- Demonstrate cycling through autonomous options on the Brain screen while disabled and running the matching routine when Autonomous is enabled.
+- Show live battery, sensor, and motor temperature telemetry updating without slowing down `autonomous()` or `opcontrol()`.
+- Mark **Brain Screen Auton Selector & Telemetry** passed in the current session.
+
+## Robot-free option
+
+Sketch the `480 × 240 px` Brain screen grid with exact `(x, y, width, height)` rectangles for three touch buttons (`Red`, `Blue`, `Skills`) and identify the `x`/`y` hit-test condition (`x >= 20 && x <= 140`) for selecting `Red`.
+
+## Sources and version notes
+
+[EZ-Template Auton Selector](https://ez-robotics.github.io/EZ-Template/tutorials/auton_selector) · [PROS 4 LLEMU API](https://pros.cs.purdue.edu/v5/pros-4/api/cpp/llemu.html) · [VEXcode Brain Screen API](https://api.vex.com/v5/home/cpp/Brain/Screen.html)

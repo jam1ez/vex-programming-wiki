@@ -1,0 +1,217 @@
+---
+title: Driver and Mechanism Control
+description: Map the joystick and one mechanism button to predictable actions, including neutral and release.
+lesson:
+  stage: Shared stage 1
+  minutes: 35
+  toolchain: VEXcode C++ or a team PROS starter
+  hardware: Robot check · offline practice
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+**Hardware** — V5 Brain, Controller, configured drivetrain and one mentor-approved test mechanism. Use a stand and an approved practice slot.
+
+## Goal
+
+Write simple driver code that drives, turns, and operates a mechanism. Define what happens when controls are released.
+
+## Prerequisites
+
+[Configure VEX Hardware](/lessons/configure-vex-hardware/) and [Verify Competition Modes](/lessons/verify-competition-modes/) or equivalent evidence. If coming from Blocks, keep [C++ Essentials for VEX](/toolchains/cpp-essentials-for-vex/) and the [VEX Programming Glossary](/start-here/glossary/) nearby.
+
+## Safety and setup
+
+Keep wheels clear on the first test. Test the drive and mechanism separately. Check travel limits and choose a safe neutral behavior before enabling any gravity-loaded mechanism. Assign someone to disable.
+
+## Worked example
+
+An arcade drive mixes a forward stick value and a turn stick value. Apply a deadband first, scale both sides to fit the available range, and choose a low output cap for bench tests. Keep driver control in the mode-specific loop so startup and autonomous do not read the joystick.
+
+![Controller input to drivetrain output pipeline showing raw sticks, deadband, Tank/Arcade/Curvature mixing, and ratio-safe capping.](/figures/arcade-tank-mixing.svg)
+
+![Exponential joystick drive curve softening low-speed sensitivity near center while reaching full output at stick extremes.](/figures/lemlib-v0.5.6-drive-curve.jpeg)
+
+Drive curve diagram from LemLib v0.5.6 documentation. Copyright © 2024 Liam Teale and LemLib contributors. [MIT license notice](/figures/lemlib-v0.5.6-LICENSE.txt)
+
+```text
+forward = remove_small_inputs(forward_stick)
+turn = remove_small_inputs(turn_stick)
+left = forward + turn
+right = forward - turn
+scale both sides from the joystick range into an approved output cap
+command the two drive sides
+if mechanism button is held and movement is within limits:
+  command the approved mechanism motion
+else:
+  apply the mechanism’s approved release behavior
+```
+
+For `forward = 70` and `turn = 50`, the raw mix is `120` left and `20` right on a `±100` joystick scale. To stay under a `20%` output cap, multiply both by `20 / 120`. The resulting commands are `20%` and about `3.3%`.
+
+<details>
+<summary>Check your prediction: trace forward = 20 and turn = −10 at a 15% cap</summary>
+
+Raw mix: `left = 20 + (-10) = 10`, `right = 20 - (-10) = 30`. `peak = max(10, 30) = 30`. Because `max(100, 30) = 100`, `scale = 15.0 / 100 = 0.15`, giving `1.5%` left and `4.5%` right.
+
+</details>
+
+### Switchable driver control & mechanism implementations
+
+Select your team's toolchain tab below. Notice that every implementation enforces **single ownership** (one loop owns the drive motors; one edge detector or button handler owns each mechanism).
+
+<Tabs syncKey="driver-stack">
+  <TabItem label="VEXcode C++">
+```cpp title="VEXcode V5 C++ · ratio-safe arcade, held intake, & rising-edge toggle (uses commandMotor/stopDrive from CCC-to-VEX template)"
+#include <algorithm>
+#include <cmath>
+
+int withDeadband(int input) {
+  return std::abs(input) < 8 ? 0 : input;
+}
+
+void usercontrol() {
+  bool prevA = false;
+  bool clampOpen = false;
+
+  while (Competition.isEnabled() && Competition.isDriverControl()) {
+    const int forwardInput = withDeadband(Controller1.Axis3.position());
+    const int turnInput = withDeadband(Controller1.Axis1.position());
+    const int left = forwardInput + turnInput;
+    const int right = forwardInput - turnInput;
+    const int peak = std::max(std::abs(left), std::abs(right));
+    const double scale = 20.0 / std::max(100, peak); // 20% bench cap
+    commandMotor(LeftDrive, left * scale);
+    commandMotor(RightDrive, right * scale);
+
+    // Held intake (single owner)
+    if (Controller1.ButtonR1.pressing()) {
+      IntakeMotor.spin(vex::forward, 80, vex::percent);
+    } else if (Controller1.ButtonR2.pressing()) {
+      IntakeMotor.spin(vex::reverse, 80, vex::percent);
+    } else {
+      IntakeMotor.stop(vex::coast);
+    }
+
+    // Rising-edge toggle (flips once per press)
+    const bool nowA = Controller1.ButtonA.pressing();
+    if (nowA && !prevA) {
+      clampOpen = !clampOpen;
+      ClampSolenoid.set(clampOpen);
+    }
+    prevA = nowA;
+
+    vex::wait(20, vex::msec);
+  }
+  stopDrive();
+}
+```
+  </TabItem>
+  <TabItem label="PROS + LemLib v0.5.6">
+```cpp title="PROS 4 + LemLib v0.5.6 · ExpoDriveCurve arcade/curvature + mechanism"
+#include "lemlib/api.hpp"
+
+lemlib::ExpoDriveCurve throttleCurve(3, 10, 1.019); // deadband=3, minOutput=10, curve=1.019
+lemlib::ExpoDriveCurve steerCurve(3, 10, 1.019);
+
+void opcontrol() {
+  pros::Controller controller(pros::E_CONTROLLER_MASTER);
+  bool clampOpen = false;
+
+  while (true) {
+    int leftY = controller.get_analog(pros::E_CONTROLLER_ANALOG_LEFT_Y);
+    int rightX = controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_X);
+
+    // Choose one drive call per loop (arcade, curvature, or tank):
+    chassis.arcade(leftY, rightX);
+    // chassis.curvature(leftY, rightX);
+    // chassis.tank(leftY, controller.get_analog(pros::E_CONTROLLER_ANALOG_RIGHT_Y));
+
+    if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R1)) {
+      intakeMotor.move(127);
+    } else if (controller.get_digital(pros::E_CONTROLLER_DIGITAL_R2)) {
+      intakeMotor.move(-127);
+    } else {
+      intakeMotor.brake();
+    }
+
+    if (controller.get_digital_new_press(pros::E_CONTROLLER_DIGITAL_A)) {
+      clampOpen = !clampOpen;
+      clampPiston.set_value(clampOpen);
+    }
+
+    pros::delay(20);
+  }
+}
+```
+  </TabItem>
+  <TabItem label="PROS + EZ-Template v3.2.2">
+```cpp title="PROS 4 + EZ-Template v3.2.2 · opcontrol drive styles + ez::Piston"
+void opcontrol() {
+  chassis.drive_brake_set(MOTOR_BRAKE_COAST); // Driver typically prefers coast
+
+  while (true) {
+    // Pick the one style your driver uses:
+    chassis.opcontrol_arcade_standard(ez::SPLIT); // Left Y throttle, Right X turn
+    // chassis.opcontrol_tank();                  // Left Y left, Right Y right
+
+    // Mechanism buttons live in the same loop
+    if (master.get_digital(DIGITAL_R1)) intake.move(127);
+    else if (master.get_digital(DIGITAL_R2)) intake.move(-127);
+    else intake.brake();
+
+    // Built-in rising-edge toggle on ez::Piston
+    clampPiston.button_toggle(DIGITAL_A);
+
+    pros::delay(ez::util::DELAY_TIME); // 10 ms loop required by EZ-Template
+  }
+}
+```
+  </TabItem>
+</Tabs>
+
+## Practice task
+
+1. **Warmup:** Write a two-column input/output table for forward, turn, neutral, mechanism press, and release.
+2. **Match:** Make one change to the deadband or button mapping, verify on a stand, and practice reverting it.
+3. **Challenge:** Add a second button (`ButtonY`) that halves drive speed (`10%` precision mode) while held for delicate alignment.
+
+### Graded check-your-work drills
+
+<details>
+<summary>Warmup drill: compute capped arcade outputs for <code>forward = 80, turn = 60</code> at a <code>20%</code> cap (<code>±100</code> scale)</summary>
+
+Raw mix: `left = 140`, `right = 20`. `peak = 140`, so `scale = 20 / 140 = 0.1429`. Outputs: **`+20.0%` left, `+2.9%` right**—preserving the turn ratio without clipping left at `20%`.
+
+</details>
+
+<details>
+<summary>Match drill: why does <code>if (Controller1.ButtonA.pressing()) toggleClamp();</code> chatter wildly?</summary>
+
+Because `usercontrol()` loops every `20 ms`, holding `A` for half a second toggles the clamp ~25 times. Compare `nowA && !prevA` (or `get_digital_new_press` in PROS) to flip once per press.
+
+</details>
+
+<details>
+<summary>Common mistake: mechanism spins or stutters even when no button is pressed</summary>
+
+Check whether two functions write to the intake motor or whether **Devices** still has an automatic button mapping enabled alongside your C++ `usercontrol()` loop.
+
+</details>
+
+## Completion check
+
+Demonstrate forward, reverse, turn, and one safe mechanism action. Show neutral and release behavior and stopping on disable. Explain how your code prevents two parts of the project from commanding the same motor.
+
+## Robot-free option
+
+Trace `forward = 20` and `turn = -10` with a cap of `15%` and an input reference of `100`. Verify the neutral and release branches in your chosen toolchain tab. The final check uses the training robot.
+
+## Sources and version notes
+
+| Resource | Best for |
+|---|---|
+| [VEXcode Controller Axes API](https://api.vex.com/v5/home/cpp/Controller/Axis.html) | Exact `Axis1–Axis4` ranges (`-100..+100`) and `.position()` units |
+| [LemLib v0.5.6 Driver Control](https://lemlib.readthedocs.io/en/v0.5.6/tutorials/3_driver_control.html) | `ExpoDriveCurve`, `tank()`, `arcade()`, and `curvature()` signatures |
+| [EZ-Template Operator Control](https://ez-robotics.github.io/EZ-Template/tutorials/opcontrol) | `opcontrol_arcade_standard`, `opcontrol_tank`, and active brake helpers |
+| [PROS 4 Multitasking](https://pros.cs.purdue.edu/v5/pros-4/multitasking.html) | Why every driver loop needs `pros::delay(10–25)` |

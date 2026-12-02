@@ -1,0 +1,124 @@
+---
+title: Motion Chaining & Boomerang Control
+description: Link autonomous movements smoothly without wasting stop time using boomerang pose lead, minSpeed, earlyExitRange, and EZ-Template quick-chain.
+lesson:
+  stage: Elective · Pathing & Localization
+  minutes: 40
+  toolchain: PROS 4 · LemLib v0.5.6 or EZ-Template v3.2.2
+  hardware: Robot check · offline practice
+---
+
+import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+**Hardware** — Calibrated V5 competition drivetrain, IMU, verified odometry (for LemLib), marked field tiles, and competition switch.
+
+## Goal
+
+Chain multi-step autonomous paths smoothly using **boomerang curves** (`moveToPose`) and **early-exit motion chaining** while knowing exactly when a full settled stop is still required.
+
+## Prerequisites
+
+Complete [PROS Motion Workshop](/lessons/pros-motion-workshop/) and (for LemLib lateral poses) [Odometry and Path Following](/lessons/odometry-and-path-following/).
+
+## Safety and setup
+
+- Start with `maxSpeed <= 60` (out of `127`) when testing a new chain near field walls or stakes.
+- Test each individual move settled (`minSpeed = 0`) before enabling motion chaining (`minSpeed > 0`).
+- Assign a partner to hold the disable switch and verify `chassis.cancelAllMotions()` / `pid_targets_reset()` behavior.
+
+## Worked example
+
+### Transferable concept
+
+Waiting for every segment to settle to `0 in/s` wastes `0.2–0.4 s` per move—often 2+ seconds in a 15-second autonomous. **Motion chaining** hands off velocity from one segment directly into the next, while a **boomerang controller** curves smoothly into both a target `(x, y)` point and a final arrival heading `theta`.
+
+![LemLib v0.5.6 boomerang coordinate frame using a moving carrot point to approach target pose smoothly.](/figures/lemlib-v0.5.6-boomerang-coords.svg)
+
+![LemLib v0.5.6 boomerang trajectory chaining smoothly around a field obstacle.](/figures/lemlib-v0.5.6-boomerang-chaining.svg)
+
+![LemLib v0.5.6 point-to-point motion chaining around a field obstacle.](/figures/lemlib-v0.5.6-path-around-obstacle.svg)
+
+Diagrams from LemLib v0.5.6 documentation. Copyright © 2024 Liam Teale and LemLib contributors. [MIT license notice](/figures/lemlib-v0.5.6-LICENSE.txt)
+
+| Parameter | Effect when increased | Common pitfall |
+|---|---|---|
+| `lead` (`0.0–0.8`) | Wider sweeping arc into target heading | Too high (`> 0.7`) swings wide into walls; `0` turns sharply late |
+| `horizontalDrift` (`2` omni, `8` traction) | Higher speed cap allowed while turning | Too high on all-omni causes lateral skid off the line |
+| `minSpeed` (`1–127`) | Robot never slows below this floor | Requires non-zero `earlyExitRange` or robot overshoots target |
+| `earlyExitRange` (in / deg) | Terminates move early to enter next segment | Ignored if `minSpeed == 0`; set small (`2–5 in`) before precision pickups |
+
+<Aside type="caution">
+  Never chain directly into a tight goal alignment or mobile-goal clamp without a settled final move (`minSpeed = 0`). Use chaining for transit waypoints, then settle for scoring.
+</Aside>
+
+### Toolchain-specific examples
+
+<Tabs syncKey="motion-lib">
+  <TabItem label="LemLib v0.5.6">
+```cpp title="PROS 4 + LemLib v0.5.6 · chained moveToPoint into boomerang moveToPose"
+void scoreTwoRingsChained() {
+  chassis.setPose(-48, -24, 90);
+
+  // 1. Transit waypoint: keep moving (minSpeed = 35) and exit 5 in early
+  chassis.moveToPoint(-24, -24, 1400, {
+    .maxSpeed = 90,
+    .minSpeed = 35,
+    .earlyExitRange = 5
+  });
+
+  // 2. Curved boomerang approach into ring line at heading 45 deg
+  chassis.moveToPose(-8, -8, 45, 2000, {
+    .forwards = true,
+    .horizontalDrift = 2, // 2 for all-omni; 8 if using center traction wheels
+    .lead = 0.45,
+    .maxSpeed = 75
+  });
+  chassis.waitUntilDone(); // Settle before precision scoring action
+}
+```
+  </TabItem>
+  <TabItem label="EZ-Template v3.2.2">
+```cpp title="PROS 4 + EZ-Template v3.2.2 · pid_wait_until + pid_wait_quick_chain"
+void scoreTwoRingsChained() {
+  chassis.pid_drive_set(24_in, 95);
+  chassis.pid_wait_until(16_in);   // Start intake mid-drive
+  intake.move(127);
+  chassis.pid_wait_quick_chain();  // Exit early while carrying speed
+
+  chassis.pid_turn_set(45_deg, 80);
+  chassis.pid_wait_quick_chain();
+
+  chassis.pid_drive_set(18_in, 70);
+  chassis.pid_wait();              // Full settled stop at scoring target
+}
+```
+  </TabItem>
+</Tabs>
+
+## Practice task
+
+1. Run a 2-segment L-path from a marked start using full settled stops (`minSpeed = 0` or `pid_wait()`), and time three trials.
+2. Add chaining (`minSpeed = 30, earlyExitRange = 4` or `pid_wait_quick_chain()`) on the transit segment only, keeping the final stop settled. Compare total elapsed time and final resting accuracy.
+3. For LemLib, test `moveToPose` at `lead = 0.25` vs `lead = 0.65` from the same start pose and record path clearance.
+
+### Graded drills
+
+| Level | Drill | Pass criteria |
+|---|---|---|
+| Warmup | Run the two-segment L-path with full settled stops and time three trials. | You record a baseline total time and final position error. |
+| Match | Add chaining on the transit segment only, keeping the final stop settled. | Total time drops while final accuracy stays within your tolerance. |
+| Challenge | Compare `moveToPose` at `lead = 0.25` and `0.65` from the same start. | You record path clearance for each and pick the safer value for your field. |
+
+## Completion check
+
+- Show both settled and chained runs from the same start pose with recorded elapsed times and end-pose errors.
+- Explain why `minSpeed > 0` requires `earlyExitRange` (or `pid_wait_quick_chain`) and when you intentionally force a settled stop.
+- Mark **Motion Chaining & Boomerang Control** passed in the current session.
+
+## Robot-free option
+
+Sketch the path from `(0, 0, 0°)` to `(24, 24, 90°)` with `lead = 0.2` vs `lead = 0.6`. Explain where a robot with `lead = 0.6` could clip a nearby field wall and which parameter (`earlyExitRange` vs `minSpeed`) prevents a chained `moveToPoint` from creeping endlessly around a missed waypoint.
+
+## Sources and version notes
+
+[LemLib v0.5.6 Lateral Motions](https://lemlib.readthedocs.io/en/v0.5.6/tutorials/6_lateral_motion.html) · [LemLib v0.5.6 Motion Chaining](https://lemlib.readthedocs.io/en/v0.5.6/tutorials/8_motion_chaining.html) · [EZ-Template Exiting Movements](https://ez-robotics.github.io/EZ-Template/tutorials/exiting_movements)

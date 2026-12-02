@@ -1,0 +1,444 @@
+{
+  "openers": [
+    {
+      "id": "Q1",
+      "prompt": "What general coding experience do you have?",
+      "hint": "Choose the closest description, considering both inside and outside VEX.",
+      "choices": [
+        [
+          "G0",
+          "I have followed examples or watched someone code. I have yet to make or change a program myself."
+        ],
+        [
+          "G1",
+          "I have made or changed a program using Blocks or another visual coding tool."
+        ],
+        [
+          "G2",
+          "I have written or changed a text-based program, for example in Python, Java, C++, or for the CCC."
+        ]
+      ]
+    },
+    {
+      "id": "Q2",
+      "prompt": "Which VEX programming work have you personally completed?",
+      "hint": "Choose the highest entry that applies.",
+      "choices": [
+        [
+          "V0",
+          "I have yet to make or change a VEX program."
+        ],
+        [
+          "V1",
+          "I have made or changed a VEXcode Blocks program."
+        ],
+        [
+          "V2",
+          "I have written or changed a VEXcode V5 C++ program."
+        ],
+        [
+          "V3",
+          "I have written or changed a PROS C or C++ program."
+        ]
+      ]
+    }
+  ],
+  "routes": {
+    "A": {
+      "title": "New to coding and VEX",
+      "questions": [
+        {
+          "id": "A1",
+          "prompt": "This Blocks stack runs once. What does `Motor1` do?",
+          "code": "repeat 3\n  spin Motor1 forward\n  wait 0.5 seconds\n  stop Motor1",
+          "choices": [
+            [
+              "a",
+              "Spins once for 0.5 seconds, because the `stop` block ends the whole stack."
+            ],
+            [
+              "b",
+              "Spins and stops three separate times, for 1.5 seconds of total spin time."
+            ],
+            [
+              "c",
+              "Spins forever, because a `repeat` block never finishes."
+            ],
+            [
+              "d",
+              "Not sure yet."
+            ]
+          ]
+        },
+        {
+          "id": "A2",
+          "prompt": "A wheel spins backward on the stand, and you want your start routine to run automatically at match start. Which actions are right?",
+          "hint": "Select all correct actions.",
+          "choices": [
+            [
+              "a",
+              "Put the start routine under `when driver control` so it runs before you touch the sticks."
+            ],
+            [
+              "b",
+              "Check the motor's Smart Port, cable seating, and reverse setting, then retest slowly on the stand."
+            ],
+            [
+              "c",
+              "Put the start routine under `when autonomous` so it runs during the driver-free match start."
+            ],
+            [
+              "d",
+              "Turn the speed up and re-download—the Brain fixes loose cables or backward motors automatically."
+            ],
+            [
+              "e",
+              "Not sure yet."
+            ]
+          ],
+          "exclusive": "e"
+        },
+        {
+          "id": "A3",
+          "prompt": "Your 2-second timed drive hits a wheel slip on the field, and your 90° turn keeps ending near 100° in 4 of 5 runs. Which statements are true?",
+          "hint": "Select all true statements.",
+          "choices": [
+            [
+              "a",
+              "After the slip, the timed drive still stops at 2 seconds—short of the target spot."
+            ],
+            [
+              "b",
+              "Change turn amount, speed, and starting spot together, then stop once one run hits 90°."
+            ],
+            [
+              "c",
+              "Keep the same marked start, adjust only the turn setting, and compare several runs."
+            ],
+            [
+              "d",
+              "A timed drive senses wheel slip and keeps driving past 2 seconds until it arrives."
+            ],
+            [
+              "e",
+              "Not sure yet."
+            ]
+          ],
+          "exclusive": "e"
+        }
+      ]
+    },
+    "B": {
+      "title": "Coding or CCC, new to VEX",
+      "questions": [
+        {
+          "id": "B1",
+          "prompt": "What does `stepCount(10)` return?",
+          "code": "int stepCount(int limit) {\n  int n = 0;\n  while (n < limit) {\n    n += 3;\n  }\n  return n;\n}",
+          "choices": [
+            [
+              "a",
+              "`9`."
+            ],
+            [
+              "b",
+              "`10`."
+            ],
+            [
+              "c",
+              "`12`."
+            ],
+            [
+              "d",
+              "Not sure yet."
+            ]
+          ]
+        },
+        {
+          "id": "B2",
+          "prompt": "You swap a motor from green 18:1 to blue 6:1 (code still declares 18:1 on the wrong port) and add `Competition.autonomous(autonRoutine);` in `main()`. Which statements are true?",
+          "hint": "Select all true statements.",
+          "choices": [
+            [
+              "a",
+              "`Competition.autonomous(autonRoutine)` runs the routine right away during startup before `pre_auton()`."
+            ],
+            [
+              "b",
+              "Update both the Smart Port and cartridge (`ratio6_1`) so rotation and velocity scale accurately, then test slowly."
+            ],
+            [
+              "c",
+              "Fix only the port—the Brain auto-detects the physical cartridge and rescales velocity for you."
+            ],
+            [
+              "d",
+              "`Competition.autonomous(autonRoutine)` registers the routine to run only when the match enters Autonomous."
+            ],
+            [
+              "e",
+              "Not sure yet."
+            ]
+          ],
+          "exclusive": "e"
+        },
+        {
+          "id": "B3",
+          "prompt": "In `autonomous()`, `Drive.spinFor(forward, 720, degrees, false);` precedes a 90° turn whose logged errors are `90, 60, 30, 5, -15, -25, -10, 2`. Which statements are true?",
+          "hint": "Select all true statements.",
+          "choices": [
+            [
+              "a",
+              "Passing `false` makes `spinFor` non-blocking, so the turn starts before the 720° drive finishes."
+            ],
+            [
+              "b",
+              "The log shows the turn stopped short of 90°, so raise every gain and remove the timeout."
+            ],
+            [
+              "c",
+              "Passing `false` disables the drive command so the robot skips straight to the turn."
+            ],
+            [
+              "d",
+              "The `-25` error shows ~25° of overshoot—keep start, target, and timeout fixed and tune one setting across repeated runs."
+            ],
+            [
+              "e",
+              "Not sure yet."
+            ]
+          ],
+          "exclusive": "e"
+        }
+      ]
+    },
+    "C": {
+      "title": "VEX Blocks",
+      "questions": [
+        {
+          "id": "C1",
+          "prompt": "What is `nearCount` after this loop finishes?",
+          "code": "int readings[3] = {120, 150, 140};\nint nearCount = 0;\nfor (int i = 0; i < 3; ++i) {\n  if (readings[i] < 150) {\n    ++nearCount;\n  }\n}",
+          "choices": [
+            [
+              "a",
+              "`1`."
+            ],
+            [
+              "b",
+              "`2`."
+            ],
+            [
+              "c",
+              "`3`."
+            ],
+            [
+              "d",
+              "Not sure yet."
+            ]
+          ]
+        },
+        {
+          "id": "C2",
+          "prompt": "Porting from Blocks to VEXcode C++, you declare `motor LeftFront(PORT1, ratio18_1, true);` and need one-time IMU calibration. Which statements are true?",
+          "hint": "Select all true statements.",
+          "choices": [
+            [
+              "a",
+              "Passing `true` turns on `hold` brake mode; fixing a backward side requires rewiring the cable."
+            ],
+            [
+              "b",
+              "Put one-time IMU calibration in `pre_auton()`, autonomous moves in `autonomous()`, and sticks in `usercontrol()`."
+            ],
+            [
+              "c",
+              "Passing `true` reverses the motor; check port and reversal flag first if one side spins backward."
+            ],
+            [
+              "d",
+              "Put IMU calibration at the top of the `usercontrol()` loop so heading stays fresh every tick."
+            ],
+            [
+              "e",
+              "Not sure yet."
+            ]
+          ],
+          "exclusive": "e"
+        },
+        {
+          "id": "C3",
+          "prompt": "In `autonomous()`, `Drivetrain.driveFor(forward, 300, mm, false);` is followed by `Intake.spinFor(forward, 2, turns);`, and a feedback turn stalls humming at 87° instead of 90°. Which statements are true?",
+          "hint": "Select all true statements.",
+          "choices": [
+            [
+              "a",
+              "Stopping at 87° means the IMU is broken—replace it or change speed, target, and gains together."
+            ],
+            [
+              "b",
+              "Passing `false` starts the intake while the robot is still driving, rather than waiting for the 300 mm move."
+            ],
+            [
+              "c",
+              "Low output near 90° may not beat friction—keep start and target fixed, log several runs, and change one setting."
+            ],
+            [
+              "d",
+              "Passing `false` makes the drivetrain finish all 300 mm and stop before the intake runs."
+            ],
+            [
+              "e",
+              "Not sure yet."
+            ]
+          ],
+          "exclusive": "e"
+        }
+      ]
+    },
+    "D": {
+      "title": "VEX C++ or PROS",
+      "questions": [
+        {
+          "id": "D1",
+          "prompt": "After this code runs, what is `count`?",
+          "code": "void addIfFar(int distCm, int& count) {\n  if (distCm > 20) count += 1;\n}\n\nint count = 0;\nfor (int d : {18, 20, 27}) {\n  addIfFar(d, count);\n}",
+          "choices": [
+            [
+              "a",
+              "`0`."
+            ],
+            [
+              "b",
+              "`1`."
+            ],
+            [
+              "c",
+              "`2`."
+            ],
+            [
+              "d",
+              "Not sure yet."
+            ]
+          ]
+        },
+        {
+          "id": "D2",
+          "prompt": "On a PROS robot, a 48 in straight tape push reports 46 in every run, and `initialize()` contains `while (true) { printSensors(); pros::delay(20); }`. Which statements are true?",
+          "hint": "Select all true statements.",
+          "choices": [
+            [
+              "a",
+              "Raise the lateral PID gains so the robot drives an extra 2 in to make up for the reading."
+            ],
+            [
+              "b",
+              "`initialize()` never returns, which can block `autonomous()` and `opcontrol()` from starting—use a `pros::Task` instead."
+            ],
+            [
+              "c",
+              "Update the effective tracking-wheel diameter from the 48 in push test and re-verify before tuning PID."
+            ],
+            [
+              "d",
+              "PROS automatically moves loops inside `initialize()` into a background task so competition modes start normally."
+            ],
+            [
+              "e",
+              "Not sure yet."
+            ]
+          ],
+          "exclusive": "e"
+        },
+        {
+          "id": "D3",
+          "prompt": "In LemLib v0.5.6, `chassis.moveToPoint(24, 24, 2000, {}, true);` precedes `intake.move(127);`, and a P-only 90° turn logs `83°, 104°, 86°, 96°, 89°` (then one run after raising `kP` hits 90°). Which statements are true?",
+          "hint": "Select all true statements.",
+          "choices": [
+            [
+              "a",
+              "With `async = true`, `intake.move(127)` runs immediately while the chassis is still moving."
+            ],
+            [
+              "b",
+              "Hitting 90° on one run proves higher `kP` fixed the oscillation, so no further trials are needed."
+            ],
+            [
+              "c",
+              "With `async = true`, the intake waits until `moveToPoint` finishes or hits the 2000 ms timeout."
+            ],
+            [
+              "d",
+              "The oscillation shows underdamping—add a small `kD` with `kP`, cap, timeout, and start fixed, and verify across repeated runs."
+            ],
+            [
+              "e",
+              "Not sure yet."
+            ]
+          ],
+          "exclusive": "e"
+        }
+      ]
+    }
+  },
+  "grading": {
+    "A": [
+      ["A1", "b", null],
+      ["A2", "b", "d"],
+      ["A2", "c", "a"],
+      ["A3", "a", "d"],
+      ["A3", "c", "b"]
+    ],
+    "B": [
+      ["B1", "c", null],
+      ["B2", "b", "c"],
+      ["B2", "d", "a"],
+      ["B3", "a", "c"],
+      ["B3", "d", "b"]
+    ],
+    "C": [
+      ["C1", "b", null],
+      ["C2", "c", "a"],
+      ["C2", "b", "d"],
+      ["C3", "b", "d"],
+      ["C3", "c", "a"]
+    ],
+    "D": [
+      ["D1", "b", null],
+      ["D2", "c", "a"],
+      ["D2", "b", "d"],
+      ["D3", "a", "c"],
+      ["D3", "d", "b"]
+    ]
+  },
+  "practice": {
+    "A": [
+      "first-blocks-program",
+      "first-blocks-program",
+      "ccc-to-vex-template",
+      "sequence-blocks-actions",
+      "sequence-blocks-actions"
+    ],
+    "B": [
+      "controller-and-sensor-inputs",
+      "configure-vex-hardware",
+      "ccc-to-vex-template",
+      "first-match-autonomous",
+      "pid-tuning-lab"
+    ],
+    "C": [
+      "blocks-to-cpp-translation",
+      "configure-vex-hardware",
+      "port-blocks-autonomous",
+      "port-blocks-autonomous",
+      "pid-tuning-lab"
+    ],
+    "D": [
+      "read-and-modify-team-project",
+      "diagnose-robot-configuration",
+      "verify-competition-modes",
+      "first-match-autonomous",
+      "pid-tuning-lab"
+    ]
+  }
+}

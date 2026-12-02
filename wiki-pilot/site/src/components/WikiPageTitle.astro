@@ -1,0 +1,35 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import LessonFlow from './LessonFlow.astro';
+const { entry } = Astro.locals.starlightRoute;
+const lesson = entry.data.lesson;
+---
+
+<Default />
+{lesson && (
+  <section class="wiki-lesson-summary" aria-label="Lesson summary">
+    <p>{entry.data.description}</p>
+    <dl class="wiki-meta-list">
+      <div><dt>Path</dt><dd>{lesson.stage}</dd></div>
+      <div><dt>Time</dt><dd>{lesson.minutes} min</dd></div>
+      <div><dt>Toolchain</dt><dd>{lesson.toolchain}</dd></div>
+      <div><dt>Robot access</dt><dd>{lesson.hardware}</dd></div>
+    </dl>
+    <nav class="wiki-lesson-jumps" aria-label="Lesson sections">
+      <a href="#completion-check">Completion check</a>
+      <a href="#robot-free-option">Offline practice</a>
+    </nav>
+  </section>
+)}
+
+<LessonFlow id={entry.id} />
+
+<script>
+  for (const table of document.querySelectorAll<HTMLTableElement>('.sl-markdown-content table')) {
+    table.tabIndex = 0;
+    if (!table.hasAttribute('aria-label')) table.setAttribute('aria-label', 'Scrollable reference table');
+  }
+  for (const pre of document.querySelectorAll<HTMLPreElement>('.sl-markdown-content pre')) {
+    if (!pre.hasAttribute('tabindex')) pre.tabIndex = 0;
+  }
+</script>

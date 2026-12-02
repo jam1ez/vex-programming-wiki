@@ -1,0 +1,14 @@
+Purdue SIGBots BLRS-Wiki Figure Attribution and License Notice
+
+Upstream repository: https://github.com/purduesigbots/BLRS-Wiki
+Wiki site: https://wiki.purduesigbots.com/
+License: Creative Commons Attribution-ShareAlike 2.0 Generic (CC BY-SA 2.0)
+https://creativecommons.org/licenses/by-sa/2.0/
+
+Included local files:
+- blrs-optical-hue-wheel.png (from .gitbook/assets/colorwheel_withdegrees.png, Optical Sensor documentation)
+- blrs-odom-tracking-center.png (from .gitbook/assets/odom 1 invert.png, Odometry documentation — originally authored by Team 5225A, E-Bots PiLons)
+- blrs-odom-arc-model.png (from .gitbook/assets/odom 2 invert.png, Odometry documentation — originally authored by Team 5225A, E-Bots PiLons)
+
+Attribution: Purdue SIGBots (BLRS) Wiki contributors and Team 5225A (E-Bots PiLons).
+Any adaptations of these figures are shared under the same CC BY-SA 2.0 license.

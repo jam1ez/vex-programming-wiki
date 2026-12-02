@@ -1,0 +1,176 @@
+---
+const { id } = Astro.props;
+const diagrams: Record<string, {
+  title: string;
+  steps: string[];
+  branches?: [string, string][];
+}> = {
+  'lessons/blocks-loops-and-sensors': {
+    title: 'Bounded sensor loop',
+    steps: ['Clear screen & set count', 'Read live sensor', 'Compare against threshold', 'Branch & increment counter', 'Exit cleanly'],
+    branches: [['Reading < threshold', 'Run the true branch action.'], ['Reading >= threshold', 'Run the else branch action (boundary stays safe).']],
+  },
+  'lessons/configure-vex-hardware': {
+    title: 'Find the first mismatch',
+    steps: ['Read the port on the Brain', 'Compare it with the project', 'Check direction on the stand'],
+    branches: [['Device missing', 'Power off before testing the cable or port.'], ['Port is wrong', 'Fix the mapping and retest one motor.'], ['Port matches', 'Check reversal and the drive command.']],
+  },
+  'lessons/verify-competition-modes': {
+    title: 'Rehearse the match sequence',
+    steps: ['Disabled · setup only', 'Autonomous · fixed routine', 'Disabled · stop', 'Driver · input loop', 'Disabled · stop'],
+  },
+  'lessons/driver-and-mechanism-control': {
+    title: 'From stick to drive output',
+    steps: ['Read current input', 'Apply the deadband', 'Mix and cap left/right', 'Send one command per side'],
+  },
+  'lessons/first-match-autonomous': {
+    title: 'Decide whether to advance',
+    steps: ['Reset the start pose', 'Run one bounded move', 'Read completion evidence'],
+    branches: [['Reached the mark', 'Run the next bounded step.'], ['Timeout or fault', 'Apply the safe stop and skip later moves.']],
+  },
+  'lessons/sensor-feedback': {
+    title: 'Feedback loop',
+    steps: ['Set the target', 'Read the sensor', 'Compute signed error', 'Command or stop'],
+    branches: [['Outside tolerance', 'Continue within the cap and timeout, then read again.'], ['Inside tolerance', 'Check the lesson’s stop or settling rule.'], ['Disabled or timed out', 'Stop and record why.']],
+  },
+  'lessons/pid-tuning-lab': {
+    title: 'Decision flow for a new tune',
+    steps: ['Verify sign and units', 'Run a capped P-only baseline', 'Read the trace'],
+    branches: [['Direction or readings wrong', 'Disable and fix the setup before tuning.'], ['Stable but too slow', 'Check limits and friction. Try one small P change if justified.'], ['Overshoot or oscillation', 'Return to a stable baseline. Compare one gain change under the same conditions.']],
+  },
+  'lessons/lift-position-control': {
+    title: 'Lift control and limits',
+    steps: ['Validate position and mode', 'Calculate a capped request', 'Check travel limits', 'Send through the lift owner'],
+    branches: [['Measurement invalid', 'Use the configured safe state.'], ['Command points out of range', 'Block outward travel and record the reason.']],
+  },
+  'lessons/diagnose-robot-configuration': {
+    title: 'Hardware vs code audit',
+    steps: ['Check Brain Devices', 'Log ports & cartridges', 'Compare against constructors', 'Test 1 side at 15%'],
+    branches: [['Port missing', 'Power off before checking cable or Smart Port.'], ['Side reversed', 'Fix one reversal flag/sign at a time.']],
+  },
+  'lessons/diagnose-motion-from-logs': {
+    title: 'Read a motion CSV trace',
+    steps: ['Check sign of actual vs cmd', 'Check cap saturation', 'Inspect crossing & overshoot', 'Change 1 variable'],
+    branches: [['Error grows', 'Wrong sensor or motor sign — stop and verify signs.'], ['Rings around target', 'Hold kP & cap fixed; test small kD increase.']],
+  },
+  'lessons/pros-motion-workshop': {
+    title: 'Compare library motion calls',
+    steps: ['Set verified origin', 'Send capped turn/drive', 'Wait or early-exit', 'Measure real stop pose'],
+    branches: [['Inside pass band', 'Proceed to next autonomous step.'], ['Exited on timeout', 'Abort scoring step and inspect trace.']],
+  },
+  'lessons/odometry-and-path-following': {
+    title: 'Verify pose before pathing',
+    steps: ['Push straight 24 in', 'Rotate 360 deg in place', 'Test 1 moveToPoint', 'Tune lookahead'],
+    branches: [['Scale or sign wrong', 'Fix wheel diameter, offsets, or encoder sign first.'], ['Pose accurate', 'Compare Pure Pursuit tracking at two lookaheads.']],
+  },
+  'lessons/match-ready-routine': {
+    title: 'Release a routine for practice',
+    steps: ['Lock revision and start pose', 'Test each side', 'Run agreed full trials', 'Rehearse the match'],
+    branches: [['Meets the target', 'Keep the tested build and evidence together.'], ['Misses the target', 'Restore the practice baseline and isolate the first failed step.']],
+  },
+  'lessons/team-code-handoff': {
+    title: 'Verify and hand off a build',
+    steps: ['Inspect git status & diff', 'Record versions & port map', 'Partner deploys & tests', 'Rehearse rollback'],
+  },
+  'lessons/tracking-wheel-calibration': {
+    title: 'Calibrate tracking wheels',
+    steps: ['Verify +X / +Y push signs', 'Push 24 in × 3 → scale diam', 'Spin 10 turns → compute offset', 'Test 360° drift ≤ 0.5 in'],
+    branches: [['Linear off > 0.5 in', 'Adjust effective wheel diameter from tape ratio.'], ['Spin drifts in X/Y', 'Adjust perpendicular offset and retest 360° spin.']],
+  },
+  'lessons/motion-chaining-and-boomerang': {
+    title: 'Chain motions without overshoot',
+    steps: ['Verify each move settled', 'Add minSpeed + earlyExitRange', 'Curve boomerang lead', 'Settle final scoring stop'],
+    branches: [['Clips field wall', 'Lower lead or break into an intermediate waypoint.'], ['Overshoots pickup', 'Reset minSpeed = 0 on the final scoring segment.']],
+  },
+  'lessons/optical-sorting-and-intake': {
+    title: 'Non-blocking color sort FSM',
+    steps: ['Check proximity + LED', 'Check hue window (red wraps)', 'Trigger timed eject/unjam', 'Resume intake on timer'],
+    branches: [['Wrong color near', 'Reverse briefly via non-blocking timestamp.'], ['Current > 2.2 A & vel < 10', 'Run timed unjam pulse, then resume.']],
+  },
+  'lessons/clean-architecture-and-multitasking': {
+    title: 'Split subsystem modules safely',
+    steps: ['Declare state & API in .hpp', 'Own motor once in .cpp', 'Update atomic target state', 'Yield 10–20 ms in task'],
+  },
+  'lessons/brain-screen-selector-and-telemetry': {
+    title: 'Pre-match selector & telemetry',
+    steps: ['Cycle auton while disabled', 'Verify IMU & battery %', 'Check motor temps < 55 °C', 'Lock selection on Auton start'],
+  },
+  'lessons/pure-pursuit-and-path-generation': {
+    title: 'Path.Jerryio to robot run',
+    steps: ['Export LemLib .txt', 'Save in static/ folder', 'Load via ASSET(name_txt)', 'Tune lookahead (10–18 in)'],
+    branches: [['Robot wiggles on straights', 'Increase lookahead slightly.'], ['Robot cuts corners too wide', 'Decrease lookahead or lower maxSpeed on turns.']],
+  },
+  'lessons/distance-wall-resets-and-mcl': {
+    title: '3-gate wall reset decision',
+    steps: ['Confidence >= 40 & <= 60 in', '|thetaErr| <= 12°', 'Cosine-project wall pose', '|jump| <= 6 in → setPose'],
+    branches: [['Any gate fails', 'Keep current odometry estimate and skip reset.'], ['All 3 gates pass', 'Update only the axis perpendicular to that wall.']],
+  },
+  'lessons/full-auton-and-skills-architecture': {
+    title: 'Parallel competition architecture',
+    steps: ['Set start pose & stowed state', 'Drive / chain path', 'Trigger FSMs via waitUntil', 'Wall-reset between quadrants'],
+  },
+  'lessons/cpp-types-loops-and-units': {
+    title: 'Porting Blocks logic safely to C++',
+    steps: ['Pick int / double / bool', 'Use 1.0/2.0 floating division', 'Match msec vs sec units', 'Bound while with timeout + wait'],
+    branches: [['Ratio evaluates to 0', 'Check for integer division (36 / 48) and switch to 36.0 / 48.0.'], ['Loop freezes Brain', 'Add wait(20, msec) and a millisecond timeout guard.']],
+  },
+  'lessons/cpp-devices-and-sensors': {
+    title: 'Manual C++ device configuration',
+    steps: ['Read ports on Brain Devices', 'Define once in robot-config.cpp', 'Share extern in robot-config.h', 'Guard sensors with installed()'],
+    branches: [['Multiple definition error', 'Move motor definition out of .h into one .cpp and keep extern in .h.'], ['Sensor reads 0', 'Verify Smart Port, cable LED, and installed() before calibrating.']],
+  },
+  'lessons/cpp-headers-and-parallel-tasks': {
+    title: 'Running concurrent actions in C++',
+    steps: ['Split helper into .h / .cpp', 'Use false then true on spinFor', 'Assign one owner per motor', 'Sleep 20 ms in vex::task'],
+    branches: [['Robot spins instead of driving', 'Pass waitForCompletion = false on the first drive side and true on the second.'], ['Mechanism stutters', 'Ensure only the background task calls motor.spin(); other code sets target state.']],
+  },
+  'lessons/hardware-telemetry-diagnostics': {
+    title: 'Pre-tuning hardware health check',
+    steps: ['Free-spin on blocks at 25%', 'Read per-motor temp & mA', 'Compare left vs right draw', 'Verify IMU steady while still'],
+    branches: [['Any motor >= 55 °C', 'Cool motors before logging PID data — VEXos halves current at 55 °C.'], ['Unloaded draw > 1.5 A', 'Inspect for bent shafts, tight bearings, or 1 reversed motor in group.']],
+  },
+  'lessons/vexcode-to-pros-migration': {
+    title: 'VEXcode C++ to PROS 4 migration',
+    steps: ['Check project.pros version', 'Map lifecycle & negative ports', 'Convert 100 -> 127 stick scale', 'Compile cleanly with pros make'],
+    branches: [['Unknown gearset / ADI class', 'Replace PROS 3 names with pros::v5::MotorGears and pros::adi::DigitalOut.'], ['Slot 1 comp code at risk', 'Upload migrated test builds with pros upload --slot 2.']],
+  },
+  'lessons/cpp-classes-and-pointers-for-vex': {
+    title: 'Safe pointers and subsystem classes',
+    steps: ['Keep hardware at global scope', 'Pass &obj for non-owning ptrs', 'Guard optional ptr != nullptr', 'Use extern in .hpp, define in .cpp'],
+    branches: [['Data Abort crash on Brain', 'Verify no pointer (&imu, &motor) points to a local variable inside initialize().'], ['Linker multiple definition', 'Keep only extern declarations or class definitions in headers.']],
+  },
+  'lessons/lemlib-drivecode-conventions': {
+    title: 'LemLib opcontrol loop conventions',
+    steps: ['Cancel motions & set COAST', 'Apply ExpoDriveCurve', 'Call arcade / curvature', 'Update subsystems + delay(10)'],
+    branches: [['Stick drifts at neutral', 'Increase ExpoDriveCurve deadband from 3 to 5–8.'], ['Buttons feel laggy', 'Remove long delays from opcontrol(); keep loop at 10–20 ms.']],
+  },
+  'lessons/lemlib-auton-patterns': {
+    title: 'LemLib autonomous execution flow',
+    steps: ['Set BRAKE & setPose(x,y,θ)', 'Call async move / turn', 'Trigger mid-move via waitUntil', 'waitUntilDone() before clamp'],
+    branches: [['Clamp fires at start tile', 'Add chassis.waitUntilDone() after async moveToPoint().'], ['Robot swings wide on straights', 'Switch from moveToPose() to moveToPoint() when end angle is free.']],
+  },
+  'lessons/lemlib-project-conventions': {
+    title: 'Multi-file LemLib project split',
+    steps: ['Declare externs in robot.hpp', 'Define chassis once in robot.cpp', 'Put routes in autons.cpp', 'Calibrate once in initialize()'],
+    branches: [['Multiple definition error', 'Ensure chassis and motors are defined only in src/robot.cpp.'], ['Auton stalls 2 s at start', 'Move chassis.calibrate() out of autonomous() into initialize().']],
+  },
+};
+
+const flow = diagrams[id];
+---
+
+{flow && (
+  <figure class="wiki-flow">
+    <figcaption>{flow.title}</figcaption>
+    <ol class="wiki-flow-steps" role="list">
+      {flow.steps.map((step) => <li>{step}</li>)}
+    </ol>
+    {flow.branches && (
+      <dl class="wiki-flow-branches">
+        {flow.branches.map(([condition, action]) => (
+          <div><dt>{condition}</dt><dd>{action}</dd></div>
+        ))}
+      </dl>
+    )}
+  </figure>
+)}

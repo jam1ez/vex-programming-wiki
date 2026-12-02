@@ -1,0 +1,16 @@
+---
+const symptoms = [
+  ['A device is missing on the Brain', 'device-not-detected'],
+  ['One side drives backward', 'one-side-backwards'],
+  ['Autonomous does not start', 'autonomous-does-not-start'],
+  ['A heading jumps or wraps', 'heading-jumps'],
+  ['A turn overshoots', 'turn-overshoots'],
+  ['Motor overheating or losing power', 'motor-overheating'],
+  ['Odometry drifts or tracks backwards', 'odometry-drift'],
+  ['Build, linker, or upload fails', 'build-and-upload-errors'],
+  ['Pneumatics or 3-wire device will not fire', 'pneumatics-not-firing'],
+];
+---
+<ul class="wiki-bench-links" role="list">
+  {symptoms.map(([title, slug]) => <li><a href={'/troubleshooting/' + slug + '/'}>{title}</a></li>)}
+</ul>

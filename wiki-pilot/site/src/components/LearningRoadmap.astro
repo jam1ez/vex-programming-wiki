@@ -1,0 +1,20 @@
+---
+const stages = [
+  ['Driver and mechanism control', 'driver-and-mechanism-control', 'Mix joystick inputs, add a deadband and map one mechanism.', 'Show predictable drive, neutral, mechanism release and disable.'],
+  ['First match autonomous', 'first-match-autonomous', 'Combine repeatable moves from a marked start pose.', 'A teammate can reproduce the routine and identify the first failed step.'],
+  ['Sensor feedback', 'sensor-feedback', 'Replace a timed move with a measured move and a timeout.', 'Compare timed and feedback runs. Explain your sign, units and stop reason.'],
+  ['Tune movement', 'pid-tuning-lab', 'Establish a capped P-only baseline, then compare one tuning change.', 'Report test conditions, error, overshoot and settling for repeated trials.'],
+  ['Match-ready routine', 'match-ready-routine', 'Select the correct routine, mirror when appropriate and coordinate mechanisms.', 'Meet an agreed reliability target and demonstrate a full mode sequence.'],
+  ['Maintain and hand off', 'team-code-handoff', 'Review a change, document the robot and rehearse restoring a known-good build.', 'A teammate can deploy, choose the routine and diagnose a fault using your notes.'],
+];
+---
+
+<ol class="wiki-roadmap" role="list">
+  {stages.map(([title, id, task, evidence]) => (
+    <li>
+      <h2><a href={`/lessons/${id}/`}>{title}</a></h2>
+      <p>{task}</p>
+      <p><strong>Checkpoint</strong> {evidence}</p>
+    </li>
+  ))}
+</ol>

@@ -1,0 +1,50 @@
+---
+title: Choose & Set Up Your Toolchain
+description: Pick the right VEX V5 programming stack for your experience level and verify your Brain, Controller, and practice slot before writing code.
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+Pick one toolchain for your robot so everyone on the sub-team builds from the same project.
+
+## Which stack should you choose?
+
+| Experience level | Recommended stack | Best for | Reference |
+|---|---|---|---|
+| New to programming | **VEXcode V5 Blocks** | First motor, sensor, and sequence programs | [First Blocks Program](/lessons/first-blocks-program/) |
+| Knows text coding or wants simple C++ | **VEXcode V5 C++** | Learning `Competition` callbacks, driver loops, and basic PID | [VEXcode Reference](/toolchains/vexcode/) |
+| Competition team wanting tuned motion | **PROS 4 + LemLib v0.5.6** | Tracking-wheel odometry, boomerang poses, Pure Pursuit | [LemLib Reference](/toolchains/lemlib/) |
+| Competition team wanting fast auton setup | **PROS 4 + EZ-Template v3.2.2** (v4.0.0 betas also exist) | Quick drive/turn/swing PID, auton selector, X-flip mirroring | [EZ-Template Reference](/toolchains/ez-template/) |
+
+<Aside type="tip">
+  If you are joining an existing team robot, always match the toolchain and pinned version already in `project.pros` or the team's VEXcode folder rather than starting a fresh stack.
+</Aside>
+
+## IDE workflow diagrams
+
+![VEXcode V5 IDE toolbar and Devices drawer workflow showing Devices, Port 1 Motor1 configuration, Slot 2 selection, Download, Run, and Stop.](/figures/ide-vexcode-devices-workflow.svg)
+
+![PROS 4 VS Code project layout and CLI pipeline from pros conduct info-project and pros make to pros upload --slot 2 and pros terminal.](/figures/pros-vscode-cli-workflow.svg)
+
+## First-session hardware & Brain checklist
+
+<Steps>
+
+1. **Check battery and Brain firmware (VEXos).**
+   Keep the V5 Battery `>= 20%` for stationary uploads and `>= 75%` before motor or autonomous testing, and confirm VEXos is current using VEXcode V5 or the VEXos Utility so Smart Ports and sensors communicate cleanly.
+
+2. **Pair Controller to Brain and test field switch.**
+   Link the V5 Controller via Smart Cable or VEXnet radio. If testing competition modes, plug the competition switch or field tower into the Controller's RJ45 port.
+
+3. **Record the physical port map.**
+   As a team ESD safety habit, power off the Brain before plugging or unplugging Smart Cables. Write down every motor port, cartridge color (`36:1` red, `18:1` green, `6:1` blue), external gear ratio, and sensor port.
+
+4. **Pick a dedicated practice slot.**
+   Upload test builds to a practice slot (`Slots 2–8`) so you never overwrite the team's verified competition build in **Slot 1**.
+
+5. **Run a low-speed stand check.**
+   Prop the chassis so all wheels clear the bench, agree who will press Stop or Disable, and run at `15%–25%` output before touching the floor.
+
+</Steps>
+
+Next: review [Good Coding Practices](/start-here/coding-good-practices/) or take the [Placement Quiz](/start-here/placement-quiz/).

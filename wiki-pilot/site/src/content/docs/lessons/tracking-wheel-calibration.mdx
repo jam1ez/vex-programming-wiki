@@ -1,0 +1,122 @@
+---
+title: Tracking-Wheel Calibration
+description: Measure tracking-wheel effective diameter and perpendicular offsets from repeatable straight-push and spin trials.
+lesson:
+  stage: Elective · Pathing & Localization
+  minutes: 35
+  toolchain: PROS 4 · LemLib v0.5.6 or EZ-Template v3.2.2
+  hardware: Robot check · offline practice
+---
+
+import { Steps, Aside } from '@astrojs/starlight/components';
+
+**Hardware** — Odometry chassis with spring-loaded tracking wheels wired to V5 Rotation Sensors, a calibrated Inertial Sensor (IMU), tape measure, and a marked straight field line.
+
+## Goal
+
+Measure your tracking wheels' true **effective diameter** (accounting for foam/rubber compression) and signed **perpendicular offset** from the robot's turning center before running autonomous odometry.
+
+## Prerequisites
+
+Complete [Sensor Feedback](/lessons/sensor-feedback/) and verify encoder signs in [Diagnose Robot Configuration](/lessons/diagnose-robot-configuration/).
+
+## Safety and setup
+
+- Leave motors **disabled** during manual push/spin calibration—you only read sensor values.
+- Confirm the tracking wheel rides smoothly on a spring pivot without binding or skipping on tile seams.
+- Record the wheel nominal size (`2.0"`, `2.75"`, or `3.25"`) and Rotation Sensor Smart Ports before starting.
+
+## Worked example
+
+### Transferable concept
+
+Odometry accuracy depends on two physical constants:
+
+1. **Effective wheel diameter:** Foam tiles compress omni wheels slightly, shrinking effective diameter by ~1–3%. Push straight along a measured tape line and scale:
+   `effectiveDiam = nominalDiam * (actualTapeDist / reportedDist)`
+2. **Perpendicular offset (`sL`, `sR`, `sS`):** When spinning in place by `N` full turns (`deltaTheta = N * 2 * pi` radians), an offset tracking wheel traces a circle of circumference `2 * pi * offset`, so:
+   `offsetInches = abs(wheelTravelInches) / (N * 2 * pi)`
+
+![LemLib v0.5.6 independent tracking wheel assembly mounted with a rotation sensor.](/figures/lemlib-v0.5.6-tracking-wheel.png)
+
+![LemLib v0.5.6 tracking wheel offset diagram measuring signed perpendicular distance from tracking center.](/figures/lemlib-v0.5.6-tracking-wheel-distance.png)
+
+![Tracking center axes and perpendicular wheel offsets sL, sR, and sS on a VEX chassis.](/figures/blrs-odom-tracking-center.png)
+
+Diagrams from LemLib v0.5.6 ([MIT notice](/figures/lemlib-v0.5.6-LICENSE.txt)) and Purdue SIGBots BLRS-Wiki ([CC BY-SA 2.0 notice](/figures/blrs-wiki-CC-BY-SA-2.0.txt)).
+
+### Calibration procedure
+
+<Steps>
+
+1. **Verify sign first.**
+   Push the disabled robot straight forward 12 inches and right 12 inches. Forward push must increase the vertical wheel; right push must increase the horizontal wheel (flip the sensor port sign if negative).
+
+2. **Measure effective diameter (3 straight pushes).**
+   Align a chassis corner at `0.0 in`, push straight along a square to **`24.0 in`** (or `48.0 in`), and read `getPose().y`. Average three trials and apply the diameter scaling formula.
+
+3. **Measure horizontal/vertical offset (10x 360° spin).**
+   Reset sensor distance to `0`, spin the robot slowly in place **10 full turns** (`3600°` on the IMU), and divide total wheel travel by `20 * pi` (`62.832`). Assign `+` or `−` per your library's coordinate convention.
+
+4. **Check drift on a 360° spin.**
+   With the calibrated offset entered in `lemlib::TrackingWheel`, spin 360° in place and confirm `getPose().x` and `getPose().y` stay within **`±0.5 in`**.
+
+</Steps>
+
+<Aside type="tip">
+  In LemLib v0.5.6, start with the exact built-in wheel constant (`lemlib::Omniwheel::NEW_275` or `NEW_2`), then replace it with your measured decimal diameter if straight pushes still drift by more than `0.5 in` over `48 in`.
+</Aside>
+
+```cpp title="PROS 4 + LemLib v0.5.6 · calibrated TrackingWheel & offset print check"
+pros::Rotation vertEnc(15);
+pros::Rotation horizEnc(-16); // Reversed so right push is positive
+
+// Replace 2.75 with measured effective diameter (e.g. 2.725f) after push test
+lemlib::TrackingWheel vertWheel(&vertEnc, 2.725f, -0.50f);
+lemlib::TrackingWheel horizWheel(&horizEnc, 2.725f, -2.35f);
+```
+
+## Practice task
+
+1. **Warmup:** Push the disabled robot forward and right by hand and verify `+y` and `+x` encoder signs.
+2. **Match:** Run three `24.0 in` straight pushes to compute `effectiveDiam`, then spin `10` full turns (`3600°`) in place to compute `offsetInches`.
+3. **Challenge:** Re-test a `360°` spin and a `48.0 in` straight push with calibrated constants, keeping residual `(x, y)` drift under `±0.5 in`.
+
+### Graded check-your-work drills
+
+<details>
+<summary>Warmup drill: nominal <code>2.125 in</code> wheel (<code>lemlib::Omniwheel::NEW_2</code>) reports <code>49.2 in</code> after a <code>48.0 in</code> tape push—what is <code>effectiveDiam</code>?</summary>
+
+`2.125 * (48.0 / 49.2) = 2.073 in`.
+
+</details>
+
+<details>
+<summary>Match drill: after 10 full clockwise turns (<code>3600°</code>), a rear horizontal wheel reports <code>-125.66 in</code>—what is its magnitude offset?</summary>
+
+`|-125.66| / (10 * 2 * 3.14159) = 2.00 in` behind/offset from the tracking center.
+
+</details>
+
+<details>
+<summary>Common mistake: straight push is accurate, yet <code>(x, y)</code> drifts during turns</summary>
+
+Either the perpendicular offset sign (`+` vs `-`) is flipped, or the tracking-wheel spring pivot lifts slightly on tile seams during fast turns.
+
+</details>
+
+## Completion check
+
+- Show signed push verification, three straight-push measurements, and the 10-turn offset calculation.
+- Demonstrate a 360° in-place rotation where `(x, y)` stays within `±0.5 in` of origin.
+- Mark **Tracking-Wheel Calibration** passed, then continue to [Odometry and Path Following](/lessons/odometry-and-path-following/).
+
+## Robot-free option
+
+Suppose a `2.75 in` nominal vertical wheel reports `24.48 in` on a `24.00 in` tape push, and a horizontal wheel travels `157.08 in` during `10` full `360°` spins. Compute:
+1. `effectiveDiam = 2.75 * (24.00 / 24.48) = 2.696 in`
+2. `offsetInches = 157.08 / (10 * 2 * 3.14159) = 2.50 in`
+
+## Sources and version notes
+
+[LemLib v0.5.6 Configuration](https://lemlib.readthedocs.io/en/v0.5.6/tutorials/2_configuration.html) · [Purdue SIGBots Odometry](https://wiki.purduesigbots.com/software/odometry)

@@ -1,0 +1,151 @@
+---
+title: EZ-Template
+description: Self-contained EZ-Template v3.2.2 reference for Drive setup, tracking wheels, Pistons, Auton Selector, PID constants, waits, and mirroring.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+**Reference version** — **EZ-Template v3.2.2** on **PROS 4** (newer v4.0.0 beta releases exist—confirm your team's installed EZ-Template and PROS kernel versions before treating any snippet as a starter).
+
+## Chassis setup, tracking wheels, & pistons
+
+In `ez::Drive`, pass left/right ports (negative = reversed), IMU port, actual wheel diameter (note: VEX 4" wheels without screw holes measure `4.125"`), and **wheel RPM** (`cartridge RPM * (motorGear / wheelGear)`).
+
+```cpp title="PROS 4 + EZ-Template v3.2.2 · main.cpp configuration"
+#include "main.h"
+
+ez::Drive chassis(
+  {-1, 2, -3},    // Left drive ports (negative = reversed)
+  {11, -12, 13},  // Right drive ports (negative = reversed)
+  20,             // IMU Smart Port
+  3.25,           // Wheel diameter (inches)
+  450             // Wheel RPM (600 RPM blue cartridge * 36T motor / 48T wheel)
+);
+
+// Optional tracking wheels (Smart Port, wheel diameter, offset from robot center)
+ez::tracking_wheel horizTracker(8, 2.75, 4.0);
+ez::tracking_wheel vertTracker(9, 2.75, -0.5);
+
+// Built-in pneumatic helper (3-wire ADI port, optional default state)
+ez::Piston clampPiston('A', false);
+
+void initialize() {
+  ez::ez_template_print();
+  pros::delay(500);
+
+  // Attach trackers if installed:
+  // chassis.odom_tracker_back_set(&horizTracker);
+  // chassis.odom_tracker_left_set(&vertTracker);
+
+  chassis.opcontrol_curve_buttons_toggle(true);
+  chassis.opcontrol_drive_activebrake_set(2.0); // Recommended active brake kP (~2.0)
+  chassis.opcontrol_curve_default_set(0.0, 0.0);
+
+  default_constants();
+
+  ez::as::auton_selector.autons_add({
+    {"Drive 24 in\n\nSimple forward probe", drive_example},
+    {"Turn 90 deg\n\nHeading turn probe", turn_example},
+  });
+
+  chassis.initialize();
+  ez::as::initialize();
+}
+```
+
+## PID constants & exit conditions
+
+```cpp title="PROS 4 + EZ-Template v3.2.2 · default_constants()"
+void default_constants() {
+  // (kP, kI, kD, start_i)
+  chassis.pid_drive_constants_set(20.0, 0.0, 100.0);
+  chassis.pid_heading_constants_set(11.0, 0.0, 20.0);
+  chassis.pid_turn_constants_set(3.0, 0.05, 20.0, 15.0);
+  chassis.pid_swing_constants_set(6.0, 0.0, 65.0);
+
+  // (small_exit_time, small_error, big_exit_time, big_error, velocity_exit_time, mA_timeout)
+  chassis.pid_drive_exit_condition_set(90_ms, 1_in, 250_ms, 3_in, 500_ms, 500_ms);
+  chassis.pid_turn_exit_condition_set(90_ms, 3_deg, 250_ms, 7_deg, 500_ms, 500_ms);
+  chassis.pid_swing_exit_condition_set(90_ms, 3_deg, 250_ms, 7_deg, 500_ms, 500_ms);
+}
+```
+
+## Motion commands, driver control, & mirroring
+
+| EZ-Template call | Behavior | When to use |
+|---|---|---|
+| `chassis.pid_drive_set(24_in, 110)` | Starts lateral PID target at speed `110/127` | Straight drives (`_in` literal) |
+| `chassis.pid_turn_set(90_deg, 90)` | Turns toward `90°` field heading | Point turns (`_deg` literal) |
+| `chassis.pid_swing_set(ez::LEFT_SWING, 45_deg, 90)` | Drives left side with PID and locks right side (use `ez::RIGHT_SWING` to lock the left side—opposite of LemLib's `DriveSide::LEFT`) | Turning smoothly around a corner/goal |
+| `chassis.pid_wait()` | Blocks until full exit condition settles | Before precision mechanism actions |
+| `chassis.pid_wait_until(18_in)` | Blocks only until reaching `18 in` | Triggering intake/arm mid-drive |
+| `chassis.pid_wait_quick_chain()` | Exits early once target is crossed | Smooth motion chaining into next move |
+| `chassis.odom_x_flip()` | Mirrors X coordinates and turn angles (check this season's field symmetry—some games are 180° rotationally symmetric rather than mirrored) | Running a tested Red auton on a mirrored Blue side |
+| `chassis.opcontrol_arcade_standard(ez::SPLIT)` | Built-in split arcade (or `ez::SINGLE`, `opcontrol_tank()`) | Driver control inside `opcontrol()` |
+| `clampPiston.button_toggle(DIGITAL_A)` | Rising-edge pneumatic toggle | Single-button piston latch in `opcontrol()` |
+
+Important: EZ-Template's background PID task can remain active after a wait returns. Check exit conditions and verify how your starter enters `opcontrol()` or stops motors cleanly.
+
+## Live controller PID tuner & SD-card selector
+
+EZ-Template lets you tune drive/turn gains directly from the V5 Controller during `opcontrol()` without re-flashing between trials, and saves your `ez::as::auton_selector` pick to the Brain SD card across reboots:
+
+```cpp title="PROS 4 + EZ-Template v3.2.2 · controller PID tuner in opcontrol()"
+void opcontrol() {
+  chassis.pid_tuner_print_terminal_set(true); // Print live gains to PROS terminal
+
+  while (true) {
+    if (!pros::competition::is_connected()) {
+      if (master.get_digital_new_press(DIGITAL_X)) {
+        chassis.pid_tuner_toggle(); // Enable/disable live P/I/D tuning
+      }
+      if (master.get_digital(DIGITAL_B) && master.get_digital(DIGITAL_DOWN)) {
+        autonomous();               // Hold B + Down to run selected auton trial
+        chassis.drive_brake_set(MOTOR_BRAKE_COAST);
+      }
+      chassis.pid_tuner_iterate();  // Reads controller buttons to adjust P, I, D
+    }
+    chassis.opcontrol_arcade_standard(ez::SPLIT);
+    pros::delay(ez::util::DELAY_TIME);
+  }
+}
+```
+
+## Version compatibility (EZ-Template v3.2.2 vs v2.x)
+
+| Feature | EZ-Template v3.2.2 (PROS 4) | EZ-Template v2.x (PROS 3) |
+|---|---|---|
+| **Drive PID calls** | `chassis.pid_drive_set(24_in, 110)` + `pid_wait()` | `chassis.set_drive_pid(24, 110)` + `wait_drive()` |
+| **Auton selector** | `ez::as::auton_selector.autons_add(...)` + `ez::as::initialize()` | `ez::as::auton_selector.add_autons(...)` |
+| **Odom & mirroring** | Built-in `odom_x_flip()` and `tracking_wheel` helpers | Drive/turn-only PID without built-in 2D odom |
+
+<Tabs syncKey="motion-lib">
+  <TabItem label="EZ-Template v3.2.2">
+```cpp title="PROS 4 + EZ-Template v3.2.2 · swing, wait_until, and quick chain"
+void chainedExample() {
+  chassis.pid_drive_set(24_in, 90);
+  chassis.pid_wait_until(18_in);
+  intake.move(127);
+  chassis.pid_wait_quick_chain();
+
+  chassis.pid_swing_set(ez::RIGHT_SWING, 90_deg, 80); // Drives right side, locks left side (matches LemLib DriveSide::LEFT)
+  chassis.pid_wait();
+}
+```
+  </TabItem>
+  <TabItem label="LemLib v0.5.6">
+```cpp title="PROS 4 + LemLib v0.5.6 · swingToHeading + earlyExitRange chaining"
+void chainedExample() {
+  chassis.moveToPoint(0.0f, 24.0f, 1500, {.maxSpeed = 90, .minSpeed = 30, .earlyExitRange = 4.0f});
+  chassis.waitUntil(18);
+  intake.move(127);
+  chassis.waitUntilDone();
+
+  chassis.swingToHeading(90.0f, lemlib::DriveSide::LEFT, 1200, {.maxSpeed = 80});
+  chassis.waitUntilDone();
+}
+```
+  </TabItem>
+</Tabs>
+
+See [PROS Motion Workshop](/lessons/pros-motion-workshop/) and [Match-Ready Routine](/lessons/match-ready-routine/). [EZ-Template documentation](https://ez-robotics.github.io/EZ-Template/)
