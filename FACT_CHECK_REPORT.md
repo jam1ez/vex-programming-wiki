@@ -4,6 +4,17 @@ Review date: 2026-11-30
 Scope: every page under `wiki-pilot/site/src/content/docs/` (home, Start Here, Curriculum, 41 lessons, Toolchains, Troubleshooting, Team Workflow), plus the content-bearing components (`EntryCards`, `LearningRoadmap`, `BenchLinks`) and the quiz data (`questions.json`, `catalog.json`, `placement.mjs`).
 No site files were edited. Protected files (lessons, quiz) are reported on only.
 
+## Status update (2026-12-08)
+
+- Nearly every ERROR and INCONSISTENT item below was already fixed in commit `d9c1448`. On re-check, these were still open and are now fixed:
+  - The unconfirmed "white signal wire closest to the Brain screen" claim on `toolchains/vex-hardware-and-sensors.mdx` and `troubleshooting/pneumatics-not-firing.md` now points to the VEX Knowledge Base 3-Wire port guide.
+  - `std::clamp` in the VEXcode tab of `clean-architecture-and-multitasking.mdx` was replaced with `std::max`/`std::min`.
+- Still open, on purpose:
+  - Quiz routing for G1 + V0 (§1 item 12) is quiz logic; it needs a separate decision.
+  - Old High Stakes game terms are still in the lessons.
+  - Items marked VERIFY.
+- Added since this report: EZ-Template & PROS track (6 lessons) and two beginner LemLib lessons (install, PID tuning), so both tracks now run from install to advanced.
+
 ## How to read this report
 
 | Tag | Meaning |

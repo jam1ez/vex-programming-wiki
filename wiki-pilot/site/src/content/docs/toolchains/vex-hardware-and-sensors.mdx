@@ -30,7 +30,7 @@ Every 11W V5 Smart Motor runs an onboard Cortex-M0 controller with a `10 ms` int
 | **Rotation Sensor** | Smart Port | `0–35999` centidegrees absolute (`get_angle` survives power off) vs. cumulative relative position (resets on power off) |
 | **Optical Sensor** | Smart Port | `0°–360°` Hue wheel (red wraps across `0° / 360°`—typically `345°–15°`, tune per venue); optimal color range under `100 mm`; set white LED `0–100%` to beat venue lighting |
 | **Distance Sensor** | Smart Port | Class 1 laser `20–2,000 mm` nominal; PROS exposes `0–63` confidence score |
-| **3-Wire ADI & Pneumatics** | 3-wire (`A–H`) | Legal limit `100 psi`; insert with **white signal wire closest to the Brain screen**; depressurize before servicing |
+| **3-Wire ADI & Pneumatics** | 3-wire (`A–H`) | Legal limit `100 psi`; match the plug orientation shown in the VEX Knowledge Base 3-Wire port guide (a reversed plug will not drive the device); depressurize before servicing |
 
 ![0 to 360 degree optical sensor hue color wheel showing red wrapping across 350 to 10 degrees.](/figures/blrs-optical-hue-wheel.png)
 

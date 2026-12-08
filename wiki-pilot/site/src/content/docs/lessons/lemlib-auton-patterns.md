@@ -2,7 +2,7 @@
 title: LemLib Autonomous Code Patterns and Library Usage
 description: Master LemLib v0.5.6 field coordinates, motion API selection, async defaults, waitUntil triggers, reverse drives, and safe motion aborts.
 lesson:
-  stage: Elective · LemLib & PROS
+  stage: Elective · LemLib & PROS · Intermediate
   minutes: 40
   toolchain: PROS 4 · LemLib v0.5.6
   hardware: Robot check · offline practice

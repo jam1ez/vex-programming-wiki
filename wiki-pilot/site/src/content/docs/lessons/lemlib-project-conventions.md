@@ -2,7 +2,7 @@
 title: LemLib Project Structure and Library Conventions
 description: Organize a multi-file PROS 4 + LemLib v0.5.6 codebase with single-source robot.hpp/robot.cpp hardware definitions, autons.cpp, static/ paths, and calibration discipline.
 lesson:
-  stage: Elective · LemLib & PROS
+  stage: Elective · LemLib & PROS · Intermediate
   minutes: 30
   toolchain: PROS 4 · LemLib v0.5.6
   hardware: Robot-free · local build
@@ -16,7 +16,7 @@ Lay out a clean, team-scalable PROS 4 + LemLib v0.5.6 repository where hardware 
 
 ## Prerequisites
 
-Complete [Pointers, References, and Subsystem Classes for VEX](/lessons/cpp-classes-and-pointers-for-vex/) and [Clean Architecture & Multitasking](/lessons/clean-architecture-and-multitasking/).
+Complete [LemLib PID Tuning](/lessons/lemlib-pid-tuning/), [Pointers, References, and Subsystem Classes for VEX](/lessons/cpp-classes-and-pointers-for-vex/), and [Clean Architecture & Multitasking](/lessons/clean-architecture-and-multitasking/).
 
 ## Safety and setup
 

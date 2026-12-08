@@ -2,7 +2,7 @@
 title: LemLib Drive Code and Driver Control Conventions
 description: Build responsive, maintainable PROS 4 driver control using LemLib v0.5.6 ExpoDriveCurve, arcade/curvature mixing, brake policies, and clean subsystem helpers.
 lesson:
-  stage: Elective · LemLib & PROS
+  stage: Elective · LemLib & PROS · Intermediate
   minutes: 35
   toolchain: PROS 4 · LemLib v0.5.6
   hardware: Robot check · offline practice
