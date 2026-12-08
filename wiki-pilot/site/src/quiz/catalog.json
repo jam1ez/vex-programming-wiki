@@ -203,6 +203,38 @@
     "cpp-classes-and-pointers-for-vex": {
       "title": "Pointers, References, and Subsystem Classes for VEX",
       "prerequisites": "Read and Modify a Team Project and basic C++ functions/headers."
+    },
+    "ez-template-project-conventions": {
+      "title": "EZ-Template Project Structure and Library Conventions",
+      "prerequisites": "EZ-Template PID Tuning and Pointers, References, and Subsystem Classes for VEX."
+    },
+    "ez-template-drivecode-conventions": {
+      "title": "EZ-Template Driver Control Conventions",
+      "prerequisites": "Driver and Mechanism Control and EZ-Template Project Structure and Library Conventions."
+    },
+    "ez-template-auton-patterns": {
+      "title": "EZ-Template Autonomous Patterns",
+      "prerequisites": "PROS Motion Workshop and EZ-Template Project Structure and Library Conventions."
+    },
+    "ez-template-odometry-and-pure-pursuit": {
+      "title": "EZ-Template Odometry and Pure Pursuit",
+      "prerequisites": "EZ-Template Autonomous Patterns, plus Tracking-Wheel Calibration if tracking wheels are fitted."
+    },
+    "lemlib-install-and-first-move": {
+      "title": "LemLib Install and First Move",
+      "prerequisites": "Diagnose Robot Configuration or Configure VEX Hardware, with drive ports and directions verified."
+    },
+    "lemlib-pid-tuning": {
+      "title": "LemLib PID Tuning",
+      "prerequisites": "LemLib Install and First Move and PID Tuning Lab."
+    },
+    "ez-template-install-and-first-move": {
+      "title": "EZ-Template Install and First Move",
+      "prerequisites": "Diagnose Robot Configuration or Configure VEX Hardware, with drive ports and directions verified."
+    },
+    "ez-template-pid-tuning": {
+      "title": "EZ-Template PID Tuning",
+      "prerequisites": "EZ-Template Install and First Move and PID Tuning Lab."
     }
   }
 }

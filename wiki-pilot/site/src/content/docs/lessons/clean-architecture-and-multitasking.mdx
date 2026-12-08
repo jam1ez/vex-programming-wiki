@@ -104,7 +104,7 @@ int liftTaskFn() {
     }
     double targetDeg = (desiredState.load() == LiftState::HIGH_STAKE) ? 135.0 : 5.0;
     double err = targetDeg - LiftRot.angle(vex::degrees);
-    LiftMotor.spin(vex::forward, std::clamp(err * 0.8, -60.0, 60.0), vex::percent);
+    LiftMotor.spin(vex::forward, std::max(-60.0, std::min(60.0, err * 0.8)) /* no std::clamp: works on C++11 VEXcode builds */, vex::percent);
     vex::wait(10, vex::msec);
   }
   return 0;

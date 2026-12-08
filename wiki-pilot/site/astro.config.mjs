@@ -116,10 +116,20 @@ export default defineConfig({
       { label: 'Advanced', collapsed: true, items: [
         { label: 'Track Overview', slug: 'curriculum/electives' },
         { label: 'LemLib & PROS', collapsed: false, items: [
+          'lessons/lemlib-install-and-first-move',
+          'lessons/lemlib-pid-tuning',
           'lessons/pros-motion-workshop',
           'lessons/lemlib-project-conventions',
           'lessons/lemlib-drivecode-conventions',
           'lessons/lemlib-auton-patterns',
+        ] },
+        { label: 'EZ-Template & PROS', collapsed: false, items: [
+          'lessons/ez-template-install-and-first-move',
+          'lessons/ez-template-pid-tuning',
+          'lessons/ez-template-project-conventions',
+          'lessons/ez-template-drivecode-conventions',
+          'lessons/ez-template-auton-patterns',
+          'lessons/ez-template-odometry-and-pure-pursuit',
         ] },
         { label: 'Pathing & Localization', collapsed: false, items: [
           'lessons/tracking-wheel-calibration',

@@ -14,7 +14,7 @@ Press the **manual override button** directly on the pneumatic solenoid valve wh
 | Check result | Root cause | Fix |
 |---|---|---|
 | Manual valve button does nothing | Empty tank, closed shutoff valve, or kinked tubing | Pressurize (`<= 100 psi`), open valve, inspect fittings |
-| Manual works; 3-wire LED stays off on toggle | Wrong `A–H` port, reversed 3-wire plug, or button logic bug | Plug **white signal wire closest to Brain screen**; check port letter |
+| Manual works; 3-wire LED stays off on toggle | Wrong `A–H` port, reversed 3-wire plug, or button logic bug | Re-seat the plug using the orientation in the VEX Knowledge Base 3-Wire port guide; check port letter |
 | Continuous hissing sound | Loose push-to-connect fitting or un-taped threads | Trim tubing end square and re-seat firmly; add Teflon tape to NPT threads |
 | Fires repeatedly while button held | Code checks `pressing()` instead of rising edge (`new_press`) | Use `get_digital_new_press()` (PROS) or `now && !prev` edge check |
 
@@ -22,7 +22,7 @@ Press the **manual override button** directly on the pneumatic solenoid valve wh
 
 1. **Depressurize safely** before disconnecting fittings or tubing.
 2. **Test the electrical signal** with a spare 3-wire LED plugged into the same Brain `A–H` port while pressing your Controller button.
-3. **Verify wire orientation:** the white signal pin always faces inward toward the Brain screen; black ground faces outward.
+3. **Verify wire orientation:** compare the plug with the VEX Knowledge Base 3-Wire port guide; a reversed plug will not drive the solenoid.
 4. **Verify code state:** initialize `DigitalOut` / `digital_out` to `false` (or your safe retracted state) on startup.
 
 See [VEX V5 Hardware & Sensors](/toolchains/vex-hardware-and-sensors/) and [Driver and Mechanism Control](/lessons/driver-and-mechanism-control/).
