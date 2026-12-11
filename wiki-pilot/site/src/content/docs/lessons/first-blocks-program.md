@@ -3,7 +3,7 @@ title: First Blocks Program
 description: Configure one V5 Smart Motor and run a short program that starts and stops it.
 lesson:
   stage: Entry A · Blocks
-  minutes: 25
+  minutes: 45
   toolchain: VEXcode V5 Blocks
   hardware: Robot check · offline practice
 ---
@@ -17,6 +17,18 @@ Spin one motor at low speed for a fixed time, stop it explicitly, then change th
 ## Prerequisites
 
 No coding experience required. Read [VEX V5 in 2 minutes & Toolchain Setup](/start-here/setup-and-toolchains/) first (and keep the [VEX Programming Glossary](/start-here/glossary/) open if any term is unfamiliar), or ask a mentor to show you the numbered Smart Ports, motor cartridge color, and the Brain's **Stop** button.
+
+## What a program and a block are
+
+A **program** is a set of instructions for the robot. A **block** is one instruction represented by a shape on the screen. A stack of connected blocks tells the robot what to do in order, from top to bottom.
+
+In VEXcode, the **toolbox** contains blocks you can choose. The **workspace** is the large area where you build your program. A start block tells the program where to begin. The Devices control is where you tell the project which hardware is connected.
+
+**Image needed:** A screenshot of the real VEXcode V5 Blocks window with the toolbox, workspace, start block, Devices, Download, Run, and Stop labeled.
+
+To move a block, point at it in the toolbox, press and hold the mouse button (or trackpad), move the pointer into the workspace, and release. This is called **dragging**. To connect blocks, drag one close to the connection beneath another and release when they snap together. Blocks in the toolbox stay available; you are adding a copy to your workspace.
+
+**Image needed:** A screenshot showing a block being dragged from the toolbox and another showing it snapped below the start block.
 
 ## Safety and setup
 
@@ -38,18 +50,15 @@ A motor keeps spinning until told to stop. Placing a `wait` block between **spin
 
 ### Toolchain-specific example
 
-![VEXcode V5 Blocks stack mapped line-for-line to VEXcode V5 C++ statements.](/figures/vexcode-blocks-vs-cpp.png)
+Build a stack under the start block. Choose the motor you configured for each motor block.
 
-Assemble this stack in VEXcode V5 Blocks 4.6 (**Motion** + **Control** categories):
+1. Add a block that sets the motor velocity to 20 percent.
+2. Add a block that sets the motor stopping behavior to brake.
+3. Add a block that spins the motor forward.
+4. Add a wait block and set it to one second.
+5. Add a block that stops the same motor.
 
-```text
-when started
-  set [Motor1] velocity to (20) [%]
-  set [Motor1] stopping to [brake]
-  spin [Motor1] [forward]
-  wait (1) seconds
-  stop [Motor1]
-```
+**Image needed:** A real VEXcode V5 Blocks screenshot of each step and the finished connected motor stack, with the settings visible. Verify the block labels against the installed version.
 
 Connect via USB, select your practice slot, click **Download**, clear the bench, and click **Run**. Use **Stop** immediately if anything behaves unexpectedly.
 
