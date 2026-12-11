@@ -48,7 +48,7 @@ The pointer and numbered labels were added to a real VEXcode screenshot to show 
 
 ## Drag and connect
 
-Point at a block in the toolbox. Press and hold the mouse or trackpad, move the pointer into the workspace, and release near the bottom of **when started**. VEXcode adds a copy of the toolbox block. When the shapes snap together, the instruction is part of the stack. A loose command in the workspace is outside the start stack.
+Point at the body of a block in the toolbox. Press and hold the mouse or trackpad, move the pointer into the workspace, and release near the bottom of **when started**. VEXcode adds a copy of the toolbox block. When the shapes snap together, the instruction is part of the stack. A loose command outside the stack will not run when that start block fires.
 
 ![The yellow when started block snapped directly above the purple clear screen block.](../../../assets/blocks/snapped-blocks.png)
 
@@ -76,4 +76,4 @@ Predict how the motor will behave if you change just the wait from one second to
 
 ## Sources and version notes
 
-The figures show the captured VEXcode V5 interface. See VEX's [Smart Motor configuration guide](https://kb.vex.com/hc/en-us/articles/360035954091-Configuring-V5-Smart-Motors-in-VEXcode-V5) and [Smart Motor Blocks reference](https://api.vex.com/v5/home/blocks/motion/smart_motor.html).
+The figures show the captured VEXcode V5 interface. See VEX's [VEXcode V5 guide](https://kb.vex.com/hc/en-us/articles/360047130071-Coding-with-VEXcode-V5), [Smart Motor configuration guide](https://kb.vex.com/hc/en-us/articles/360035954091-Configuring-V5-Smart-Motors-in-VEXcode-V5) and [Smart Motor Blocks reference](https://api.vex.com/v5/home/blocks/motion/smart_motor.html).

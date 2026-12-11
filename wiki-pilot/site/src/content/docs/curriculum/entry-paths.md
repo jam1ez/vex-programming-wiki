@@ -22,14 +22,14 @@ Best for students who already write text code (`Python`, `Java`, `C++`, or CCC) 
 
 | # | Lesson | Time | Skill built | Robot needed? |
 |---:|---|---:|---|---|
-| 1 | [Set Up VEXcode and Deploy to the Brain](/lessons/vex-toolchain-and-deploy/) | `20 min` | Build, pick a practice slot (`Slots 2–8`), upload, and stop safely | Yes |
+| 1 | [Set Up VEXcode and Deploy to the Brain](/lessons/vex-toolchain-and-deploy/) | `20 min` | Build, pick a team-approved practice slot, upload, and stop safely | Yes |
 | 2 | [Configure VEX Hardware](/lessons/configure-vex-hardware/) | `25 min` | Audit Brain **Devices**, cartridges, and motor reversal signs | Yes |
 | 3 | [Read Controller and Sensor Inputs](/lessons/controller-and-sensor-inputs/) | `30 min` | Read axes/buttons/IMU in `degrees`, filter deadbands, and verify signs | Yes |
 | 4 | [CCC-to-VEX Competition Template](/lessons/ccc-to-vex-template/) | `40 min` | Separate `main()`, `autonomous()`, and `usercontrol()` under switch control | Yes |
 
 ## C · VEX Blocks, new to C++ (~250 min)
 
-Best for students comfortable with VEXcode V5 Blocks who are transitioning their robot code into C++. If placement flags a setup gap, begin with [Configure VEX Hardware](/lessons/configure-vex-hardware/) (25 min) before the C++ sequence below.
+Best for students comfortable with VEXcode V5 Blocks who are transitioning their robot code into C++. Placement can start you at the hardware lesson or at the C++ translation lesson.
 
 | # | Lesson | Time | Skill built | Robot needed? |
 |---:|---|---:|---|---|
@@ -50,7 +50,7 @@ Best for students joining an existing C++ / PROS team codebase or upgrading from
 |---:|---|---:|---|---|
 | 1 | [Diagnose Robot Configuration](/lessons/diagnose-robot-configuration/) | `30 min` | Verify Smart Ports, cartridges, reversal, and IMU axes against physical build | Yes |
 | 2 | [Hardware Health and Telemetry Diagnostics](/lessons/hardware-telemetry-diagnostics/) | `30 min` | Check battery, `55 °C` thermal throttling, current draw, and port faults | Yes |
-| 3 | [Migrate from VEXcode C++ to PROS 4](/lessons/vexcode-to-pros-migration/) | `30 min` | Map lifecycle hooks, `-port` reversal, `±127` voltage vs. velocity, and `pros make` | No |
+| 3 | [Migrate from VEXcode C++ to PROS 4](/lessons/vexcode-to-pros-migration/) | `30 min` | Map lifecycle hooks, `-port` reversal, scaled motor commands (`±127`), voltage in millivolts, and velocity in RPM, and `pros make` | No |
 | 4 | [Read and Modify a Team Project](/lessons/read-and-modify-team-project/) | `35 min` | Trace call chains across `.hpp` / `.cpp`, check single ownership, and inspect `git diff` | Yes |
 | 5 | [Pointers, References, and Subsystem Classes for VEX](/lessons/cpp-classes-and-pointers-for-vex/) | `35 min` | Read `&leftMotors`, `nullptr` optional sensors, and safe class encapsulation | No |
 | 6 | [Verify Competition Modes](/lessons/verify-competition-modes/) | `25 min` | Prove initialization, Autonomous, Disabled interrupt, and Driver transitions | Yes |

@@ -10,9 +10,9 @@ Use this quick reference whenever a lesson or troubleshooting page mentions a VE
 | Term | Plain-language meaning |
 |---|---|
 | **V5 Brain** | The main robot computer with 21 numbered Smart Ports, 8 three-wire ADI ports (`A–H`), a touchscreen, and `Slots 1–8` for stored programs. |
-| **Brain slot (`1–8`)** | One of eight numbered program folders stored on the V5 Brain. Keep Slot 1 for your match-ready build and use Slots 2–8 for practice tests. |
+| **Brain slot (`1–8`)** | One of eight numbered places to store a program on the V5 Brain. Downloading replaces the program in that slot. |
 | **Cartridge (`36:1 / 18:1 / 6:1`)** | The color-coded internal gearbox inside a V5 Smart Motor: **Red `36:1`** (`100 RPM`, high torque), **Green `18:1`** (`200 RPM`, standard), and **Blue `6:1`** (`600 RPM`, fast drive). |
-| **Competition switch / Field control** | The hardware toggle box or tournament tower plugged into the Controller's RJ45 port that switches the Brain cleanly between `Disabled`, `Autonomous`, and `Driver Control`. |
+| **Competition switch / Field control** | Hardware that signals `Disabled`, `Autonomous`, and `Driver Control`. A practice competition switch uses the Controller's RJ45 competition port. VEX Smart Field Control uses a Smart Cable and a Controller Smart Port. |
 | **IMU (Inertial Sensor)** | V5 gyro + accelerometer sensor that measures robot turning angle. Must stay completely still during its ~2-second startup calibration. |
 | **Smart Port (`1–21`)** | The numbered RJ11-style (4P4C) Smart Cable ports on the V5 Brain where Smart Motors and Smart Sensors plug in. |
 | **Thermal throttling** | VEXos firmware protection that cuts motor current to `1/2` at `55 °C`, `1/4` at `60 °C`, `1/8` at `65 °C`, and `0 A` at `70 °C`. |

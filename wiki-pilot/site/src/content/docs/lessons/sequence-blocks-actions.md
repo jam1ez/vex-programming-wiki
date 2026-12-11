@@ -22,7 +22,7 @@ Build the motor stack in [First Blocks Program](/lessons/first-blocks-program/) 
 
 Start with the chassis supported and wheels clear. Verify access to **Stop**. Test the mechanism separately at a mentor-approved low speed and within its safe travel limits. Use a clear, marked area for the complete sequence.
 
-In **Devices**, open the Drivetrain settings. Measure your own wheel diameter, track width (side-to-side spacing), and wheelbase (front-to-back spacing). Match the gear ratio and cartridge to your build. The image shows where the fields are; its settings belong to the example.
+In **Devices**, open the Drivetrain settings. Measure your own wheel diameter, track width (left-to-right wheel center spacing), and wheelbase (front-to-back axle spacing). Match the gear ratio and cartridge to your build. The image shows where the fields are; its settings belong to the example.
 
 ![Devices panel under Drivetrain Settings, showing Wheel Size, Track Width, Wheelbase, Gear Ratio, and Gear Cartridge.](../../../assets/blocks/drivetrain-settings.png)
 
@@ -50,4 +50,4 @@ This capture shows the definition only. The example project leaves the two pulse
 
 ## Sources and version notes
 
-[VEXcode turning tutorial](https://api.vex.com/v5/home/vexcode_tutorials/turning.html) · [V5 Smart Motor Blocks](https://api.vex.com/v5/home/blocks/motion/smart_motor.html)
+[Drivetrain configuration](https://kb.vex.com/hc/en-us/articles/360035592052-Configuring-a-2-Motor-Drivetrain-No-Gyro-in-VEXcode-V5) · [Drivetrain Blocks](https://api.vex.com/v5/home/blocks/drivetrain.html) · [My Blocks](https://api.vex.com/v5/home/blocks/Logic/My_Blocks.html)

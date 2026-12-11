@@ -40,8 +40,8 @@ Connect **clear screen** below **when started**. For a quick screen practice, ad
 
 ## Practice
 
-Predict the first three lines if the readings are 120, 180, and 150 mm. A reading of exactly 150 mm goes to **Clear** because it is equal to the threshold. While the robot is stationary, move a flat object in front of the sensor. Change the threshold to 200 mm and predict which of those three readings now take a different branch.
+Predict the first three lines if the readings are 120, 180, and 150 mm. A reported reading of exactly 150 mm goes to **Clear**. The sensor has about ±15 mm accuracy at this distance, so use positions comfortably below and above the threshold for the physical test. Keep the robot stationary and aim the sensor at a flat object. Change the threshold to 200 mm and predict which of those three readings now take a different branch.
 
 ## Sources and version notes
 
-[V5 Distance Sensor overview](https://kb.vex.com/hc/en-us/articles/360050927131-Using-the-V5-Distance-Sensor) · [V5 Blocks Control reference](https://api.vex.com/v5/home/blocks/control/index.html)
+[Distance Sensor Blocks](https://api.vex.com/v5/home/blocks/sensing/distance-sensor.html) · [Control Blocks](https://api.vex.com/v5/home/blocks/Logic/Control.html) · [Screen Blocks](https://api.vex.com/v5/home/blocks/screen.html)
