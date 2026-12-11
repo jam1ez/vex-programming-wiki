@@ -66,14 +66,6 @@ Mark the starting pose. Change just the turn angle (`45` to `90` degrees) and pr
 | Match | Run the drive, turn, and mechanism sequence twice from the marked start. | Both runs end in the same marked zone, and every action stops. |
 | Challenge | Trace a version with an indefinite `spin` and no `stop` block, then fix it. | You explain the runaway risk and the fixed version stops on its own. |
 
-## Completion check
-
-Show the drive, turn, and mechanism actions in order and verify everything stops. Explain which one change produced the different result. Mark **Sequence Drive, Turn, and Mechanism Actions** passed, then continue to [Use Loops, Conditions, and Sensors](/lessons/blocks-loops-and-sensors/).
-
-## Robot-free option
-
-Trace the stack on a paper field and mark when the mechanism starts. Draw a second trace showing what could happen if the drive and turn blocks were set not to wait. The checkpoint requires a robot.
-
 ## Sources and version notes
 
 VEXcode V5 Blocks reference. Use the mentor-approved configured drivetrain. [Turning in VEXcode](https://api.vex.com/v5/home/vexcode_tutorials/turning.html) · [Smart Motor blocks](https://api.vex.com/v5/home/blocks/motion/smart_motor.html)

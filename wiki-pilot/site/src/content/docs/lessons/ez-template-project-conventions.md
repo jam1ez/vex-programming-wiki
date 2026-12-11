@@ -177,16 +177,6 @@ A C++17 `inline` variable may appear in many `.cpp` files that include the heade
 
 </details>
 
-## Completion check
-
-1. Show a clean `pros make` build where the chassis is constructed once, in `src/main.cpp`.
-2. Show the recorded `project.pros` versions and a routine you added in all three places.
-3. Mark this lesson passed and continue to [EZ-Template Driver Control Conventions](/lessons/ez-template-drivecode-conventions/).
-
-## Robot-free option
-
-This lesson runs fully on a computer with `pros make`. Draw the file map from memory, then check it against your project.
-
 ## Sources and version notes
 
 Reference baseline: PROS 4 + EZ-Template v3.2.2, following the v3.2.2 example project layout. Robot behavior not bench-verified for this page. See [EZ-Template reference](/toolchains/ez-template/) and [EZ-Template documentation](https://ez-robotics.github.io/EZ-Template/).

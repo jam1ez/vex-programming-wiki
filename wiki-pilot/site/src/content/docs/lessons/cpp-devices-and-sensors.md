@@ -103,16 +103,6 @@ Defining `motor_group LeftDrive(...)` directly inside a header included by two `
 
 </details>
 
-## Completion check
-
-1. Show every motor and sensor declared in `robot-config.cpp` matching the Brain **Devices** screen.
-2. Demonstrate live sensor values updating on the Brain screen (and `installed()` catching a missing sensor).
-3. Mark this lesson passed and continue to [Port Controller and Mechanism Mappings](/lessons/port-controller-and-mechanisms/).
-
-## Robot-free option
-
-Write a complete `robot-config.h` and `robot-config.cpp` pair for a 4-motor blue-cartridge drivetrain (left ports `1, 2` reversed; right ports `11, 12` normal), an Inertial sensor on `PORT20`, and a pneumatic clamp on 3-Wire Port `B`. Verify no duplicate definitions exist across the two files.
-
 ## Sources and version notes
 
 Reference baseline: VEXcode V5 4.6 C++ API. See [VEXcode Reference](/toolchains/vexcode/) and [VEX V5 Hardware & Sensors](/toolchains/vex-hardware-and-sensors/).

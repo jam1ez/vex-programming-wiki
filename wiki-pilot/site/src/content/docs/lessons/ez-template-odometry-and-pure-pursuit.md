@@ -128,17 +128,6 @@ Facing `90°` points along `+x`, so the pose should read about `(10, 0, 90°)`. 
 
 </details>
 
-## Completion check
-
-1. Show the disabled push and spin results next to the tape measurements.
-2. Show a single-point move and one path or boomerang move that end within tolerance.
-3. Explain when you would use a point, a pose with an angle, or a list of points.
-4. Mark this lesson passed in the current session.
-
-## Robot-free option
-
-On graph paper, plot the three moves in `odom_route()` from `(0, 0, 0°)`. Mark where `pid_wait_until_index(0)` releases the intake and which way the robot faces on the return move. Floor tests are still required for the checkpoint.
-
 ## Sources and version notes
 
 Reference baseline: PROS 4 + EZ-Template v3.2.2. Call forms and constants follow the v3.2.2 example project and odometry documentation. Robot behavior not bench-verified for this page. [EZ-Template Odom Movements](https://ez-robotics.github.io/EZ-Template/tutorials/odom_movements)

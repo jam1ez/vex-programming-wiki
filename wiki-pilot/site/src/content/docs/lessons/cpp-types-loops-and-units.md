@@ -87,16 +87,6 @@ C++ evaluates the right-hand side `5 / 2` **before** assigning to `b`. Because b
 
 </details>
 
-## Completion check
-
-1. Explain the difference between `int`, `double`, `bool`, and `constexpr` using one VEX example for each.
-2. Convert a Blocks `repeat` and `wait until` stack into C++ with explicit units (`msec` vs `sec`) and a timeout guard.
-3. Mark this lesson passed and continue to [Configure MotorGroups and Sensors in C++](/lessons/cpp-devices-and-sensors/).
-
-## Robot-free option
-
-This entire lesson completes offline on paper or with a local compiler (`c++ -std=c++17 -fsyntax-only` on your helper functions).
-
 ## Sources and version notes
 
 Reference baseline: VEXcode V5 4.6 C++ SDK (Clang toolchain). See [C++ Essentials for VEX](/toolchains/cpp-essentials-for-vex/) and [VEXcode Reference](/toolchains/vexcode/).

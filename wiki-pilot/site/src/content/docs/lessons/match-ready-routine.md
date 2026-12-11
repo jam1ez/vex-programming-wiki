@@ -79,16 +79,6 @@ void runCornerAuton(bool isBlueSide) {
 | Match | Log ten trials on each field side. | Both sides meet the agreed reliability target, with failures recorded. |
 | Challenge | Run a full simulated match on the switch, then restore the known-good routine. | Auton → Disabled → Driver works, and the rollback succeeds within your pit time limit. |
 
-## Completion check
-
-- Meet the agreed reliability target on **both** field sides and demonstrate a full match transition on the competition switch.
-- Hand selection instructions and trial notes to a teammate who runs the test without coaching.
-- Mark **Match-Ready Routine** passed, then finish with [Team Code Handoff](/lessons/team-code-handoff/).
-
-## Robot-free option
-
-Mirror a 3-point routine `[(0, 0, 0°), (24, 12, 45°), (24, 36, 90°)]` across the Y-axis (**`[(0, 0, 0°), (-24, 12, -45°), (-24, 36, -90°)]`**) and state what action to skip if step 2 exits on timeout.
-
 ## Sources and version notes
 
 [LemLib v0.5.6 Motion Chaining](https://lemlib.readthedocs.io/en/v0.5.6/tutorials/8_motion_chaining.html) · [EZ-Template Mirroring](https://ez-robotics.github.io/EZ-Template/tutorials/mirror_autons) · [Auton Testing & Tuning Protocol](/team-workflow/testing-and-tuning-protocol/)

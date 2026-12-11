@@ -76,17 +76,6 @@ Connect via USB, select your practice slot, click **Download**, clear the bench,
 | Match | Run both versions on a supported motor and record what you see. | Recorded behavior matches the prediction for both `1 s` and `2 s`. |
 | Challenge | Add a `0.5 s` pause and a short reverse pulse after the stop. | The motor stops, waits, then spins briefly in reverse and stops again. |
 
-## Completion check
-
-- Point to Smart Port 1 on the Brain and show `Motor1` configured on Port 1 in **Devices**.
-- Download and run both `1 s` and `2 s` versions cleanly on the Brain.
-- Explain what the `wait` block changed and why `stop [Motor1]` is required.
-- Mark **First Blocks Program** passed, then continue to [Sequence Drive, Turn, and Mechanism Actions](/lessons/sequence-blocks-actions/).
-
-## Robot-free option
-
-Build the stack offline in VEXcode V5 Blocks or draw a timeline showing `Motor1` state (`spinning` vs `stopped`) at `0 s`, `1 s`, and `2 s` for both runs.
-
 ## Sources and version notes
 
 Reference baseline: VEXcode V5 4.6 Blocks. [V5 motor configuration](https://kb.vex.com/hc/en-us/articles/360035954091-Configuring-V5-Smart-Motors-in-VEXcode-V5) · [V5 Blocks Smart Motor](https://api.vex.com/v5/home/blocks/motion/smart_motor.html)

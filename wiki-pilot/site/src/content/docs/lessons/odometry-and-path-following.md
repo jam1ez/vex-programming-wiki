@@ -99,16 +99,6 @@ Usually the vertical tracking wheel sign or IMU heading sign doesn't match LemLi
 
 </details>
 
-## Completion check
-
-- Show measured vs. estimated pose with explicit units and frame conventions.
-- Explain one physical source of drift (wheel slip, wrong offset, uncalibrated diameter).
-- Show repeatable `moveToPoint` / path trials from a marked start, then mark **Odometry and Path Following** passed. Next: [Motion Chaining & Boomerang Control](/lessons/motion-chaining-and-boomerang/).
-
-## Robot-free option
-
-Compute `(dx, dy)` for a `10 in` move at `0°`, `30°`, and `90°` (**`(0, 10)`, `(5.0, 8.66)`, `(10, 0)`**) and sketch how increasing Pure Pursuit lookahead changes a `90°` corner path.
-
 ## Sources and version notes
 
 | Resource | Best for |

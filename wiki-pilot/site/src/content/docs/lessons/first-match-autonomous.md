@@ -100,14 +100,6 @@ Test each move independently. Run the same sequence from the marked start at lea
 | Match | Run the full sequence five times from the marked start. | The trial sheet shows each result and the first failed step, including failures. |
 | Challenge | Force one short timeout on a supervised test. | The robot stops safely and every later move is skipped. |
 
-## Completion check
-
-A teammate can reproduce your setup and run the complete routine. Show the trial sheet, including failures, and demonstrate a stop on timeout or disable. Explain what you would change first to improve reliability.
-
-## Robot-free option
-
-Draw the route on paper. Mark the starting pose, target, turn direction and the maximum time for each step. Trace the routine for a drive failure and a successful drive followed by a turn failure. The final reliability evidence requires a robot.
-
 ## Sources and version notes
 
 VEXcode V5 C++ and PROS 4 are framework references. LemLib v0.5.6 and EZ-Template v3.2.2 are library references. Record the actual project version and motor layout at the bench.

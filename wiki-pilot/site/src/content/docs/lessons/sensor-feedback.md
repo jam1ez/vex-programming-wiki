@@ -109,16 +109,6 @@ Check sensor sign while disabled (`rotation(degrees)` must increase when turned 
 
 </details>
 
-## Completion check
-
-- Show both 5-trial tables and explain whether feedback reduced spread.
-- Demonstrate a safe timeout stop and state the exact units and positive turn direction.
-- Mark **Sensor Feedback** passed, then advance to [PID Tuning Lab](/lessons/pid-tuning-lab/).
-
-## Robot-free option
-
-For target `+45°` (`±3°` band, `1,000 ms` timeout), compute error and decision at `33°` (`500 ms` → **`+12°`, keep turning**), `46°` (`800 ms` → **`-1°`, stop in band**), and `40°` at `1,000 ms` (**`+5°`, stop on timeout**).
-
 ## Sources and version notes
 
 [V5 Inertial Sensor API](https://api.vex.com/v5/home/cpp/Smart_Port_Devices/Inertial_Sensor.html) · [Control Theory & Robot Math](/toolchains/control-theory-and-math/)

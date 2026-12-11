@@ -13,6 +13,7 @@
       "ccc-to-vex-template"
     ],
     "C": [
+      "configure-vex-hardware",
       "blocks-to-cpp-translation",
       "cpp-types-loops-and-units",
       "cpp-devices-and-sensors",
@@ -38,6 +39,57 @@
       "match-ready-routine",
       "team-code-handoff"
     ]
+  },
+  "labels": {
+    "A": "Path A · Blocks",
+    "B": "Path B · Coding / CCC",
+    "C": "Path C · Blocks to C++",
+    "D": "Path D · C++ / PROS",
+    "shared": "Required core stages"
+  },
+  "electives": {
+    "lemlib": {
+      "label": "LemLib & PROS",
+      "lessons": [
+        "lemlib-install-and-first-move",
+        "lemlib-pid-tuning",
+        "pros-motion-workshop",
+        "lemlib-project-conventions",
+        "lemlib-drivecode-conventions",
+        "lemlib-auton-patterns"
+      ]
+    },
+    "ez": {
+      "label": "EZ-Template & PROS",
+      "lessons": [
+        "ez-template-install-and-first-move",
+        "ez-template-pid-tuning",
+        "ez-template-project-conventions",
+        "ez-template-drivecode-conventions",
+        "ez-template-auton-patterns",
+        "ez-template-odometry-and-pure-pursuit"
+      ]
+    },
+    "pathing": {
+      "label": "Pathing & Localization",
+      "lessons": [
+        "tracking-wheel-calibration",
+        "odometry-and-path-following",
+        "motion-chaining-and-boomerang",
+        "pure-pursuit-and-path-generation",
+        "distance-wall-resets-and-mcl"
+      ]
+    },
+    "subsystems": {
+      "label": "Subsystems & Match",
+      "lessons": [
+        "lift-position-control",
+        "optical-sorting-and-intake",
+        "clean-architecture-and-multitasking",
+        "brain-screen-selector-and-telemetry",
+        "full-auton-and-skills-architecture"
+      ]
+    }
   },
   "lessons": {
     "first-blocks-program": {

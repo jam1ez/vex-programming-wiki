@@ -418,20 +418,6 @@ html {
   font-variant-numeric: tabular-nums;
 }
 
-.wiki-lesson-jumps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-  margin-block-start: 0.85rem;
-}
-
-.wiki-lesson-jumps a {
-  color: var(--sl-color-text-accent);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.16em;
-}
-
 /* Lesson library filters & ruled index */
 .wiki-library-filters:not([hidden]) {
   display: flex;
@@ -894,7 +880,6 @@ html {
   .wiki-library-reset,
   .quiz-actions,
   .checkpoint-panel,
-  .wiki-lesson-jumps,
   .wiki-section-nav {
     display: none !important;
   }
@@ -1066,4 +1051,8 @@ html {
 
 .sl-markdown-content details > :last-child {
   margin-block-end: 0.75rem;
+}
+
+[data-lesson-progress] [hidden] {
+  display: none;
 }

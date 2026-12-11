@@ -109,16 +109,6 @@ void usercontrol() {
 | Match | Port your drive style and intake mapping into `usercontrol()` and test on the stand. | Releasing every button applies the chosen stop mode at once. |
 | Challenge | Pick the stop mode for a lift or arm and justify it to a teammate. | The explanation covers gravity load, motor heat, and why `coast` is unsafe there. |
 
-## Completion check
-
-- Demonstrate matching drive and mechanism control on the supported chassis, including neutral stick stop and button release stop.
-- Demonstrate holding `ButtonA` for 1 full second and show that `clampOpen` toggles **once**, not repeatedly.
-- Mark this lesson passed in [How to Use Checkpoints](/start-here/how-to-use-checkpoints/) and continue to [Extract C++ Functions and Fix Build Errors](/lessons/cpp-functions-and-build-errors/).
-
-## Robot-free option
-
-Trace `currA` and `prevA` across five 20 ms loop ticks where `ButtonA` is `[false, true, true, true, false]`, starting with `clampOpen = false` and `prevA = false`. Record `clampOpen` after each tick (`false, true, true, true, true`).
-
 ## Sources and version notes
 
 Reference baseline is VEXcode V5 4.6 C++ API. [V5 Motor stop modes](https://api.vex.com/v5/home/cpp/Motors_and_MotorControllers/motor_and_motor_group.html) · [Controller Button API](https://api.vex.com/v5/home/cpp/Controller/Button.html)

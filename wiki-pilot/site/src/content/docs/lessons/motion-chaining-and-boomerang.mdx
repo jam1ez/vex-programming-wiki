@@ -109,16 +109,6 @@ void scoreTwoRingsChained() {
 | Match | Add chaining on the transit segment only, keeping the final stop settled. | Total time drops while final accuracy stays within your tolerance. |
 | Challenge | Compare `moveToPose` at `lead = 0.25` and `0.65` from the same start. | You record path clearance for each and pick the safer value for your field. |
 
-## Completion check
-
-- Show both settled and chained runs from the same start pose with recorded elapsed times and end-pose errors.
-- Explain why `minSpeed > 0` requires `earlyExitRange` (or `pid_wait_quick_chain`) and when you intentionally force a settled stop.
-- Mark **Motion Chaining & Boomerang Control** passed in the current session.
-
-## Robot-free option
-
-Sketch the path from `(0, 0, 0°)` to `(24, 24, 90°)` with `lead = 0.2` vs `lead = 0.6`. Explain where a robot with `lead = 0.6` could clip a nearby field wall and which parameter (`earlyExitRange` vs `minSpeed`) prevents a chained `moveToPoint` from creeping endlessly around a missed waypoint.
-
 ## Sources and version notes
 
 [LemLib v0.5.6 Lateral Motions](https://lemlib.readthedocs.io/en/v0.5.6/tutorials/6_lateral_motion.html) · [LemLib v0.5.6 Motion Chaining](https://lemlib.readthedocs.io/en/v0.5.6/tutorials/8_motion_chaining.html) · [EZ-Template Exiting Movements](https://ez-robotics.github.io/EZ-Template/tutorials/exiting_movements)

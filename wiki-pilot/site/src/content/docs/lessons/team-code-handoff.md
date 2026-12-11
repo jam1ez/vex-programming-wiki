@@ -76,14 +76,6 @@ Write a change note for one real fix. Have a teammate build the project, identif
 | Match | Have a teammate build, deploy, and pick the right slot and mode using only your instructions. | They succeed without asking you any questions. |
 | Challenge | Rehearse restoring the known-good project, then repeat the minimal robot check. | Rollback and the check finish within your agreed pit time. |
 
-## Completion check
-
-A teammate independently deploys the intended build and selects the correct routine. Show the restored baseline and its verified behavior. Record which SDK and robot checks were actually performed.
-
-## Robot-free option
-
-Review the diff, reproduce the build locally, and role-play the rollback. The final deployment demonstration uses the team robot.
-
 ## Sources and version notes
 
 Adapt the [Match-Day Handoff](/team-workflow/match-day-handoff/) checklist to the actual project. Record the team's toolchain version and all test evidence in the handoff itself.

@@ -115,17 +115,14 @@ function runDocAndSyncLint() {
     // 3. Bidirectional lesson sync
     if (rel.startsWith('lessons/') && rel !== 'lessons/index.mdx') {
       const slug = path.basename(rel).replace(/\.(md|mdx)$/, '');
-      if (!/^##\s+Completion check\b/m.test(noFences)) {
-        failures.push(`${rel}: missing "## Completion check" heading (required by WikiPageTitle.astro).`);
-      }
-      if (!/^##\s+Robot-free option\b/m.test(noFences)) {
-        failures.push(`${rel}: missing "## Robot-free option" heading (required by WikiPageTitle.astro).`);
+      if (/^##\s+(Completion check|Robot-free option)\b/im.test(noFences)) {
+        failures.push(`${rel}: retired lesson section heading.`);
       }
       if (!Object.prototype.hasOwnProperty.call(catalog.lessons, slug)) {
         failures.push(`${rel}: slug "${slug}" missing from src/quiz/catalog.json under "lessons".`);
       }
-      if (!new RegExp(`['"]lessons/${slug}['"]`).test(astroConfig)) {
-        failures.push(`${rel}: 'lessons/${slug}' missing from sidebar in astro.config.mjs.`);
+      if (![...Object.values(catalog.paths), ...Object.values(catalog.electives).map(({ lessons }) => lessons)].some((track) => track.includes(slug))) {
+        failures.push(`${rel}: 'lessons/${slug}' missing from all catalog tracks.`);
       }
     }
 

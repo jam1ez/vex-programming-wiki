@@ -149,16 +149,6 @@ The tuner does not save to your code. Copy the final values into `default_consta
 
 </details>
 
-## Completion check
-
-1. Show the trial log for turns, drives, and swings.
-2. Show the saved values in `default_constants()` and five clean trials of each motion after a fresh upload.
-3. Mark this lesson passed and continue to [EZ-Template Project Structure and Library Conventions](/lessons/ez-template-project-conventions/).
-
-## Robot-free option
-
-Given this turn log, pick the next change: kP `3`/kD `20` stops at `88°`; kP `5`/kD `20` overshoots to `98°` and oscillates; kP `5`/kD `30` overshoots to `92°` and settles. (Answer: keep kP `5`, raise kD a little more and re-test.) Tuning itself needs the robot.
-
 ## Sources and version notes
 
 Reference baseline: PROS 4 + EZ-Template v3.2.2. Tuner calls follow the [EZ-Template PID tuner docs](https://ez-robotics.github.io/EZ-Template/docs/pid_tuner) and the v3.2.2 example project. Robot behavior not bench-verified for this page.

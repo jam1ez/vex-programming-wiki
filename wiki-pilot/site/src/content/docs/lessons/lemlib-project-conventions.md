@@ -139,16 +139,6 @@ void autonomous() {
 
 </details>
 
-## Completion check
-
-1. Show a clean `pros make` build with `robot.hpp` / `robot.cpp`, `autons.hpp` / `autons.cpp`, and a short `main.cpp`.
-2. Confirm `project.pros` versions are documented and `chassis.calibrate()` runs only in `initialize()`.
-3. Mark this lesson passed and continue to [Pure Pursuit & Path.Jerryio Workflow](/lessons/pure-pursuit-and-path-generation/) or [Full 15s Autonomous & Skills Architecture](/lessons/full-auton-and-skills-architecture/).
-
-## Robot-free option
-
-This entire lesson runs locally on your computer with `pros make` (or `c++ -std=c++17 -fsyntax-only` against your header/source split) without hardware.
-
 ## Sources and version notes
 
 Reference baseline: PROS 4 + LemLib v0.5.6. See [LemLib Reference](/toolchains/lemlib/), [Coding Standards & Review Guide](/toolchains/coding-standards-and-style/), and [LemLib Getting Started](https://lemlib.readthedocs.io/en/v0.5.6/tutorials/1_getting_started.html).

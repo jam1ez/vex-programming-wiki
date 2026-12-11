@@ -73,16 +73,6 @@ Warning: if one motor in a geared `MotorGroup` is reversed incorrectly relative 
 | Match | Compare the table line by line with the declarations, then spin each drive side at `15%` on the stand. | You report zero mismatches or one corrected mismatch, retested at low output. |
 | Challenge | Diagnose a configuration fault planted by a teammate, such as a swapped port or reversed flag. | You find and fix it with the robot disabled, changing one thing at a time. |
 
-## Completion check
-
-- Produce a verified port-and-direction table matching the physical robot and Brain **Devices** screen.
-- Demonstrate both drive sides spinning the wheels in the logical forward direction on the stand without motors fighting.
-- Mark this lesson passed in [How to Use Checkpoints](/start-here/how-to-use-checkpoints/), then continue to [Hardware Health and Telemetry Diagnostics](/lessons/hardware-telemetry-diagnostics/).
-
-## Robot-free option
-
-Audit this hypothetical setup and find **two** bugs: physical robot has a `6:1` blue motor on Port 4 (needs reversal) and an IMU on Port 9, while the PROS code declares `pros::MotorGroup left({-1, 4}, pros::v5::MotorGears::green);` and `pros::Imu imu(10);`. (Bug 1: Port 4 is positive instead of `-4` and uses `green` instead of `blue`; Bug 2: IMU is declared on port `10` instead of `9`.)
-
 ## Sources and version notes
 
 Reference baselines: PROS 4 `MotorGroup` API and VEXcode V5 4.6 `motor` API. [PROS 4 Motors API](https://pros.cs.purdue.edu/v5/pros-4/api/cpp/motors.html) · [VEX Smart Motor overview](https://kb.vex.com/hc/en-us/articles/360035591332-V5-Motor-Overview)

@@ -145,16 +145,6 @@ The IMU or a drive side is reversed relative to LemLib's clockwise-positive head
 
 </details>
 
-## Completion check
-
-1. Show `pros conduct info-project` with LemLib 0.5.6 installed.
-2. Demonstrate the turn-and-drive routine with the final pose on the Brain screen.
-3. Mark this lesson passed and continue to [LemLib PID Tuning](/lessons/lemlib-pid-tuning/).
-
-## Robot-free option
-
-Install PROS and LemLib and build the project with your robot's values. Then predict the final pose of `turnToHeading(90)` followed by `moveToPoint(24, 0)`, and of `turnToHeading(-90)` followed by `moveToPoint(-24, 0)`. The movement check needs the robot.
-
 ## Sources and version notes
 
 Reference baseline: PROS 4 + LemLib v0.5.6. Install commands follow the [LemLib v0.5.6 Getting Started tutorial](https://lemlib.readthedocs.io/en/v0.5.6/tutorials/1_getting_started.html). Robot behavior not bench-verified for this page.

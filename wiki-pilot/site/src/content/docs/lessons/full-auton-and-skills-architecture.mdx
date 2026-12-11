@@ -122,16 +122,6 @@ void redRightMatchAuton() {
 | Match | Refactor one routine so subsystem actions use state setters and `waitUntil` triggers. | The routine builds and runs with no blocking subsystem calls in the drive sequence. |
 | Challenge | Run five back-to-back trials logging battery, hottest drive motor, elapsed time, and score. | Results stay within your agreed score target, and any outlier has a named cause. |
 
-## Completion check
-
-- Show a clean, readable `autonomous()` sequence using background subsystem state setters and `waitUntil` triggers.
-- Demonstrate completing the full sequence inside `15.0 s` (or `60.0 s` for Skills) with a clean transition to Driver Control.
-- Mark **Full 15s Autonomous & Skills Architecture** passed in the current session.
-
-## Robot-free option
-
-Audit a 3-segment `autonomous()` script and construct a concurrency timeline (`t = 0..15 s`) marking exactly which loop owns the drivetrain, intake, lift, and pneumatic clamp at every second—flagging any moment two functions might command the same motor.
-
 ## Sources and version notes
 
 [LemLib v0.5.6 Chassis API](https://lemlib.readthedocs.io/en/v0.5.6/api/chassis.html) · [EZ-Template Tutorials](https://ez-robotics.github.io/EZ-Template/) · [Clean Architecture & Multitasking](/lessons/clean-architecture-and-multitasking/)

@@ -71,16 +71,6 @@ Once the screen output matches your hand movements in front of the sensor, you c
 | Match | Run the loop on the stand, moving an object across the threshold between samples. | Each Brain line matches the branch you predicted before the run. |
 | Challenge | Add the `wait until` distance-or-timer guard and test it with nothing in front of the sensor. | The motor stops by the `3.0 s` timer with no object present. |
 
-## Completion check
-
-- Show live readings on both sides of your chosen threshold (`<` and `>=`) and explain what happens right at the boundary value.
-- Show that the loop exits cleanly after the configured number of iterations without pressing Stop manually.
-- Use [How to Use Checkpoints](/start-here/how-to-use-checkpoints/) to mark this lesson passed for the current session, then continue to [Translate a Routine to C++ and Extract Functions](/lessons/blocks-to-cpp-translation/).
-
-## Robot-free option
-
-Trace the following five sensor readings in order through `repeat (4)` with threshold `distance < 180 mm`: `220, 180, 179, 95, 40`. Write the exact lines printed on the Brain screen (the four loop readings plus the final line after the loop) and identify which reading is never reached because the loop stops after four samples. (Answers: `Clear`, `Clear`, `Object near`, `Object near`, followed by `Check finished`, and `40` is never read.)
-
 ## Sources and version notes
 
 Reference baseline is VEXcode V5 Blocks 4.6. Installed app version and Brain firmware pending school verification. [V5 Distance Sensor overview](https://kb.vex.com/hc/en-us/articles/360050927131-Using-the-V5-Distance-Sensor) · [VEXcode Blocks Control](https://api.vex.com/v5/home/blocks/control/index.html)

@@ -130,16 +130,6 @@ kD is now amplifying sensor noise. Go back to the last kD that settled cleanly a
 
 </details>
 
-## Completion check
-
-1. Show the trial log for angular and lateral tuning, one change per trial.
-2. Demonstrate five turns and five drives that end within tolerance with normal timeouts.
-3. Mark this lesson passed and continue to [LemLib Project Structure and Library Conventions](/lessons/lemlib-project-conventions/).
-
-## Robot-free option
-
-Given this angular log, pick the next change: kP `2`/kD `10` settles at `90.4°`; kP `4`/kD `10` overshoots to `97°` and oscillates; kP `4`/kD `20` overshoots to `92°` and settles. (Answer: keep kP `4`, raise kD a little more and re-test before raising kP again.) Tuning itself needs the robot.
-
 ## Sources and version notes
 
 Reference baseline: PROS 4 + LemLib v0.5.6. Procedure and test code follow the [LemLib v0.5.6 PID tuning tutorial](https://lemlib.readthedocs.io/en/v0.5.6/tutorials/4_pid_tuning.html). Robot behavior not bench-verified for this page.

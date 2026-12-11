@@ -105,18 +105,6 @@ Either the perpendicular offset sign (`+` vs `-`) is flipped, or the tracking-wh
 
 </details>
 
-## Completion check
-
-- Show signed push verification, three straight-push measurements, and the 10-turn offset calculation.
-- Demonstrate a 360° in-place rotation where `(x, y)` stays within `±0.5 in` of origin.
-- Mark **Tracking-Wheel Calibration** passed, then continue to [Odometry and Path Following](/lessons/odometry-and-path-following/).
-
-## Robot-free option
-
-Suppose a `2.75 in` nominal vertical wheel reports `24.48 in` on a `24.00 in` tape push, and a horizontal wheel travels `157.08 in` during `10` full `360°` spins. Compute:
-1. `effectiveDiam = 2.75 * (24.00 / 24.48) = 2.696 in`
-2. `offsetInches = 157.08 / (10 * 2 * 3.14159) = 2.50 in`
-
 ## Sources and version notes
 
 [LemLib v0.5.6 Configuration](https://lemlib.readthedocs.io/en/v0.5.6/tutorials/2_configuration.html) · [Purdue SIGBots Odometry](https://wiki.purduesigbots.com/software/odometry)

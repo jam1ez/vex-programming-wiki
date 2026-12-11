@@ -126,16 +126,6 @@ Because `moveToPoint()` defaults to `async = true`, it starts the background mot
 
 </details>
 
-## Completion check
-
-1. Explain LemLib's `(x, y, theta)` sign conventions and when to choose `moveToPoint`, `moveToPose`, `turnToHeading`, and `swingToHeading`.
-2. Demonstrate an autonomous sequence using at least one `waitUntil()` mid-move trigger and one `waitUntilDone()` synchronized mechanism action.
-3. Mark this lesson passed and continue to [LemLib Project Structure and Library Conventions](/lessons/lemlib-project-conventions/).
-
-## Robot-free option
-
-Trace a 4-line LemLib routine starting at `(-48, -24, 0)` -> `moveToPoint(-48, 0, 1400)` -> `turnToHeading(90, 900)` -> `moveToPose(-24, 0, 90, 1500, {.forwards = false})`. Sketch the field path, mark where `waitUntilDone()` is required, and compute the mirrored Blue coordinates across `X = 0`.
-
 ## Sources and version notes
 
 Reference baseline: PROS 4 + LemLib v0.5.6. See [LemLib Reference](/toolchains/lemlib/), [Motion Chaining & Boomerang Control](/lessons/motion-chaining-and-boomerang/), and [LemLib Chassis API](https://lemlib.readthedocs.io/en/v0.5.6/api/chassis.html).

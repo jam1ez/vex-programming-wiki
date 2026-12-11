@@ -144,17 +144,6 @@ Declare `blue_right()` in `autons.hpp` and add it to `autons_add()`.
 
 </details>
 
-## Completion check
-
-1. Show a routine that uses `pid_wait()` before every scoring action and at least one `pid_wait_until()` trigger.
-2. Show timed runs with and without chaining on a transit move.
-3. Explain how `ez::LEFT_SWING` decides which side moves, and how your team runs the routine on the other side.
-4. Mark this lesson passed and continue to [EZ-Template Odometry and Pure Pursuit](/lessons/ez-template-odometry-and-pure-pursuit/).
-
-## Robot-free option
-
-Starting at heading `0°`, trace the robot's heading after each line of `red_left()`. Then mark every point where a mechanism could act while the drive is still moving. A floor test is still required for the checkpoint.
-
 ## Sources and version notes
 
 Reference baseline: PROS 4 + EZ-Template v3.2.2. Constants and wait behavior follow the v3.2.2 example project and documentation. Robot behavior not bench-verified for this page. [EZ-Template Swing Movements](https://ez-robotics.github.io/EZ-Template/tutorials/swing_movements) · [EZ-Template Mirroring Autons](https://ez-robotics.github.io/EZ-Template/tutorials/mirror_autons)

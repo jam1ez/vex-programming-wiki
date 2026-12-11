@@ -3,7 +3,7 @@ title: "Electives"
 description: "Competition-level VEX electives organized into four focused tracks: LemLib & PROS, EZ-Template & PROS, Pathing & Localization, and Subsystems & Match Systems."
 ---
 
-Complete the core stages before tackling electives so sensor signs, competition modes, and safe stops are already verified. Each track below is ordered top-to-bottom by prerequisite. **Recommended** electives build core regional competition skills; **Stretch** electives target high-scoring state and Worlds routines.
+These tracks are optional. Before trying them on a robot, use the required core lessons to verify sensor signs, competition modes, and safe stops. Each track below is ordered top-to-bottom by prerequisite. **Recommended** electives build core regional competition skills; **Stretch** electives target high-scoring state and Worlds routines.
 
 ## 1. LemLib & PROS
 

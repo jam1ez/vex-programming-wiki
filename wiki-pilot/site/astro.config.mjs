@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import { requiredSidebar, electiveSidebar } from './src/quiz/tracks.mjs';
 
 const rawBase = (process.env.SITE_BASE || '/').replace(/\/+$/, '');
 const siteBase = rawBase ? (rawBase.startsWith('/') ? rawBase : `/${rawBase}`) : '/';
@@ -44,6 +45,7 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [starlight({
     title: 'VEX Programming Wiki',
+    pagination: false,
     description: 'A VEX V5 learning path from your first program to competition-ready code.',
     components: {
       Header: './src/components/WikiHeader.astro',
@@ -67,84 +69,18 @@ export default defineConfig({
         { label: 'Home', link: '/' },
         'start-here/placement-quiz',
         'start-here/setup-and-toolchains',
-        'start-here/how-to-use-checkpoints',
+        { label: 'How Progress Works', slug: 'start-here/how-to-use-checkpoints' },
         'start-here/glossary',
       ] },
       { label: 'Foundations', collapsed: true, items: [
         'curriculum/entry-paths',
         { label: 'Learning Roadmap', slug: 'curriculum/shared-stages' },
         { label: 'Lesson Library', link: '/lessons/' },
-        { label: 'Path A · Blocks', collapsed: true, items: [
-          'lessons/first-blocks-program',
-          'lessons/sequence-blocks-actions',
-          'lessons/blocks-loops-and-sensors',
-          'lessons/blocks-to-cpp-translation',
-        ] },
-        { label: 'Path B · Coding / CCC', collapsed: true, items: [
-          'lessons/vex-toolchain-and-deploy',
-          'lessons/configure-vex-hardware',
-          'lessons/controller-and-sensor-inputs',
-          'lessons/ccc-to-vex-template',
-        ] },
-        { label: 'Path C · Blocks to C++', collapsed: true, items: [
-          'lessons/blocks-to-cpp-translation',
-          'lessons/cpp-types-loops-and-units',
-          'lessons/cpp-devices-and-sensors',
-          'lessons/port-controller-and-mechanisms',
-          'lessons/cpp-functions-and-build-errors',
-          'lessons/cpp-headers-and-parallel-tasks',
-          'lessons/port-blocks-autonomous',
-        ] },
-        { label: 'Path D · C++ / PROS', collapsed: true, items: [
-          'lessons/diagnose-robot-configuration',
-          'lessons/hardware-telemetry-diagnostics',
-          'lessons/vexcode-to-pros-migration',
-          'lessons/read-and-modify-team-project',
-          'lessons/cpp-classes-and-pointers-for-vex',
-          'lessons/verify-competition-modes',
-          'lessons/diagnose-motion-from-logs',
-        ] },
-        { label: 'Core Stages', collapsed: true, items: [
-          'lessons/driver-and-mechanism-control',
-          'lessons/first-match-autonomous',
-          'lessons/sensor-feedback',
-          'lessons/pid-tuning-lab',
-          'lessons/match-ready-routine',
-          'lessons/team-code-handoff',
-        ] },
+        ...requiredSidebar,
       ] },
       { label: 'Advanced', collapsed: true, items: [
         { label: 'Track Overview', slug: 'curriculum/electives' },
-        { label: 'LemLib & PROS', collapsed: false, items: [
-          'lessons/lemlib-install-and-first-move',
-          'lessons/lemlib-pid-tuning',
-          'lessons/pros-motion-workshop',
-          'lessons/lemlib-project-conventions',
-          'lessons/lemlib-drivecode-conventions',
-          'lessons/lemlib-auton-patterns',
-        ] },
-        { label: 'EZ-Template & PROS', collapsed: false, items: [
-          'lessons/ez-template-install-and-first-move',
-          'lessons/ez-template-pid-tuning',
-          'lessons/ez-template-project-conventions',
-          'lessons/ez-template-drivecode-conventions',
-          'lessons/ez-template-auton-patterns',
-          'lessons/ez-template-odometry-and-pure-pursuit',
-        ] },
-        { label: 'Pathing & Localization', collapsed: false, items: [
-          'lessons/tracking-wheel-calibration',
-          'lessons/odometry-and-path-following',
-          'lessons/motion-chaining-and-boomerang',
-          'lessons/pure-pursuit-and-path-generation',
-          'lessons/distance-wall-resets-and-mcl',
-        ] },
-        { label: 'Subsystems & Match', collapsed: false, items: [
-          'lessons/lift-position-control',
-          'lessons/optical-sorting-and-intake',
-          'lessons/clean-architecture-and-multitasking',
-          'lessons/brain-screen-selector-and-telemetry',
-          'lessons/full-auton-and-skills-architecture',
-        ] },
+        ...electiveSidebar,
       ] },
       { label: 'Troubleshoot', collapsed: true, items: [
         { label: 'All Bench Fixes', link: '/troubleshooting/' },

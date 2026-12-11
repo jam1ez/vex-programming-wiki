@@ -121,17 +121,6 @@ void opcontrol() {
 
 </details>
 
-## Completion check
-
-1. Demonstrate one drive style, tuned curve values, and zero creep at neutral.
-2. Show that each mechanism has exactly one owner and a defined released state.
-3. Show that the practice auton trigger needs two buttons and is skipped when a competition switch is connected.
-4. Mark this lesson passed and continue to [EZ-Template Autonomous Patterns](/lessons/ez-template-auton-patterns/).
-
-## Robot-free option
-
-Write a complete `opcontrol()` for split arcade, an R1/R2 intake, and an A-button clamp. Trace what happens over three loop passes when A is held the whole time. The driver feel check still needs the robot.
-
 ## Sources and version notes
 
 Reference baseline: PROS 4 + EZ-Template v3.2.2. The curve, active brake, and practice-auton code follow the v3.2.2 example project. Robot behavior not bench-verified for this page. [EZ-Template documentation](https://ez-robotics.github.io/EZ-Template/)
