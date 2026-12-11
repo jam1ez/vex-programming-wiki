@@ -108,16 +108,6 @@ If `LeftDrive` used `true`, the program would block until the left side finished
 
 </details>
 
-## Completion check
-
-1. Show a clean multi-file build (`.h` + `.cpp`) with `#pragma once`.
-2. Demonstrate one concurrent drive + mechanism action on the stand with clean neutral stop on completion or disable.
-3. Mark this lesson passed and continue to [Port Blocks Autonomous](/lessons/port-blocks-autonomous/).
-
-## Robot-free option
-
-Draw a `0 ms → 2000 ms` timeline showing when `LeftDrive`, `RightDrive`, and `IntakeMotor` start and stop if `LeftDrive` accidentally passes `true` vs `false` to `spinFor`, and write the header/source split for `setIntakeState(int)` locally.
-
 ## Sources and version notes
 
 Reference baseline: VEXcode V5 4.6 C++ (`vex::task` and `motor::spinFor`). See [VEXcode Reference](/toolchains/vexcode/) and [Clean Architecture & Multitasking](/lessons/clean-architecture-and-multitasking/).

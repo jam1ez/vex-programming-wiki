@@ -83,16 +83,6 @@ At `positionDeg = {15, 30, 45, 50}` with `targetDeg = 45, minDeg = 10, maxDeg = 
 | Match | Run repeated trials to two safe interior targets, logging target, angle, command, and stop reason. | Each trial settles within tolerance or stops by timeout, never at a hard stop. |
 | Challenge | Make one documented `kP` change and test the limit-blocking branch near a bound. | Before/after settling is compared, and the limit branch stops the lift safely. |
 
-## Completion check
-
-- Demonstrate two bounded moves and explain the feedback sign.
-- Show outward motion blocked at the travel limit and explain the safe fallback on disable or missing sensor.
-- Compare trials before and after one gain change, then mark **Lift Position Control** passed.
-
-## Robot-free option
-
-Evaluate `liftRequest` for `positionDeg = {15, 30, 45, 50}`, then trace `targetDeg = 85` (clamped to `70`) and a missing sensor fault.
-
 ## Sources and version notes
 
 [VEX V5 Rotation Sensor API](https://api.vex.com/v5/home/cpp/Smart_Port_Devices/Rotation_Sensor.html) · [VEX motor API](https://api.vex.com/v5/home/cpp/Motors_and_MotorControllers/motor_and_motor_group.html) · [Purdue SIGBots Feedforward](https://wiki.purduesigbots.com/software/control-algorithms/feedforward)

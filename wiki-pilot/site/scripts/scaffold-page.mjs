@@ -138,18 +138,6 @@ Explain the core mechanism or algorithm and show expected values in a small tabl
 
 </details>
 
-## Completion check
-
-1. Observable criterion 1 (include exact measurement or log check).
-2. Observable criterion 2 (safe stop on target or timeout).
-
-- **Retry hint:** If the move fails, capture \`time_ms,target,actual,error,command\` and fix sign/units before changing gains.
-- **Next step:** Record your bench values and continue to the next stage in the [Lesson Library](/lessons/).
-
-## Robot-free option
-
-Provide a concrete paper/trace/code-reading exercise students can complete without hardware, and note what still requires a bench check later.
-
 ## Sources and version notes
 
 - Toolchain baseline: ${toolchain} (note exact tested version or mark bench verification pending).
@@ -238,7 +226,7 @@ function buildChecklist(type, slug, { title }) {
       `1. src/quiz/catalog.json -> add under "lessons":`,
       `   "${slug}": { "title": ${JSON.stringify(title)}, "prerequisites": "State prerequisite." }`,
       `   (If part of paths A/B/C/D/shared, also add "${slug}" under "paths".)`,
-      `2. astro.config.mjs -> add 'lessons/${slug}' to the target sidebar group.`,
+      `2. src/quiz/catalog.json -> add '${slug}' to the appropriate required or elective track.`,
       `3. If elective: add '${slug}' to recommendedSlugs or stretchSlugs in src/components/LessonLibrary.astro and add a table row in src/content/docs/curriculum/electives.md.`,
       `4. Verify: cd wiki-pilot/site && npm run verify:browser`,
     ].join('\n');

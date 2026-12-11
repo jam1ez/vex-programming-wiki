@@ -191,17 +191,6 @@ Motors crossed `55 °C` and hit VEXos thermal throttling (`50%` current cap). Co
 
 </details>
 
-## Completion check
-
-- Demonstrate one safe turn and stop from the marked start.
-- Present logs for 3 baseline and 3 changed trials (including any timeouts/failures), with calculated overshoot and final error.
-- Explain whether `kD` helped and what single test comes next if trials still vary. Next: [Match-Ready Routine](/lessons/match-ready-routine/).
-
-## Robot-free option
-
-1. Compute signed final error (`target - stop`) for both hypothetical rows above (`-1°` and `0°`), and explain how a run can overshoot by `8°` yet finish near `90°`.
-2. Predict P and PD commands when rotation moves from `78°` to `80°` in `0.10 s` at `kP = 0.50, kD = 0.08` (**`+5.0%`** and **`+3.4%`**). Physical trials are still required for the robot check.
-
 ## Starting with an untuned robot
 
 Follow this loop when tuning any new PID mechanism or drivetrain (adjust **one** setting per test):

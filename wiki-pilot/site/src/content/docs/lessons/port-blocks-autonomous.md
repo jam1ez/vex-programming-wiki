@@ -90,16 +90,6 @@ Notice how setting `waitForCompletion = false` on `LeftDrive` and `true` on `Rig
 | Match | Port one move at a time into `autonomous()` and test each from the same tape mark. | Each ported move ends within tolerance of the Blocks version. |
 | Challenge | Run the combined routine on the competition switch, then switch to Driver Control. | `autonomous()` runs only in Autonomous, and the end pose matches the Blocks run. |
 
-## Completion check
-
-- Demonstrate both Autonomous and Driver Control from the same C++ project, plus immediate stop on Disable.
-- Show the ported routine finishing from the marked start pose with equivalent behavior to the Blocks original.
-- Mark this lesson passed in [How to Use Checkpoints](/start-here/how-to-use-checkpoints/). You are ready to enter the shared curriculum at [Driver and Mechanism Control](/lessons/driver-and-mechanism-control/).
-
-## Robot-free option
-
-Convert this 3-step Blocks stack into C++ calls with explicit units and timeouts: `set drive velocity 20%` → `drive forward 18 inches` → `wait 0.4 seconds` → `spin Intake reverse at 50% for 0.5 seconds`. Check every unit (`0.4 s -> 400 msec`) before touching the robot.
-
 ## Sources and version notes
 
 Reference baseline is VEXcode V5 4.6 C++ Competition Template. [VEXcode Competition API](https://api.vex.com/v5/home/cpp/Competition.html) · [VEX Motor spinFor API](https://api.vex.com/v5/home/cpp/Motors_and_MotorControllers/motor_and_motor_group.html)

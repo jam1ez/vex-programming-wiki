@@ -112,16 +112,6 @@ The distance scales with wheel diameter and wheel RPM. A wheel RPM that is too l
 
 </details>
 
-## Completion check
-
-1. Show `pros conduct info-project` with EZ-Template 3.2.2.
-2. Demonstrate the drive and turn autons selected from the Brain screen.
-3. Mark this lesson passed and continue to [EZ-Template PID Tuning](/lessons/ez-template-pid-tuning/).
-
-## Robot-free option
-
-Install PROS, open the example project, set the constructor for a robot you describe on paper, and build with `pros make`. Calculate the wheel RPM for three gear setups. The movement check needs the robot.
-
 ## Sources and version notes
 
 Reference baseline: PROS 4 + EZ-Template v3.2.2. Steps follow the [EZ-Template installation tutorial](https://ez-robotics.github.io/EZ-Template/tutorials/installation) and the v3.2.2 example project. Robot behavior not bench-verified for this page.

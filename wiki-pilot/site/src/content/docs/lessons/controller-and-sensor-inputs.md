@@ -84,16 +84,6 @@ Watch the console while leaving the stick untouched, pushing `Axis3` halfway and
 | Match | Apply `applyDeadband(rawAxis3, 8)` and print raw and filtered values side by side. | The filtered value is exactly `0` at rest and follows the stick outside the band. |
 | Challenge | Rotate the robot by hand and log `TurnSensor.rotation(degrees)` in both directions. | Bench notes record the sign convention and units, confirmed by a teammate. |
 
-## Completion check
-
-- Demonstrate `filteredAxis3 == 0` at neutral, positive/negative values when pushed, `R1` toggling between `PRESSED` and `released`, and live sensor changes in `degrees`.
-- State the units of every printed value and explain how an `if` condition would use `filteredAxis3` or `rotDeg` safely.
-- Use [How to Use Checkpoints](/start-here/how-to-use-checkpoints/) to mark this lesson passed, then move to [CCC-to-VEX Competition Template](/lessons/ccc-to-vex-template/).
-
-## Robot-free option
-
-Apply `applyDeadband(raw, 8)` to the sample inputs `{ -100, -8, -5, 0, 7, 8, 45 }` and predict `filteredAxis3` for each. (Answers: `-100, -8, 0, 0, 0, 8, 45`, because `< 8` sets `7` and `-5` to `0` while `±8` passes through.)
-
 ## Sources and version notes
 
 Reference baseline is VEXcode V5 4.6 C++ API. Exact installed app version pending school verification. [Controller Axis API](https://api.vex.com/v5/home/cpp/Controller/Axis.html) · [Controller Button API](https://api.vex.com/v5/home/cpp/Controller/Button.html) · [Inertial Sensor API](https://api.vex.com/v5/home/cpp/Smart_Port_Devices/Inertial_Sensor.html)

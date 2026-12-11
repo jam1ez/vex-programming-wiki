@@ -13,13 +13,13 @@ A VEX V5 robot is controlled by a central **V5 Brain** wired over 4-pin **Smart 
 
 | Part you will touch | What it does | Beginner rule of thumb |
 |---|---|---|
-| **V5 Brain** | Runs your code and stores up to **8 programs (`Slots 1–8`)** | Reserve **Slot 1** for verified match code; test new code in **Slots 2–8** |
-| **V5 Controller** | Pair of joysticks (`Axis1–4`) + shoulder/face buttons | Plugs into the field tower; sends `[-100, +100]` (`[-127, +127]` in PROS) |
+| **V5 Brain** | Runs your code and stores up to **8 programs (`Slots 1–8`)** | Choose a team-approved practice slot so you do not overwrite match code |
+| **V5 Controller** | Pair of joysticks (`Axis1–4`) + shoulder/face buttons | Joystick readings range from −100 to +100 in VEXcode and −127 to +127 in PROS |
 | **V5 Smart Motors** | Spin wheels, intakes, and lifts with swappable **gear cartridges** | **Red `36:1`** (`100 RPM` high torque), **Green `18:1`** (`200 RPM` standard), **Blue `6:1`** (`600 RPM` fast drive) |
 | **Smart Sensors** | Measure turning (**Inertial / IMU**), distance (**Distance**), or color (**Optical**) | Let sensors replace unreliable `"wait 2 seconds"` timing |
 | **Smart Ports (`1–21`)** | Numbered ports around the Brain for motors and sensors | Power off the Brain before unplugging cables; port numbers in code must match wiring |
 
-**How a VEX V5 match works:** A tournament competition switch or field tower steps every robot through **`Disabled` → `15 s Autonomous` (pre-programmed code only, joysticks ignored) → `Disabled` → `1:45 Driver Control` (joysticks active) → `Disabled`**. Keeping startup setup, autonomous steps, and joystick loops in separate callbacks is what prevents a robot from moving illegally while disabled. Browse the [VEX Programming Glossary](/start-here/glossary/) any time you hit an unfamiliar term.
+In a standard V5RC head-to-head match, field control enables **15 seconds of Autonomous** followed by **1 minute 45 seconds of Driver Control**. Keep startup stationary, put programmed movement in the Autonomous callback, and read the joysticks in Driver Control. Verify both enabled modes and Disabled on a supported chassis before floor testing. See the [VEX Field Control User Manual](https://kb.vex.com/hc/en-us/articles/9121731684756-VEX-Field-Control-User-Manual).
 
 ## Which stack should you choose?
 
@@ -34,6 +34,27 @@ A VEX V5 robot is controlled by a central **V5 Brain** wired over 4-pin **Smart 
   If you are joining an existing team robot, always match the toolchain and pinned version already in `project.pros` or the team's VEXcode folder rather than starting a fresh stack.
 </Aside>
 
+## Install VEXcode V5
+
+For your first Blocks lesson, use VEXcode V5. Ask your teacher which computer and installation method your team uses.
+
+1. Open the [VEXcode download page](https://code.vex.com/) and choose VEXcode V5 for your computer. On a Mac, check **About This Mac** and choose the Apple Silicon or Intel download that matches your chip.
+2. Open the downloaded installer and follow its instructions. On Windows, read the license and choose whether to install for your user or all users. A school computer may require an administrator.
+3. Open VEXcode V5 and create a new Blocks project. Save it where you can find it again. Follow [First Blocks Program](/lessons/first-blocks-program/) to configure a motor.
+
+See the official [macOS instructions](https://kb.vex.com/hc/en-us/articles/360035591892-Installing-VEXcode-V5-on-macOS) and [Windows instructions](https://kb.vex.com/hc/en-us/articles/360035953791-Installing-VEXcode-V5-on-Windows). The installer screens may change between releases.
+
+## Optional: VEX extension for VS Code
+
+This is a separate C++ workflow. Beginners following Blocks do not need it. Match your team's existing toolchain before changing a project.
+
+1. Install [Visual Studio Code](https://code.visualstudio.com/) for your computer. Open it and select the **Extensions** icon in the activity bar.
+2. Install [VEX Robotics](https://marketplace.visualstudio.com/items?itemName=VEXRobotics.vexcode) from publisher **VEXRobotics**. Its Marketplace identifier is **VEXRobotics.vexcode**. Also install the **C/C++** extension from Microsoft for C++ IntelliSense.
+3. Select the VEX icon in the activity bar. Choose **New Project**, then **V5**, **C/C++**, and the **Empty Template**. Give it a name and save it in a folder you can find. Open **src/main.cpp** from Explorer. If the team gave you a C++ project to import, use **Import Project**.
+4. Use the VEX **Build** action first with the Brain disconnected. Check that the build reports success before connecting hardware. If it fails, read the first error in the build output. Follow VEX's [project creation guide](https://kb.vex.com/hc/en-us/articles/20146074601748-Creating-VS-Code-Projects-for-V5) and [build and download guide](https://kb.vex.com/hc/en-us/articles/31167334740500-Downloading-and-Running-a-VEX-Project-in-VS-Code). Choose a practice slot with your team before downloading.
+
+If the VEX icon is missing, check that the extension finished installing and is enabled. If the Brain is not detected, check its power and USB connection and try a known data-capable cable. A school device may block extension or toolchain downloads; ask your administrator. The V5 Empty Template compiled and linked locally using the installed VEX SDK and tools. **TODO: verify the first-install download prompts and the Build button on a fresh school computer.** Robot deployment remains untested.
+
 ## IDE workflow diagrams
 
 ![VEXcode V5 IDE toolbar and Devices drawer workflow showing Devices, Port 1 Motor1 configuration, Slot 2 selection, Download, Run, and Stop.](/figures/ide-vexcode-devices-workflow.svg)
@@ -45,16 +66,16 @@ A VEX V5 robot is controlled by a central **V5 Brain** wired over 4-pin **Smart 
 <Steps>
 
 1. **Check battery and Brain firmware (VEXos).**
-   Keep the V5 Battery `>= 20%` for stationary uploads and `>= 75%` before motor or autonomous testing, and confirm VEXos is current using VEXcode V5 or the VEXos Utility so Smart Ports and sensors communicate cleanly.
+   Start with a charged V5 Battery. Check the Brain battery indicator before testing and follow the VEXcode V5 prompt if the Brain firmware (VEXos) needs an update.
 
 2. **Pair Controller to Brain and test field switch.**
-   Link the V5 Controller via Smart Cable or VEXnet radio. If testing competition modes, plug the competition switch or field tower into the Controller's RJ45 port.
+   Link the V5 Controller to the robot using a Smart Cable or a paired V5 Radio. For a practice competition switch, use the Controller's RJ45 competition port. At an event with Smart Field Control, connect the field's Smart Cable to a Smart Port on the primary Controller. Follow the event crew's directions for the field connection.
 
 3. **Record the physical port map.**
    As a team ESD safety habit, power off the Brain before plugging or unplugging Smart Cables. Write down every motor port, cartridge color (`36:1` red, `18:1` green, `6:1` blue), external gear ratio, and sensor port.
 
 4. **Pick a dedicated practice slot.**
-   Upload test builds to a practice slot (`Slots 2–8`) so you never overwrite the team's verified competition build in **Slot 1**.
+   Ask which of the eight slots your team uses for testing. Downloading replaces the program in the selected slot.
 
 5. **Run a low-speed stand check.**
    Prop the chassis so all wheels clear the bench, agree who will press Stop or Disable, and run at `15%–25%` output before touching the floor.

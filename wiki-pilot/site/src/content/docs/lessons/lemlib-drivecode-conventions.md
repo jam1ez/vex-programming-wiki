@@ -134,16 +134,6 @@ When testing without a full field power cycle (for example triggering `autonomou
 
 </details>
 
-## Completion check
-
-1. Demonstrate clean `opcontrol()` driving with `ExpoDriveCurve`, `MOTOR_BRAKE_COAST`, zero neutral drift, and responsive subsystem controls.
-2. Confirm `pros::delay(10–20)` is present and no two loops command the same motor.
-3. Mark this lesson passed and continue to [LemLib Autonomous Code Patterns and Library Usage](/lessons/lemlib-auton-patterns/).
-
-## Robot-free option
-
-Compare `desaturateBias = 0.25f`, `0.5f`, and `0.75f` when `fwd = 127` and `trn = 127`, and write a complete `opcontrol()` function mapping `LEFT_Y`/`RIGHT_X` to `chassis.arcade`, `R1`/`L1` to an intake helper, and `DIGITAL_A` to a rising-edge pneumatic clamp.
-
 ## Sources and version notes
 
 Reference baseline: PROS 4 + LemLib v0.5.6. See [LemLib Reference](/toolchains/lemlib/) and [LemLib Driver Control Tutorial](https://lemlib.readthedocs.io/en/v0.5.6/tutorials/3_driver_control.html).

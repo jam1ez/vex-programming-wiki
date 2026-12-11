@@ -127,16 +127,6 @@ int liftTaskFn() {
 | Match | Move the mechanism into its own `.hpp` / `.cpp` pair with an `enum class` for its states. | The project builds cleanly and `main.cpp` no longer touches the motor directly. |
 | Challenge | Add a background task that owns the motor and receives state requests from driver code. | Only one task writes to the motor, and driver control stays responsive during state changes. |
 
-## Completion check
-
-- Show a clean build with zero compiler or linker warnings/errors.
-- Point to the single loop that owns the motor, the `std::atomic` state interface, and the mandatory `10–20 ms` delay.
-- Mark **Clean Architecture & Multitasking** passed in the current session.
-
-## Robot-free option
-
-The full refactor, state enum, `extern` header check, and local build verification require only a laptop and compiler.
-
 ## Sources and version notes
 
 [PROS 4 Multitasking](https://pros.cs.purdue.edu/v5/pros-4/multitasking.html) · [C++ Essentials for VEX](/toolchains/cpp-essentials-for-vex/)

@@ -109,16 +109,6 @@ If one motor in a 3-motor `MotorGroup` is unplugged (`0 mA`) while the other two
 
 </details>
 
-## Completion check
-
-1. Capture a free-spin telemetry snapshot showing temperature, current draw, and sensor readiness for all drive motors and your primary sensor.
-2. Demonstrate or verify a `>= 55 °C` thermal alert before entering tuning.
-3. Mark this lesson passed and continue to [Migrate from VEXcode C++ to PROS 4](/lessons/vexcode-to-pros-migration/).
-
-## Robot-free option
-
-Diagnose this hypothetical free-spin snapshot (`3000 mV` command on blocks): `L[0]: 38C 220mA`, `L[1]: 60C 1980mA`, `L[2]: 39C 240mA`, `R[0..2]: 37C 210mA`. Identify the two faults (`L[1]` is mechanically binding or reversed against its geared partners, AND `L[1]` has hit Level 2 thermal throttling at `60 °C` -> 25% current cap).
-
 ## Sources and version notes
 
 Reference baselines: PROS 4 `MotorGroup::get_temperature_all()` / `get_current_draw_all()` and VEXcode V5 4.6 `motor` telemetry API. See [Motor Overheating Troubleshooting](/troubleshooting/motor-overheating/) and [PROS Reference](/toolchains/pros/).

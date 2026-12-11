@@ -99,16 +99,6 @@ A local variable declared inside `initialize()` lives on the stack and is destro
 
 </details>
 
-## Completion check
-
-1. Explain `&obj`, `nullptr`, `const&`, and `->` on real PROS / LemLib configuration lines.
-2. Identify and fix one dangling-pointer lifetime bug and one header ODR bug.
-3. Mark this lesson passed and continue to [Verify Competition Modes](/lessons/verify-competition-modes/).
-
-## Robot-free option
-
-This entire lesson completes offline using `pros make` or `c++ -std=c++17 -fsyntax-only` on mock stubs—no physical robot is required.
-
 ## Sources and version notes
 
 Reference baselines: C++17, PROS 4, and LemLib v0.5.6. See [C++ Essentials for VEX](/toolchains/cpp-essentials-for-vex/), [LemLib Reference](/toolchains/lemlib/), and [Clean Architecture & Multitasking](/lessons/clean-architecture-and-multitasking/).

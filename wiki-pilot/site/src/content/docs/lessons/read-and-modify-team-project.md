@@ -83,16 +83,6 @@ After compiling (`pros make` or VEXcode Build), run `git status --short` and `gi
 | Match | Trace one button or autonomous move from entry point to motor command. | You list every file it passes through and confirm no second task commands that motor. |
 | Challenge | Make one small, reversible change on a practice copy and review the diff. | The project builds cleanly and the diff contains only your intended change. |
 
-## Completion check
-
-- Show the clean build, the `git diff` of your single scoped edit, and confirm no unrelated files were touched.
-- Demonstrate the intended behavior change on the practice robot while showing all other modes and buttons remain unchanged.
-- Mark this lesson passed in [How to Use Checkpoints](/start-here/how-to-use-checkpoints/) and continue to [Pointers, References, and Subsystem Classes for VEX](/lessons/cpp-classes-and-pointers-for-vex/).
-
-## Robot-free option
-
-Inspect `git diff` on a sample two-line change in `src/subsystems/intake.cpp` and write a 3-sentence review note stating: (1) what input triggers the change, (2) which single motor it owns, and (3) what happens when both `R1` and `L1` are released.
-
 ## Sources and version notes
 
 Reference baseline: PROS 4 CLI and project structure. [PROS 4 Project Structure](https://pros.cs.purdue.edu/v5/pros-4/getting-started/new-project.html) · [PROS 4 CLI](https://pros.cs.purdue.edu/v5/pros-4/cli.html)

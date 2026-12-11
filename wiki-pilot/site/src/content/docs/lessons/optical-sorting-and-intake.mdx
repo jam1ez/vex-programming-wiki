@@ -159,16 +159,6 @@ void updateIntakeFSM(bool wantIntake, bool sortRedOut) {
 | Match | Tune the eject duration within `120–220 ms` on the stand. | Wrong-color rings are ejected and right-color rings pass in repeated trials. |
 | Challenge | Drive while the intake ejects and simulate a jam. | The drivetrain stays responsive, and the jam reverse triggers and recovers. |
 
-## Completion check
-
-- Demonstrate sorting out one alliance color while keeping the other, with zero blocking freeze on the drivetrain.
-- Explain why red requires `>= 345 || <= 15` and why proximity gating is required.
-- Mark **Optical Color Sorting & Intake FSM** passed in the current session.
-
-## Robot-free option
-
-Trace `updateIntakeFSM(true, true)` across four ticks at `nowMs = 1000, 1020, 1180, 1200` when a `352°` hue object passes at `nowMs = 1000` (`EJECT` starts until `1180`, reverses at `1020`, and returns to `INTAKE` at `1180`).
-
 ## Sources and version notes
 
 [V5 Optical Sensor API](https://api.vex.com/v5/home/cpp/Smart_Port_Devices/Optical_Sensor.html) · [PROS 4 Optical API](https://pros.cs.purdue.edu/v5/pros-4/api/cpp/optical.html) · [Purdue SIGBots Optical Sensor](https://wiki.purduesigbots.com/electronics/vex-sensors/v5-optical-sensor)

@@ -128,16 +128,6 @@ Verify both `Competition.autonomous(autonomous);` and `Competition.drivercontrol
 
 </details>
 
-## Completion check
-
-- Demonstrate disabled startup, the `300 ms` autonomous move, mid-motion disable stop, and Driver Control neutral stop from one project.
-- Point to both `Competition` registrations and explain why initialization never commands drive motion.
-- Mark **CCC-to-VEX Competition Template** passed, then continue to [Driver and Mechanism Control](/lessons/driver-and-mechanism-control/).
-
-## Robot-free option
-
-Predict `commandMotor` speed for `Axis3 = 0, 5, 50, -50` (**`0%, 0%, +10%, -10%`**) and explain why changing autonomous to `300 ms` leaves Driver Control unchanged. Physical mode verification still requires hardware.
-
 ## Sources and version notes
 
 Reference baseline: VEXcode V5 4.6 Competition Template. [Competition C++ API](https://api.vex.com/v5/home/cpp/Competition.html) · [V5 competition field connection](https://kb.vex.com/hc/en-us/articles/360036168431-Connecting-to-the-VEX-V5-Competition-Field)

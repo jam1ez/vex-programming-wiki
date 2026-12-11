@@ -1,16 +1,12 @@
 ---
-title: How to Use Checkpoints
-description: Verify mastery with Warmup/Match/Challenge drills, track passed lessons in your browser, and share a progress code with a teacher or coach.
+title: How Progress Works
+description: Preview lessons, continue your assigned route, and back up your progress.
 ---
 
-Every lesson follows the same skill-building rhythm: read the safety setup, trace the worked example, work through the **Warmup → Match → Challenge** drills, and finish with the **Completion check**.
+Take the [placement quiz](/start-here/placement-quiz/) to get a route and starting lesson. At the bottom of your current lesson, choose **Mark lesson complete** when you are ready to advance. This records where you are in the route. Use the lesson's practice and safety instructions to evaluate your work.
 
-1. **Check prerequisites and hardware access:** Open the lesson's **Prerequisites** and **Completion check**. Look for the **Robot-free option** section when you do not have a robot at hand—you can complete the logic trace or local build first, then run the physical check at the bench.
-2. **Demonstrate the evidence:** Show the required behavior or log to a teacher, mentor, or teammate supervising the robot check. Repeat the practice task if any step misses its pass criteria.
-3. **Record the pass:** Open the [Placement Quiz](/start-here/placement-quiz/), choose the lesson under **Lesson checkpoints**, and click **Mark checkpoint passed** (or **Clear checkpoint pass** to undo a mark).
+You can read any lesson. A **locked preview** is a later lesson on your assigned route. The completion button appears when that lesson becomes current. Earlier lessons are available for review. The [elective tracks](/curriculum/electives/) are optional reading.
 
-## How saving and coach codes work
+Progress and quiz answers stay in this browser. Retaking the quiz keeps lessons you already marked complete; a new submission can change your route and starting point. Use **Back up or share your progress** on the quiz page to restore a `VEXWIKI1-` code or move it to another browser. Keep the code private if you want to keep your quiz answers private.
 
-- **Automatic local saving:** Quiz answers and checkpoint marks save automatically in this browser (`localStorage`)—nothing is uploaded to any server, and no login is needed.
-- **Progress codes (`VEXWIKI1-...`):** Shared lab computers can reset browser storage between classes. Under **Back up or share your progress** on the [Placement Quiz](/start-here/placement-quiz/) page, click **Copy my progress code** to save a backup string you can paste back later or send to a teacher or coach.
-- **What passes affect:** Marking a lesson passed tells the quiz recommendation engine to skip ahead to your next unpassed lesson while keeping your original quiz skill badges visible.
+If JavaScript or browser storage is unavailable, you can still read lessons and follow their next links. Saving completion requires both.

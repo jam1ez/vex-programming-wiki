@@ -29,8 +29,8 @@ npm run preview -- --port 4321
 
 Open [the local wiki](http://127.0.0.1:4321/). For live reload while editing, run `npm run dev` instead. Both servers bind to loopback. Search is indexed at build time.
 
-All 32 curriculum lessons in `site/src/content/docs/lessons/` include full worked examples, safety steps, practice tasks, completion checks, and robot-free options, alongside expanded `Start Here` (including glossary and coding good practices), `Troubleshoot` (9 symptoms), `Reference` (8 guides), and `Team Workflow` (5 guides) sections. The three files under `wiki-pilot/lessons/` are the original Phase 2 sample drafts. See the [design and curriculum research](planning/documentation-and-curriculum-research.md) for the redesign rationale. When changing the placement questions or curriculum routes, check the [placement quiz specification](planning/placement-quiz.md) and the browser data and rules in `site/src/quiz/`.
+The site contains 49 lessons under `site/src/content/docs/lessons/`, with worked examples, safety guidance, and practice. Required paths and optional tracks use the sequence in `site/src/quiz/catalog.json`.
 
-Quiz answers and checkpoint marks are kept in page memory and clear on reload or close. The quiz sends no submissions. Starlight uses browser storage for its own theme and sidebar preferences.
+Quiz answers, placement, and lesson progress are saved in this browser. Only the current lesson can be marked complete. VEXWIKI1 progress codes can be exported or restored from the quiz page.
 
 The homepage uses HTML and CSS. Technical diagrams under `site/public/figures/` include hand-authored SVG diagrams (`competition-mode-flow.svg`, `arcade-tank-mixing.svg`, `heading-wrap-model.svg`, `pid-control-loop.svg`), MIT-licensed upstream figures from LemLib v0.5.6 (`lemlib-v0.5.6-LICENSE.txt`), and CC BY-SA 2.0 diagrams from the Purdue SIGBots BLRS-Wiki (`blrs-wiki-CC-BY-SA-2.0.txt`).

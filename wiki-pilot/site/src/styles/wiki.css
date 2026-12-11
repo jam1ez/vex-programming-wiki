@@ -418,20 +418,6 @@ html {
   font-variant-numeric: tabular-nums;
 }
 
-.wiki-lesson-jumps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.25rem;
-  margin-block-start: 0.85rem;
-}
-
-.wiki-lesson-jumps a {
-  color: var(--sl-color-text-accent);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.16em;
-}
-
 /* Lesson library filters & ruled index */
 .wiki-library-filters:not([hidden]) {
   display: flex;
@@ -894,7 +880,6 @@ html {
   .wiki-library-reset,
   .quiz-actions,
   .checkpoint-panel,
-  .wiki-lesson-jumps,
   .wiki-section-nav {
     display: none !important;
   }
@@ -1066,4 +1051,75 @@ html {
 
 .sl-markdown-content details > :last-child {
   margin-block-end: 0.75rem;
+}
+
+/* Annotations are layered over the captured editor. The image stays intact. */
+.wiki-blocks-annotated {
+  position: relative;
+}
+
+.wiki-blocks-annotated img {
+  display: block;
+  width: 100%;
+}
+
+.wiki-blocks-pointer,
+.wiki-blocks-marker {
+  position: absolute;
+  pointer-events: none;
+}
+
+.wiki-blocks-pointer {
+  inset: 40% auto auto 13.6%;
+  width: clamp(1rem, 5%, 2.4rem);
+  aspect-ratio: 1 / 1.3;
+  background: var(--sl-color-white);
+  clip-path: polygon(0 0, 100% 61%, 60% 65%, 78% 95%, 60% 100%, 41% 71%, 14% 91%);
+}
+
+.wiki-blocks-pointer::after {
+  position: absolute;
+  inset: 14%;
+  content: '';
+  background: var(--sl-color-black);
+  clip-path: inherit;
+}
+
+.wiki-blocks-marker {
+  color: var(--sl-color-black);
+  background: var(--sl-color-white);
+  border: 1px solid var(--sl-color-black);
+  border-radius: var(--wiki-radius);
+  min-width: 1rem;
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  font-weight: 700;
+  transform: translate(-50%, -50%);
+}
+
+.wiki-blocks-toolbox { top: 22%; left: 22%; }
+.wiki-blocks-workspace { top: 23%; left: 65%; }
+.wiki-blocks-start { top: 30%; left: 54%; }
+.wiki-blocks-devices { top: 18%; left: 84%; }
+.wiki-blocks-download { top: 2%; left: 80.5%; }
+.wiki-blocks-run { top: 2%; left: 84.8%; }
+.wiki-blocks-stop { top: 2%; left: 88%; }
+
+@media (max-width: 35rem) {
+  .wiki-blocks-marker {
+    min-width: 0.75rem;
+    font-size: 0.625rem;
+  }
+
+  .wiki-blocks-download { left: 79.5%; }
+  .wiki-blocks-stop { left: 89.2%; }
+}
+
+[data-lesson-progress] [hidden] {
+  display: none;
+}
+
+.wiki-blocks-annotated > p {
+  margin: 0;
 }

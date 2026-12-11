@@ -93,17 +93,9 @@ Record the left and right ports, cartridges, external ratio, and direction setti
 | Match | Compare the table to the project configuration and command each side forward at low speed on the stand. | Both sides spin forward for a positive command, with any mismatch corrected and noted. |
 | Challenge | Have a teammate unplug one motor without telling you, then find it. | You identify the missing device from the Brain and project within two minutes. |
 
-## Completion check
+## Further reading
 
-- Show that the Brain detects the devices in the documented slots and the project matches them.
-- On the supported chassis, demonstrate both logical forward directions and a reliable stop.
-- Explain one configuration mistake and how you ruled out other possible causes.
-
-If the port is correct but the wheel runs backwards, follow [One Side Drives Backward](/troubleshooting/one-side-backwards/). Next, [verify the competition modes](/lessons/verify-competition-modes/).
-
-## Robot-free option
-
-Use the table above to identify the first edit, then predict what happens if the right drive still runs backward after that change. Check your answer against the direction guidance above. The final check requires the physical robot.
+If a wheel runs backward with the correct port selected, see [One Side Drives Backward](/troubleshooting/one-side-backwards/).
 
 ## Sources and version notes
 

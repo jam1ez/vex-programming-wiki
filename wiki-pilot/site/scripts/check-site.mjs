@@ -2,14 +2,26 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { routeLessons } from '../src/quiz/tracks.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const siteDir = path.resolve(__dirname, '..');
 const distDir = path.join(siteDir, 'dist');
 const srcDir = path.join(siteDir, 'src');
 
+const siteBase = (process.env.SITE_BASE || '').replace(/^\/*|\/*$/g, '');
+const basePrefix = siteBase ? '/' + siteBase : '';
 const errors = [];
 const fail = (msg) => errors.push(msg);
+
+function builtPath(url, page) {
+  const pathname = url.split(/[?#]/)[0];
+  if (!pathname.startsWith(basePrefix + '/')) {
+    fail(`${page}: local URL outside deployment base: ${url}`);
+    return null;
+  }
+  return path.join(distDir, pathname.slice(basePrefix.length + 1));
+}
 
 function walk(dir, ext) {
   const out = [];
@@ -80,8 +92,8 @@ for (const file of htmlFiles) {
       fail(`${rel}: <img> missing alt text (src=${src})`);
     }
     if (src && src.startsWith('/') && !src.startsWith('//')) {
-      const target = path.join(distDir, src.split(/[?#]/)[0].slice(1));
-      if (!fs.existsSync(target)) fail(`${rel}: missing image asset ${src}`);
+      const target = builtPath(src, rel);
+      if (target && !fs.existsSync(target)) fail(`${rel}: missing image asset ${src}`);
     }
   }
 
@@ -99,9 +111,9 @@ for (const file of htmlFiles) {
       fail(`${rel}: generic link text "${inner}" (href=${href})`);
     }
     if (href && href.startsWith('/') && !href.startsWith('//')) {
-      const cleanPath = href.split(/[?#]/)[0].slice(1);
-      const exact = path.join(distDir, cleanPath);
-      const indexFile = path.join(distDir, cleanPath, 'index.html');
+      const exact = builtPath(href, rel);
+      if (!exact) continue;
+      const indexFile = path.join(exact, 'index.html');
       if (!fs.existsSync(exact) && !fs.existsSync(indexFile)) {
         fail(`${rel}: broken internal link ${href}`);
       }
@@ -120,6 +132,7 @@ const catalog = JSON.parse(fs.readFileSync(path.join(srcDir, 'quiz/catalog.json'
 const questions = JSON.parse(fs.readFileSync(path.join(srcDir, 'quiz/questions.json'), 'utf8'));
 const allLessonSlugs = new Set([
   ...Object.values(catalog.paths).flat(),
+  ...Object.values(catalog.electives).flatMap(({ lessons }) => lessons),
   ...Object.keys(catalog.lessons),
   ...Object.values(questions.practice).flat(),
 ]);
@@ -180,7 +193,8 @@ for (const { name, css } of cssSources) {
 
 // 4. Optional live browser check (--browser)
 async function runBrowserChecks() {
-  const base = 'http://127.0.0.1:4321';
+  const localOrigin = process.env.WIKI_CHECK_ORIGIN || 'http://127.0.0.1:4321';
+  const base = localOrigin + basePrefix;
   const chromePath = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
   if (!fs.existsSync(chromePath)) {
     fail('--browser requested, but Google Chrome was not found at ' + chromePath);
@@ -262,7 +276,7 @@ async function runBrowserChecks() {
       await new Promise((r) => setTimeout(r, 100));
     };
 
-    const routes = ['/', '/lessons/pid-tuning-lab/', '/start-here/placement-quiz/', '/lessons/'];
+    const routes = ['/', '/lessons/first-blocks-program/', '/lessons/pid-tuning-lab/', '/start-here/placement-quiz/', '/lessons/'];
     for (const route of routes) {
       for (const theme of ['dark', 'light']) {
         await goto(route, 1440, 900, theme);
@@ -317,7 +331,7 @@ async function runBrowserChecks() {
             if (cr < min) textFailures.push(el.tagName + ':' + cr.toFixed(2));
           }
           const borderFails = [];
-          for (const sel of ['.wiki-button', '.wiki-lesson-summary', '.wiki-library-filters select', '.placement fieldset', '.placement select']) {
+          for (const sel of ['.wiki-button', '.wiki-lesson-summary', '[data-lesson-complete]', '.wiki-library-filters select', '.placement fieldset', '.placement select']) {
             const el = document.querySelector(sel);
             if (!el || !isVis(el)) continue;
             const b = parseColor(getComputedStyle(el).borderTopColor);
@@ -356,30 +370,158 @@ async function runBrowserChecks() {
       if (zoom.sp <= zoom.hh) fail(`${route} (200% zoom): scroll-padding-top (${zoom.sp}) <= header height (${zoom.hh})`);
     }
 
-    // Quiz routes A, B, C, D check
-    for (const [rt, q1, q2] of [['A', 'G0', 'V0'], ['B', 'G2', 'V0'], ['C', 'G1', 'V1'], ['D', 'G2', 'V3']]) {
-      await goto('/start-here/placement-quiz/', 1440, 900, 'light');
-      const ok = await evalJS(`(async () => {
-        const f = document.querySelector('[data-quiz-form]');
-        const a = f.querySelector('input[name="Q1"][value="${q1}"]');
-        const b = f.querySelector('input[name="Q2"][value="${q2}"]');
-        a.checked = true; a.dispatchEvent(new Event('change', { bubbles: true }));
-        b.checked = true; b.dispatchEvent(new Event('change', { bubbles: true }));
-        for (const fs of f.querySelectorAll('[data-question-list] fieldset')) {
-          const inp = fs.querySelector('input');
-          inp.checked = true; inp.dispatchEvent(new Event('change', { bubbles: true }));
+    const quizPath = '/start-here/placement-quiz/';
+    const lessonPath = (slug) => `/lessons/${slug}/`;
+    const key = 'vexwiki.progress.v1';
+    const button = '[data-lesson-complete]';
+    const status = '[data-lesson-status]';
+    const progressNext = '[data-progress-next]';
+    const query = (selector, property) => evalJS(`document.querySelector(${JSON.stringify(selector)})?.${property}`);
+    const click = (selector) => evalJS(`document.querySelector(${JSON.stringify(selector)}).click()`);
+    const placements = [
+      ['A', 'G0', 'V0', 'first-blocks-program'],
+      ['B', 'G2', 'V0', 'vex-toolchain-and-deploy'],
+      ['C', 'G1', 'V1', 'configure-vex-hardware'],
+      ['D', 'G2', 'V3', 'diagnose-robot-configuration'],
+    ];
+
+    async function takeQuiz(q1, q2) {
+      await evalJS(`(() => {
+        const form = document.querySelector('[data-quiz-form]');
+        form.querySelector('input[name="Q1"][value="${q1}"]').click();
+        form.querySelector('input[name="Q2"][value="${q2}"]').click();
+        for (const field of form.querySelectorAll('[data-question-list] fieldset')) {
+          [...field.querySelectorAll('input')].at(-1).click();
         }
-        f.requestSubmit();
-        await new Promise(r => setTimeout(r, 40));
-        const resVis = !document.querySelector('[data-results]').hidden;
-        const focusOk = document.activeElement?.id === 'placement-results';
-        document.querySelector('[data-quiz-reset]').click();
-        return resVis && focusOk && document.querySelector('[data-results]').hidden;
+        form.requestSubmit();
       })()`);
-      if (!ok) fail(`Quiz route ${rt} interactive check failed`);
     }
 
-    const external = requests.filter((u) => !u.startsWith(base) && !u.startsWith('data:'));
+    const stored = () => evalJS(`JSON.parse(localStorage.getItem('${key}'))`);
+    await goto(quizPath);
+    await evalJS('localStorage.clear()');
+    for (const [route, q1, q2, start] of placements) {
+      await goto(quizPath);
+      await takeQuiz(q1, q2);
+      const data = await stored();
+      const rec = await query('[data-recommendation] h3 a', 'href');
+      if (data?.enrollment?.route !== route || data.enrollment.start !== start ||
+          rec !== base + lessonPath(start) || await evalJS('document.activeElement.id') !== 'placement-results') {
+        fail(`Quiz route ${route} returned ${JSON.stringify(data?.enrollment)} and ${rec}`);
+      }
+      await click('[data-quiz-reset]');
+      if (!(await query('[data-results]', 'hidden')) || (await stored())?.enrollment?.route !== route) {
+        fail(`Quiz restart discarded the enrolled route ${route}`);
+      }
+      const sequence = routeLessons(route);
+      if (route !== 'A') {
+        await goto(lessonPath(start));
+        if (await query(button, 'hidden')) fail(`Placed lesson is inactive on route ${route}`);
+        await click(button);
+        const next = sequence.slice(1).find((slug) => !data.passed.includes(slug));
+        if (await query(progressNext, 'href') !== base + lessonPath(next)) {
+          fail(`Completion did not unlock the next lesson on route ${route}`);
+        }
+        continue;
+      }
+
+      await goto(lessonPath(sequence[1]));
+      if (!(await query(button, 'hidden')) || !(await query(status, 'textContent')).includes('Locked preview') ||
+          !(await query('article, .sl-markdown-content', 'textContent'))?.includes('Build the sequence')) {
+        fail('A later lesson failed to render as a readable locked preview');
+      }
+      await goto(lessonPath(start));
+      if (await query(button, 'hidden')) fail('Placed lesson cannot be completed');
+      const images = await evalJS(`Promise.all([...document.querySelectorAll('main img')].map(async (img) => {
+        img.loading = 'eager';
+        try { await img.decode(); } catch {}
+        return [img.src, img.naturalWidth];
+      }))`);
+      if (images.length < 3 || images.some(([src, width]) => !src.startsWith(base + '/') || !width)) {
+        fail('Beginner lesson screenshot did not load under the configured base');
+      }
+      await click(button);
+      if (await query(progressNext, 'href') !== base + lessonPath(sequence[1])) fail('Completion did not unlock Path A lesson 2');
+      await goto(lessonPath(sequence[1]));
+      if (await query(button, 'hidden')) fail('Unlocked lesson is inactive after navigation');
+      await goto(lessonPath(start));
+      if (!(await query(button, 'hidden')) || !(await query(status, 'textContent')).includes('Completed')) {
+        fail('Completion was not retained after reload');
+      }
+    }
+
+    const paths = [
+      ...Object.keys(catalog.paths).filter((route) => route !== 'shared').map((route) => [route, routeLessons(route)]),
+      ['shared', catalog.paths.shared],
+      ...Object.entries(catalog.electives).map(([key, { lessons }]) => [key, lessons]),
+    ];
+    async function waitForPage(url) {
+      for (let attempt = 0; attempt < 50; attempt++) {
+        const ready = await evalJS(`location.href === ${JSON.stringify(url)} && document.readyState === 'complete'`)
+          .catch(() => false);
+        if (ready) return true;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      return false;
+    }
+
+    for (const [key, list] of paths) {
+      await goto(lessonPath(list[0]));
+      for (const [index, slug] of list.entries()) {
+        const segment = catalog.paths.shared.slice(1).includes(slug) ? 'shared' : key;
+        const selector = `[data-sequence="${segment}"] [data-sequence-next]`;
+        const expected = base + (list[index + 1] ? lessonPath(list[index + 1]) : '/curriculum/electives/');
+        const next = await query(selector, 'href');
+        if (next !== expected) {
+          fail(`${key} sequence at ${slug} wanted ${expected}, got ${next}`);
+          break;
+        }
+        await click(selector).catch(() => {}); // Context can disappear when navigation starts.
+        if (!(await waitForPage(expected))) {
+          fail(`${key} navigation did not reach ${expected}`);
+          break;
+        }
+      }
+    }
+
+    await send('Emulation.setScriptExecutionDisabled', { value: true });
+    await send('Page.navigate', { url: base + lessonPath('first-blocks-program') });
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    const { root } = await send('DOM.getDocument');
+    const { nodeId } = await send('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-lesson-progress]' });
+    const noJS = nodeId ? (await send('DOM.getOuterHTML', { nodeId })).outerHTML : '';
+    const hiddenButton = await send('DOM.querySelector', { nodeId: root.nodeId, selector: '[data-lesson-complete][hidden]' });
+    if (!noJS.includes('Enable JavaScript to record progress') || !hiddenButton.nodeId) {
+      fail('Lesson without JavaScript does not show the readable preview and hidden completion button');
+    }
+    await send('Emulation.setScriptExecutionDisabled', { value: false });
+
+    const legacyQuiz = { q1: 'G0', q2: 'V0', answers: { A1: ['d'], A2: ['e'], A3: ['e'] }, submitted: true };
+    const legacy = { v: 1, p: ['first-blocks-program'], q: legacyQuiz, t: null };
+    const legacyCode = 'VEXWIKI1-' + Buffer.from(JSON.stringify(legacy)).toString('base64url');
+    await goto(quizPath);
+    await evalJS(`document.querySelector('[data-progress-code]').value = ${JSON.stringify(legacyCode)}`);
+    await click('[data-progress-load]');
+    const restored = await stored();
+    if (restored?.enrollment?.route !== 'A' || restored.enrollment.start !== 'sequence-blocks-actions' ||
+        !restored.passed.includes('first-blocks-program')) fail('Legacy progress code did not migrate');
+    await goto(lessonPath('sequence-blocks-actions'));
+    if (await query(button, 'hidden')) fail('Migrated progress did not unlock the expected lesson');
+
+    const blocked = await send('Page.addScriptToEvaluateOnNewDocument', { source:
+      "Object.defineProperty(window, 'localStorage', { get() { throw new Error('Blocked for test'); } });",
+    });
+    await goto(quizPath);
+    await takeQuiz('G0', 'V0');
+    if (await query('[data-results]', 'hidden') ||
+        !(await query('[data-progress-status]', 'textContent')).includes('blocks saving')) {
+      fail('Quiz did not return readable placement when browser storage was unavailable');
+    }
+    await goto(lessonPath('first-blocks-program'));
+    if (!(await query(button, 'hidden'))) fail('Progress button is available without browser storage');
+    await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: blocked.identifier });
+
+    const external = requests.filter((u) => !u.startsWith(localOrigin + '/') && !u.startsWith('data:'));
     if (external.length) fail(`External network requests detected: ${external.join(', ')}`);
 
     ws.close();

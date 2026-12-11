@@ -106,17 +106,6 @@ Gate 3 (`|proposedX - odomX| <= 6.0`) was missing or set too loose. Always clamp
 
 </details>
 
-## Completion check
-
-- Show stationary wall readings matching tape measurements within `±0.75 in`.
-- Demonstrate both Gate 2 (angle > 12°) and Gate 3 (obstacle jump > 6 in) rejecting bad resets cleanly.
-- Mark **Distance-Sensor Wall Resets & MCL** passed in the current session.
-
-## Robot-free option
-
-Compute `tryWallResetRightX(distMm = 508.0, confidence = 55, sensorOffsetIn = 6.0, thetaDeg = 0.0, expectedWallNormalDeg = 0.0, odomXIn = 48.0)` (for a right-side-mounted sensor pointing toward `+X` when robot heading is `0.0°`):
-`508.0 / 25.4 = 20.0 in`, `perpIn = (20.0 + 6.0) * 1.0 = 26.0 in`, `proposedX = 72.0 - 26.0 = 46.0 in` (`|46.0 - 48.0| = 2.0 <= 6.0`, so **`accepted = true, newX = 46.0`**). Next evaluate `distMm = 254.0` (`10.0 in`) at `odomXIn = 48.0` (**`proposedX = 56.0`, jump `8.0 > 6.0`, rejected**).
-
 ## Sources and version notes
 
 [V5 Distance Sensor API](https://api.vex.com/v5/home/cpp/Smart_Port_Devices/Distance_Sensor.html) · [PROS 4 Distance API](https://pros.cs.purdue.edu/v5/pros-4/api/cpp/distance.html) · [LemLib v0.5.6 Pose API](https://lemlib.readthedocs.io/en/v0.5.6/api/chassis.html)

@@ -116,17 +116,9 @@ Run the table in order. First use a short, low-speed autonomous. In a second att
 | Match | Run the table in order with a short, low-speed autonomous. | Actual behavior matches expected in every row, or the failure is traced to its cause. |
 | Challenge | Disable the robot while autonomous is moving, then enable Driver Control. | Motion stops on disable, and driver control starts with no leftover autonomous command. |
 
-## Completion check
+## Further reading
 
-- Use one project to demonstrate autonomous, driver control, joystick neutral, and disable.
-- Identify the project’s actual mode entry points and show why startup leaves motors still.
-- Diagnose one mismatch or describe exactly which evidence rules it out.
-
-If Autonomous does not start, follow the [mode troubleshooting guide](/troubleshooting/autonomous-does-not-start/). Next, [First Match Autonomous](/lessons/first-match-autonomous/).
-
-## Robot-free option
-
-Draw a timeline from disabled startup through driver control. Mark the code that owns each row and explain why moving the routine into initialization would fail the table. Complete the final mode test on the physical robot with a mentor.
+If Autonomous fails to start, use the [mode troubleshooting guide](/troubleshooting/autonomous-does-not-start/).
 
 ## Sources and version notes
 

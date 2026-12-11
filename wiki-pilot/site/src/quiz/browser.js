@@ -1,52 +1,11 @@
 import bank from './questions.json';
 import catalog from './catalog.json';
-import { chooseRoute, recommendLesson, scoreSkills } from './placement.mjs';
+import { chooseRoute, scoreSkills } from './placement.mjs';
+import { activeLesson, decodeProgress, encodeProgress, loadProgress, quizPlacement, saveProgress, STORAGE_KEY } from './progress.mjs';
 
-const { lessons, paths } = catalog;
+const { lessons } = catalog;
 const basePath = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
 const lessonURL = (id) => basePath + '/lessons/' + id + '/';
-
-// Progress lives only in this browser (no accounts, no server).
-// The progress code lets a student back it up or show it to a coach.
-const STORAGE_KEY = 'vexwiki.progress.v1';
-const CODE_PREFIX = 'VEXWIKI1-';
-
-function loadProgress() {
-  try {
-    const data = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || 'null');
-    return data && typeof data === 'object' ? data : {};
-  } catch {
-    return {};
-  }
-}
-
-function saveProgress(data) {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...data, v: 1, updated: new Date().toISOString() }));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function encodeProgress(data) {
-  const json = JSON.stringify({ v: 1, p: data.passed ?? [], q: data.quiz ?? null, t: data.updated ?? null });
-  const bytes = new TextEncoder().encode(json);
-  let binary = '';
-  bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
-  return CODE_PREFIX + btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-function decodeProgress(code) {
-  const trimmed = code.replace(/\s+/g, '');
-  if (!trimmed.startsWith(CODE_PREFIX)) throw new Error('prefix');
-  const base64 = trimmed.slice(CODE_PREFIX.length).replace(/-/g, '+').replace(/_/g, '/');
-  const binary = atob(base64 + '='.repeat((4 - (base64.length % 4)) % 4));
-  const json = new TextDecoder().decode(Uint8Array.from(binary, (char) => char.charCodeAt(0)));
-  const data = JSON.parse(json);
-  if (data?.v !== 1 || !Array.isArray(data.p)) throw new Error('format');
-  return { passed: data.p.filter((id) => id in lessons), quiz: data.q ?? null, updated: data.t ?? null };
-}
 
 function element(tag, text) {
   const node = document.createElement(tag);
@@ -136,15 +95,11 @@ for (const quiz of document.querySelectorAll('[data-placement-quiz]')) {
   const recommendation = quiz.querySelector('[data-recommendation]');
   const skillResults = quiz.querySelector('[data-skill-results]');
   const revisit = quiz.querySelector('[data-revisit]');
-  const picker = quiz.querySelector('[data-checkpoint-picker]');
-  const checkpointLink = quiz.querySelector('[data-checkpoint-link]');
-  const checkpointAction = quiz.querySelector('[data-checkpoint-action]');
-  const checkpointStatus = quiz.querySelector('[data-checkpoint-status]');
-  const passedList = quiz.querySelector('[data-passed-list]');
   const progressCode = quiz.querySelector('[data-progress-code]');
   const copyButton = quiz.querySelector('[data-progress-copy]');
   const loadButton = quiz.querySelector('[data-progress-load]');
   const clearButton = quiz.querySelector('[data-progress-clear]');
+  const resume = quiz.querySelector('[data-quiz-resume]');
   const progressStatus = quiz.querySelector('[data-progress-status]');
 
   let route = null;
@@ -152,7 +107,8 @@ for (const quiz of document.querySelectorAll('[data-placement-quiz]')) {
   let scores = null;
   let announceTimer = 0;
   let submitted = false;
-  const passed = new Set();
+  let state = loadProgress();
+  let storageAvailable = true;
 
   function quizSnapshot() {
     if (!route) return null;
@@ -164,15 +120,22 @@ for (const quiz of document.querySelectorAll('[data-placement-quiz]')) {
     };
   }
 
-  function persist() {
-    saveProgress({ passed: [...passed], quiz: quizSnapshot() });
-    if (progressCode && document.activeElement !== progressCode) progressCode.value = '';
+  function persist(enrollment) {
+    const latest = storageAvailable ? loadProgress() : state;
+    state = { ...latest, quiz: quizSnapshot() };
+    if (enrollment) state.enrollment = enrollment;
+    storageAvailable = saveProgress(state);
+    renderResume();
+    if (!storageAvailable) {
+      setProgressStatus('This browser blocks saving. You can read lessons and copy a progress code. Lesson completion requires browser storage.');
+    }
   }
 
-  form.reset();
-  picker.value = '';
-  for (const [id, lesson] of Object.entries(lessons).sort(([, a], [, b]) => a.title.localeCompare(b.title))) {
-    picker.append(new Option(lesson.title, id));
+  function renderResume() {
+    const current = activeLesson(state);
+    resume.hidden = !current || !results.hidden;
+    resume.replaceChildren();
+    if (current) resume.append('Continue your route with ', lessonLink(current), '.');
   }
 
   function announce(text) {
@@ -207,30 +170,17 @@ for (const quiz of document.querySelectorAll('[data-placement-quiz]')) {
 
   function renderRecommendation() {
     if (!scores) return null;
-    const { id, refresher } = recommendLesson(route, scores, passed, paths);
-    const lead = element('p', refresher
-      ? 'The checkpoints in your recommended sequence are passed. Use this lesson as an optional refresher.'
-      : 'Recommended starting lesson');
+    if (!state.enrollment) return null;
+    const current = activeLesson(state);
+    const id = current ?? state.enrollment.start;
+    const lead = element('p', current ? 'Your current lesson' : 'Your assigned route is complete. Review your starting lesson any time.');
     const heading = element('h3');
     heading.append(lessonLink(id));
+    const routeLabel = element('p', catalog.labels[state.enrollment.route]);
     const prerequisites = element('p');
     prerequisites.append(element('strong', 'Prerequisites'), ' — ' + lessons[id].prerequisites);
-    recommendation.replaceChildren(lead, heading, prerequisites);
-    return { id, refresher };
-  }
-
-  function renderCheckpointControls() {
-    const id = picker.value;
-    checkpointAction.disabled = !id;
-    checkpointLink.hidden = !id;
-    if (id) checkpointLink.href = lessonURL(id) + '#completion-check';
-    else checkpointLink.removeAttribute('href');
-    checkpointAction.textContent = passed.has(id) ? 'Clear checkpoint pass' : 'Mark checkpoint passed';
-    checkpointStatus.textContent = id
-      ? (passed.has(id) ? lessons[id].title + ' is marked passed and saved in this browser.' : lessons[id].title + ' checkpoint is unmarked.')
-      : '';
-    passedList.replaceChildren(...[...passed].map((lesson) => element('li', lessons[lesson].title)));
-    passedList.hidden = !passed.size;
+    recommendation.replaceChildren(routeLabel, lead, heading, prerequisites);
+    return { id };
   }
 
   function selectRoute() {
@@ -285,16 +235,16 @@ for (const quiz of document.querySelectorAll('[data-placement-quiz]')) {
       revisit.replaceChildren(element('p', 'No quiz skills to revisit.'));
     }
     results.hidden = false;
+    renderResume();
     if (!focus) return;
-    announce(`Placement ready. Recommended starting lesson: ${lessons[rec.id].title}.`);
+    if (rec) announce(`Placement ready. Current lesson: ${lessons[rec.id].title}.`);
     results.querySelector('h2').focus({ preventScroll: true });
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     results.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
   }
 
   function applyProgress(data) {
-    passed.clear();
-    for (const id of data.passed ?? []) if (id in lessons) passed.add(id);
+    state = data;
     form.reset();
     clearResults();
     const saved = data.quiz;
@@ -307,7 +257,9 @@ for (const quiz of document.querySelectorAll('[data-placement-quiz]')) {
     }
     if (saved && selectRoute()) {
       for (const question of bank.routes[route].questions) {
-        const values = (saved.answers?.[question.id] ?? []).filter((value) =>
+        const raw = saved.answers?.[question.id];
+        if (!Array.isArray(raw)) continue;
+        const values = raw.filter((value) =>
           question.choices.some(([choice]) => choice === value));
         if (!values.length) continue;
         answers[question.id] = new Set(values);
@@ -322,7 +274,7 @@ for (const quiz of document.querySelectorAll('[data-placement-quiz]')) {
     } else {
       selectRoute();
     }
-    renderCheckpointControls();
+    renderResume();
   }
 
   function setProgressStatus(text) {
@@ -397,8 +349,9 @@ for (const quiz of document.querySelectorAll('[data-placement-quiz]')) {
 
     errorBox.hidden = true;
     errorBox.textContent = '';
+    submitted = true;
+    persist(quizPlacement(quizSnapshot()));
     showResults({ focus: true });
-    persist();
   });
 
   for (const button of resetButtons) {
@@ -415,24 +368,13 @@ for (const quiz of document.querySelectorAll('[data-placement-quiz]')) {
       errorBox.textContent = '';
       updateProgress();
       persist();
-      announce('Quiz restarted. Experience and practical answers cleared. Checkpoint marks are kept.');
+      announce('Quiz restarted. Experience and practical answers cleared. Your current route and lesson progress are kept until you submit another placement.');
       form.querySelector('input[name="Q1"]')?.focus();
     });
   }
 
-  picker.addEventListener('change', renderCheckpointControls);
-  checkpointAction.addEventListener('click', () => {
-    const { value: id } = picker;
-    if (!id) return;
-    if (passed.has(id)) passed.delete(id);
-    else passed.add(id);
-    renderCheckpointControls();
-    renderRecommendation();
-    persist();
-  });
-
   copyButton.addEventListener('click', async () => {
-    progressCode.value = encodeProgress(loadProgress());
+    progressCode.value = encodeProgress(storageAvailable ? loadProgress() : state);
     progressCode.select();
     let copied = false;
     try {
@@ -442,7 +384,7 @@ for (const quiz of document.querySelectorAll('[data-placement-quiz]')) {
       copied = false;
     }
     setProgressStatus(copied
-      ? `Progress code copied. It includes ${passed.size} checkpoint${passed.size === 1 ? '' : 's'} and your quiz answers.`
+      ? 'Progress code copied. It includes lesson progress, placement, and quiz answers.'
       : 'Progress code is selected in the box. Copy it with your keyboard or menu.');
   });
 
@@ -456,26 +398,24 @@ for (const quiz of document.querySelectorAll('[data-placement-quiz]')) {
       return;
     }
     applyProgress(data);
-    const saved = saveProgress({ passed: [...passed], quiz: quizSnapshot() });
-    setProgressStatus(`Progress loaded: ${passed.size} checkpoint${passed.size === 1 ? '' : 's'} passed`
-      + (data.updated ? `, saved ${new Date(data.updated).toLocaleDateString()}` : '')
-      + (saved ? '.' : '. This browser blocks saving, so it will clear on reload.'));
+    storageAvailable = saveProgress(state);
+    setProgressStatus(`Progress loaded. ${state.passed.length} lessons recorded as complete.`
+      + (storageAvailable ? '' : ' Browser storage is unavailable, so this will clear on reload.'));
   });
 
   clearButton.addEventListener('click', () => {
-    if (!window.confirm('Clear all checkpoint marks and quiz answers saved in this browser? Copy your progress code first if you want a backup.')) return;
+    if (!window.confirm('Clear all lesson progress, placement, and quiz answers saved in this browser? Copy your progress code first if you want a backup.')) return;
     try {
       window.localStorage.removeItem(STORAGE_KEY);
     } catch {
       // Storage unavailable: nothing saved to clear.
     }
-    applyProgress({});
+    applyProgress(loadProgress());
     progressCode.value = '';
     setProgressStatus('Saved progress cleared from this browser.');
   });
 
-  applyProgress(loadProgress());
-  if (!saveProgress({ passed: [...passed], quiz: quizSnapshot() })) {
-    setProgressStatus('This browser blocks saving. Progress will clear on reload, so copy your progress code before leaving.');
-  }
+  applyProgress(state);
+  persist();
+  quiz.querySelector('[data-quiz-interactive]').hidden = false;
 }

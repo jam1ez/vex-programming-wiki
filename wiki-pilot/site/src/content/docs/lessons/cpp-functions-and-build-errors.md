@@ -80,16 +80,6 @@ If someone mislabels the call `driveTimd(20, 600);` or omits the `;` after `wait
 | Match | Extract one function with at least two parameters and replace every copy with calls. | The project builds cleanly and behaves the same as before on the stand. |
 | Challenge | Introduce two different build errors one at a time and fix each from the first diagnostic only. | For each error you record file, line, and category, then restore a clean build. |
 
-## Completion check
-
-- Show a clean local build (`0 errors`) after extracting the parameterized function.
-- Point to the exact file, line number, and explanation for two fixed compiler diagnostics.
-- Mark this lesson passed in [How to Use Checkpoints](/start-here/how-to-use-checkpoints/) and continue to [Parallel Actions and Multi-File C++](/lessons/cpp-headers-and-parallel-tasks/).
-
-## Robot-free option
-
-This entire checkpoint runs locally on your computer with no robot attached. If VEXcode is unavailable at home, you can verify pure C++ helper syntax and compiler diagnostics using `c++ -std=c++17 -fsyntax-only` on a mock stub file.
-
 ## Sources and version notes
 
 Compiler diagnostic wording follows Clang / GCC used in VEXcode V5 4.6 and PROS 4. [PROS 4 CLI build guide](https://pros.cs.purdue.edu/v5/pros-4/cli.html) · [VEXcode V5 C++ API](https://api.vex.com/v5/home/cpp/index.html)

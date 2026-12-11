@@ -7,7 +7,7 @@ Future student leads should update lessons through reviewed local diffs so safet
 
 ## Lesson authoring checklist
 
-1. **Required template sections:** Include `lesson:` frontmatter (`stage`, `minutes`, `toolchain`, `hardware`) plus `**Hardware**`, `## Goal`, `## Prerequisites`, `## Safety and setup`, `## Worked example`, `## Practice task`, `## Completion check`, and `## Robot-free option`.
+1. **Required template sections** include lesson metadata, hardware, goal, prerequisites, safety and setup, a worked example, practice with observable results, and source/version notes. Add the lesson to the appropriate track in the quiz catalog so the sidebar and lesson navigation agree.
 2. **Version labels:** State the exact toolchain and library versions (`VEXcode V5 4.6`, `PROS 4`, `LemLib v0.5.6`, `EZ-Template v3.2.2`) and separate transferable ideas from library-specific calls.
 3. **Robot configuration & safety:** Document Smart Ports, reversal, cartridges, gearing, wheel size, and how to stop/disable safely.
 4. **Evidence & rollback:** Attach a test record (local build result, offline trace, or robot trial data) and keep the previous known-good revision ready to restore.

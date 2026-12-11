@@ -1,0 +1,80 @@
+---
+const { slug } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<section class="wiki-lesson-summary" aria-labelledby="lesson-progress-title" data-lesson-progress={slug}>
+  <h2 id="lesson-progress-title">Lesson progress</h2>
+  <p role="status" aria-live="polite" aria-atomic="true" data-lesson-status>
+    Reading is available here. Enable JavaScript to record progress.
+  </p>
+  <button class="wiki-button" type="button" data-lesson-complete hidden>Mark lesson complete</button>
+  <a href={`${base}/start-here/placement-quiz/`} data-progress-placement>Take the placement quiz</a>
+  <a href={`${base}/start-here/placement-quiz/`} data-progress-next hidden>Continue your route</a>
+</section>
+
+<script>
+  import catalog from '../quiz/catalog.json';
+  import { activeLesson, loadProgress, saveProgress, STORAGE_KEY } from '../quiz/progress.mjs';
+  import { routeLessons } from '../quiz/tracks.mjs';
+
+  const section = document.querySelector<HTMLElement>('[data-lesson-progress]');
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+  if (section) {
+    const slug = section.dataset.lessonProgress!;
+    const status = section.querySelector<HTMLElement>('[data-lesson-status]')!;
+    const button = section.querySelector<HTMLButtonElement>('[data-lesson-complete]')!;
+    const placement = section.querySelector<HTMLAnchorElement>('[data-progress-placement]')!;
+    const link = section.querySelector<HTMLAnchorElement>('[data-progress-next]')!;
+
+    function render(message?: string) {
+      const data = loadProgress();
+      const active = activeLesson(data);
+      const sequence = routeLessons(data.enrollment?.route);
+      const title = active && catalog.lessons[active as keyof typeof catalog.lessons].title;
+      placement.hidden = Boolean(data.enrollment);
+      button.hidden = active !== slug;
+      link.hidden = !active || active === slug;
+      if (active && title) {
+        link.href = `${base}/lessons/${active}/`;
+        link.textContent = 'Continue with ' + title;
+      }
+      if (!data.enrollment) {
+        status.textContent = 'Preview. Take the placement quiz to start recording progress.';
+      } else if (active === slug) {
+        status.textContent = 'This is your current lesson. Mark it complete when you are ready to move on. This records your progress.';
+      } else if (data.passed.includes(slug)) {
+        status.textContent = 'Completed in this browser.';
+      } else if (!sequence.includes(slug)) {
+        status.textContent = 'Optional reading for your current route.';
+      } else if (sequence.indexOf(slug) < sequence.indexOf(data.enrollment.start)) {
+        status.textContent = 'Review. Your placement starts later in this route.';
+      } else {
+        status.textContent = 'Locked preview. Finish your current lesson to advance.';
+      }
+      if (message) status.textContent = message;
+    }
+
+    button.addEventListener('click', () => {
+      const data = loadProgress();
+      if (activeLesson(data) !== slug) {
+        render();
+        return;
+      }
+      if (!saveProgress({ ...data, passed: [...data.passed, slug] })) {
+        render('Saving is unavailable in this browser. Your progress has not advanced.');
+        return;
+      }
+      const next = activeLesson({ ...data, passed: [...data.passed, slug] });
+      render(next ? 'Lesson complete. Your next lesson is unlocked.' : 'Lesson complete. You finished your assigned route.');
+      (next ? link : status).focus();
+    });
+    status.tabIndex = -1;
+    window.addEventListener('pageshow', () => render());
+    window.addEventListener('storage', (event) => {
+      if (event.key === STORAGE_KEY || event.key === null) render();
+    });
+    render();
+  }
+</script>

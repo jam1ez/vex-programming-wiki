@@ -73,17 +73,9 @@ To reduce that `9.4°` overshoot, the single clean experiment is adding a small 
 | Match | Capture your own baseline trace of at least six samples and label its exit reason. | The trace comes from a marked start, and its exit reason matches what you saw. |
 | Challenge | Make one targeted change suggested by the trace and capture a second trace from the same start. | Before/after traces are compared side by side with one stated conclusion. |
 
-## Completion check
+## Further reading
 
-- Present baseline and revised traces under identical starting conditions.
-- Identify the first sample where the baseline deviated from expectation and explain what the evidence supports (and what next measurement would verify it further).
-- Mark this lesson passed in [How to Use Checkpoints](/start-here/how-to-use-checkpoints/) and enter the shared curriculum at [Driver and Mechanism Control](/lessons/driver-and-mechanism-control/) or [PID Tuning Lab](/lessons/pid-tuning-lab/).
-
-## Robot-free option
-
-Diagnose this 4-row trace for a `90°` turn (`kP = 0.30, kD = 0.0, cap = 25%`):
-`0 ms: actual 0.0°, cmd +25.0%` → `200 ms: actual -11.2°, cmd +25.0%` → `400 ms: actual -28.6°, cmd +25.0%` → `600 ms: aborted by partner`.
-State the exact bug (sensor sign or motor direction reversed: positive command caused negative measured rotation) and why raising `kP` or `kD` would make it worse.
+For an optional review of the control loop, see [PID Tuning Lab](/lessons/pid-tuning-lab/).
 
 ## Sources and version notes
 

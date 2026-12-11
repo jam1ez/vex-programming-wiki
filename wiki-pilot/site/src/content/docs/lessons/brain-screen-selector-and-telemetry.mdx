@@ -137,16 +137,6 @@ void pre_auton() {
 | Match | Build a two-option selector and select each option while disabled. | The screen shows the selected option and the matching routine runs on the switch. |
 | Challenge | Add the `>= 55 °C` warning and trigger it in a trace by substituting a test temperature value. | The warning appears at `55 °C` and clears below it without freezing the selector. |
 
-## Completion check
-
-- Demonstrate cycling through autonomous options on the Brain screen while disabled and running the matching routine when Autonomous is enabled.
-- Show live battery, sensor, and motor temperature telemetry updating without slowing down `autonomous()` or `opcontrol()`.
-- Mark **Brain Screen Auton Selector & Telemetry** passed in the current session.
-
-## Robot-free option
-
-Sketch the `480 × 240 px` Brain screen grid with exact `(x, y, width, height)` rectangles for three touch buttons (`Red`, `Blue`, `Skills`) and identify the `x`/`y` hit-test condition (`x >= 20 && x <= 140`) for selecting `Red`.
-
 ## Sources and version notes
 
 [EZ-Template Auton Selector](https://ez-robotics.github.io/EZ-Template/tutorials/auton_selector) · [PROS 4 LLEMU API](https://pros.cs.purdue.edu/v5/pros-4/api/cpp/llemu.html) · [VEXcode Brain Screen API](https://api.vex.com/v5/home/cpp/Brain/Screen.html)
