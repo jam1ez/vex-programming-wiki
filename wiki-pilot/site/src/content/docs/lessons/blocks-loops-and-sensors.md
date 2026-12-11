@@ -1,76 +1,47 @@
 ---
 title: Use Loops, Conditions, and Sensors
-description: Repeat an action safely and branch on live sensor readings instead of blind timing.
+description: Repeat a sensor reading a fixed number of times and choose what to print based on the distance.
 lesson:
   stage: Entry A · Blocks
   minutes: 30
   toolchain: VEXcode V5 Blocks
-  hardware: Robot check · offline practice
+  hardware: V5 Brain and V5 Distance Sensor
 ---
 
-**Hardware** — V5 Brain, charged battery, USB data cable, and one configured sensor (Distance Sensor on Smart Port 4 or Optical/Bumper sensor on a documented port) plus one safely supported drivetrain or unloaded mechanism on Smart Port 1. Keep the chassis stationary for the first sensor-reading check.
+**Hardware** — V5 Brain, battery, USB data cable, and V5 Distance Sensor on Smart Port 4.
 
 ## Goal
 
-Use a bounded repeat loop and an `if / else` branch to respond to a sensor reading and stop predictably when the loop ends.
+Use a **repeat** loop to take three distance readings and an **if / else** block to choose what appears on the Brain screen.
 
 ## Prerequisites
 
-Complete [Sequence Drive, Turn, and Mechanism Actions](/lessons/sequence-blocks-actions/) and have one sensor configured in **Devices**.
+Complete [Sequence Drive, Turn, and Mechanism Actions](/lessons/sequence-blocks-actions/) so you can trace a connected stack.
 
 ## Safety and setup
 
-Power off before plugging in a sensor cable. Keep the robot stationary on the stand for the first threshold test so you can test the sensor by hand without unexpected wheel motion. Agree who will press **Stop** before running any test that moves a motor.
+Turn the Brain off before connecting the Distance Sensor. Keep the robot stationary. In **Devices**, add the sensor as **FrontDistance** on **Port 4**. Use a fresh Blocks project for this example.
 
-## Worked example
+## Set up the Brain screen
 
-### Transferable concept
+Connect **clear screen** below **when started**. For a quick screen practice, add a cursor block set to row 1, column 1 and print **Practice A**. This places text in the first writing position on the Brain screen. Remove the two practice blocks before building the distance example.
 
-A **loop** repeats a block of steps a known number of times (or until a safe stop condition is met), while an **`if / else` condition** checks a live measurement against a **threshold** before deciding what to do next.
+![Screen practice stack that clears the Brain display, places its text cursor at row 1 column 1, then prints Practice A.](../../../assets/blocks/screen-practice.png)
 
-Boundary cases matter: if the threshold condition is `distance < 150 mm`, a reading of `150 mm` is **false** and takes the `else` branch, whereas `149 mm` is **true**. Always choose a **bounded** loop (such as `repeat (3)` or a timeout) instead of an unbounded `forever` loop during autonomous tests so the program stops on its own.
+## Build the distance check
 
-| Sample | Sensor reading (mm) | Condition (`reading < 150`) | Branch taken | Counter after step |
-|---:|---:|---|---|---:|
-| 1 | 210 | False | `else` (print `Clear`) | 1 |
-| 2 | 150 | False (boundary!) | `else` (print `Clear`) | 2 |
-| 3 | 120 | True | `if` (print `Object near`) | 3 · loop exits |
+![The start stack clears the screen and repeats three times. Each pass prints Object near below 150 mm or Clear otherwise, advances a row, and waits half a second. A final block prints Check finished after the loop.](../../../assets/blocks/distance-loop.png)
 
-### Toolchain-specific example
+1. Place a **repeat** block below **clear screen** and set it to **3**. Anything inside its opening will run once per repetition.
+2. Place an **if / else** block inside the repeat opening. Add a less-than comparison to its condition. Put the **FrontDistance** object-distance reading on the left, select **mm**, and type **150** on the right.
+3. In the first opening, add a Screen block that prints **Object near**. In the **else** opening, print **Clear**.
+4. Still inside **repeat**, place **set cursor to next row** and **wait 0.5 seconds** below the branch. Both run after either message.
+5. Below the entire **repeat** block, add a final print block reading **Check finished**. That message prints once.
 
-Assemble this stack in VEXcode V5 Blocks 4.6 after adding a Distance Sensor named `FrontDistance` on Smart Port 4. Printing to the Brain screen lets you prove the branch logic before commanding any motor.
+## Practice
 
-```text title="VEXcode V5 Blocks 4.6 · bounded sensor check"
-when started
-  clear all rows
-  repeat (3)
-    if <(FrontDistance object distance in [mm]) < (150)> then
-      print [Object near]
-    else
-      print [Clear]
-    end
-    set cursor to next row
-    wait (0.5) seconds
-  end
-  print [Check finished]
-```
-
-Once the screen output matches your hand movements in front of the sensor, you can replace the `print` blocks in a second supervised test with a low-speed (15%) drive-until-near loop that also includes a `3.0` second safety timeout.
-
-## Practice task
-
-1. Run the 3-sample loop while keeping the robot stationary. Move a notebook or game piece closer and farther across the `150 mm` threshold between samples.
-2. Change the threshold from `150 mm` to `200 mm` and change the repeat count from `3` to `4`. Predict which readings flip branches before running again.
-3. Stretch: insert `reset timer` right before a `wait until <(FrontDistance object distance in [mm]) < (150) or (timer > 3.0)>` stop guard for a 15% velocity bench test with wheels clear of the table.
-
-### Graded drills
-
-| Level | Drill | Pass criteria |
-|---|---|---|
-| Warmup | On paper, trace the 3-sample loop for readings `120`, `180`, and `150` mm with a `150 mm` threshold. | Names the branch taken for every reading, including the `150` edge case. |
-| Match | Run the loop on the stand, moving an object across the threshold between samples. | Each Brain line matches the branch you predicted before the run. |
-| Challenge | Add the `wait until` distance-or-timer guard and test it with nothing in front of the sensor. | The motor stops by the `3.0 s` timer with no object present. |
+Predict the first three lines if the readings are 120, 180, and 150 mm. A reading of exactly 150 mm goes to **Clear** because it is equal to the threshold. While the robot is stationary, move a flat object in front of the sensor. Change the threshold to 200 mm and predict which of those three readings now take a different branch.
 
 ## Sources and version notes
 
-Reference baseline is VEXcode V5 Blocks 4.6. Installed app version and Brain firmware pending school verification. [V5 Distance Sensor overview](https://kb.vex.com/hc/en-us/articles/360050927131-Using-the-V5-Distance-Sensor) · [VEXcode Blocks Control](https://api.vex.com/v5/home/blocks/control/index.html)
+[V5 Distance Sensor overview](https://kb.vex.com/hc/en-us/articles/360050927131-Using-the-V5-Distance-Sensor) · [V5 Blocks Control reference](https://api.vex.com/v5/home/blocks/control/index.html)

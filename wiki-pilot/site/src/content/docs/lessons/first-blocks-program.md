@@ -5,77 +5,75 @@ lesson:
   stage: Entry A · Blocks
   minutes: 45
   toolchain: VEXcode V5 Blocks
-  hardware: Robot check · offline practice
+  hardware: V5 Brain and one Smart Motor
 ---
 
-**Hardware** — V5 Brain, charged battery, USB cable, and one secured V5 Smart Motor (`18:1` green cartridge) in Smart Port 1. Keep wheels clear or use an unloaded bench motor.
+**Hardware** — V5 Brain, charged battery, USB data cable, and one secured V5 Smart Motor with a green 18:1 cartridge in Smart Port 1. Keep wheels clear or use an unloaded bench motor.
 
 ## Goal
 
-Spin one motor at low speed for a fixed time, stop it explicitly, then change the wait duration and predict the result.
+Connect a stack of blocks, spin one motor for a second, then change the duration and predict what happens.
 
 ## Prerequisites
 
-No coding experience required. Read [VEX V5 in 2 minutes & Toolchain Setup](/start-here/setup-and-toolchains/) first (and keep the [VEX Programming Glossary](/start-here/glossary/) open if any term is unfamiliar), or ask a mentor to show you the numbered Smart Ports, motor cartridge color, and the Brain's **Stop** button.
+No coding experience required. Follow the [VEXcode V5 setup guide](/start-here/setup-and-toolchains/) first. Ask a mentor to show you the numbered Smart Ports and where to stop a program on the Brain.
 
-## What a program and a block are
+## Read the editor
 
-A **program** is a set of instructions for the robot. A **block** is one instruction represented by a shape on the screen. A stack of connected blocks tells the robot what to do in order, from top to bottom.
+A **program** is a set of instructions. A **block** represents an instruction or a value. The yellow **when started** block is an event. Running the program starts the blocks attached underneath it, in order from top to bottom.
 
-In VEXcode, the **toolbox** contains blocks you can choose. The **workspace** is the large area where you build your program. A start block tells the program where to begin. The Devices control is where you tell the project which hardware is connected.
+<div class="wiki-blocks-annotated">
 
-**Image needed:** A screenshot of the real VEXcode V5 Blocks window with the toolbox, workspace, start block, Devices, Download, Run, and Stop labeled.
+![VEXcode V5 showing the Drivetrain toolbox on the left and several example stacks in the workspace on the right. An added pointer indicates a drive block in the toolbox.](../../../assets/blocks/vexcode-workspace.png)
 
-To move a block, point at it in the toolbox, press and hold the mouse button (or trackpad), move the pointer into the workspace, and release. This is called **dragging**. To connect blocks, drag one close to the connection beneath another and release when they snap together. Blocks in the toolbox stay available; you are adding a copy to your workspace.
+<span class="wiki-blocks-pointer" aria-hidden="true"></span>
+<span class="wiki-blocks-marker wiki-blocks-toolbox" aria-hidden="true">1</span>
+<span class="wiki-blocks-marker wiki-blocks-workspace" aria-hidden="true">2</span>
+<span class="wiki-blocks-marker wiki-blocks-start" aria-hidden="true">3</span>
+<span class="wiki-blocks-marker wiki-blocks-devices" aria-hidden="true">4</span>
+<span class="wiki-blocks-marker wiki-blocks-download" aria-hidden="true">5</span>
+<span class="wiki-blocks-marker wiki-blocks-run" aria-hidden="true">6</span>
+<span class="wiki-blocks-marker wiki-blocks-stop" aria-hidden="true">7</span>
+</div>
 
-**Image needed:** A screenshot showing a block being dragged from the toolbox and another showing it snapped below the start block.
+The pointer and numbered labels were added to a real VEXcode screenshot to show where a drag begins. The capture contains several separate examples. Rebuild each example in a fresh project before using a robot.
+
+1. **Toolbox** on the left. Choose a category to see its blocks.
+2. **Workspace** on the right. Assemble your program here.
+3. **Start block** above the blue drivetrain stack. The curved top marks the start of that stack.
+4. **Devices** in the blue strip below the toolbar. Set up the hardware used by the project.
+5. **Download** on the top toolbar. Send the program to the selected slot.
+6. **Run** next to Download. Start the program.
+7. **Stop** next to Run. Stop the program.
+
+## Drag and connect
+
+Point at a block in the toolbox. Press and hold the mouse or trackpad, move the pointer into the workspace, and release near the bottom of **when started**. VEXcode adds a copy of the toolbox block. When the shapes snap together, the instruction is part of the stack. A loose command in the workspace is outside the start stack.
+
+![The yellow when started block snapped directly above the purple clear screen block.](../../../assets/blocks/snapped-blocks.png)
 
 ## Safety and setup
 
-1. Power off before plugging or unplugging Smart Cables; keep hands, hair, and loose cables clear.
-2. Open a new **V5 Blocks** project in VEXcode V5.
-3. Open **Devices**, add a Motor named `Motor1` on **Port 1** matching your physical cartridge, and select a mentor-approved Brain slot.
+1. Turn the Brain off before plugging or unplugging Smart Cables. Secure the motor, and keep hands, hair, and loose cables clear.
+2. Open a new **V5 Blocks** project. In **Devices**, add a Motor named **Motor1** on **Port 1** and match the green cartridge used in this setup. The device selection in each motor block must match this name.
+3. Save the project and choose a mentor-approved practice slot. Use a slot your team has set aside for testing.
 
-![VEXcode V5 IDE toolbar and Devices drawer workflow showing Devices, Motor1 configuration, Slot 2 selection, Download, Run, and Stop.](/figures/ide-vexcode-devices-workflow.svg)
+## Build the motor stack
 
-## Worked example
+![Six connected VEXcode blocks. Under when started, Motor1 is set to 20 percent velocity and brake stopping, spins forward, waits one second, then stops.](../../../assets/blocks/first-motor.png)
 
-### Transferable concept
+1. In **Motion**, find the block that sets motor velocity. Snap it under **when started**, select **Motor1**, and set the speed to **20%**.
+2. Snap the block that sets motor stopping below velocity. Set **Motor1** to **brake** so it slows more promptly when stopped.
+3. Add the block that spins **Motor1** **forward**. This command keeps the motor spinning while the stack moves to the next instruction.
+4. In **Logic**, add the **wait** block and set it to **1 second**. The motor keeps spinning during the wait.
+5. Add the Motion block that stops **Motor1**. Follow the connected stack with your finger from start to stop before you run it.
 
-A motor keeps spinning until told to stop. Placing a `wait` block between **spin** and **stop** controls how long the motor runs—longer wait means more rotation under the same battery and load.
+Connect the Brain by USB and turn it on. Select the practice slot and choose **Download**. Clear the bench before choosing **Run**. Use **Stop** immediately if you see unexpected movement.
 
-- **Velocity (`20%`):** Commands the motor to spin at 20% of its cartridge top speed (slow and safe for first desk tests).
-- **Stopping (`brake`):** Tells the motor to resist rolling once stopped instead of coasting freely.
-- **Brain slot (`Slots 2–8`):** Program storage slots on the V5 Brain; keep Slot 1 for match code and upload bench tests to Slot 2 or higher.
+## Practice
 
-### Toolchain-specific example
-
-Build a stack under the start block. Choose the motor you configured for each motor block.
-
-1. Add a block that sets the motor velocity to 20 percent.
-2. Add a block that sets the motor stopping behavior to brake.
-3. Add a block that spins the motor forward.
-4. Add a wait block and set it to one second.
-5. Add a block that stops the same motor.
-
-**Image needed:** A real VEXcode V5 Blocks screenshot of each step and the finished connected motor stack, with the settings visible. Verify the block labels against the installed version.
-
-Connect via USB, select your practice slot, click **Download**, clear the bench, and click **Run**. Use **Stop** immediately if anything behaves unexpectedly.
-
-## Practice task
-
-1. Change `wait (1) seconds` to `wait (2) seconds`, predict what changes, and run again.
-2. Record what `Motor1` did for both `1 s` and `2 s`.
-3. Stretch: add a `0.5 s` pause after `stop [Motor1]`, then run a second short pulse in reverse.
-
-### Graded drills
-
-| Level | Drill | Pass criteria |
-|---|---|---|
-| Warmup | Predict what changes when `wait (1) seconds` becomes `wait (2) seconds`. | The prediction states the motor spins longer before the stop. |
-| Match | Run both versions on a supported motor and record what you see. | Recorded behavior matches the prediction for both `1 s` and `2 s`. |
-| Challenge | Add a `0.5 s` pause and a short reverse pulse after the stop. | The motor stops, waits, then spins briefly in reverse and stops again. |
+Predict how the motor will behave if you change just the wait from one second to two seconds. Try the change on the supported bench setup and describe what changed and what stayed the same. Restore one second before experimenting with direction. Test only one change at a time.
 
 ## Sources and version notes
 
-Reference baseline: VEXcode V5 4.6 Blocks. [V5 motor configuration](https://kb.vex.com/hc/en-us/articles/360035954091-Configuring-V5-Smart-Motors-in-VEXcode-V5) · [V5 Blocks Smart Motor](https://api.vex.com/v5/home/blocks/motion/smart_motor.html)
+The figures show the captured VEXcode V5 interface. See VEX's [Smart Motor configuration guide](https://kb.vex.com/hc/en-us/articles/360035954091-Configuring-V5-Smart-Motors-in-VEXcode-V5) and [Smart Motor Blocks reference](https://api.vex.com/v5/home/blocks/motion/smart_motor.html).

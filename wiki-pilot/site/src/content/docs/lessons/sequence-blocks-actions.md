@@ -5,67 +5,49 @@ lesson:
   stage: Entry A · Blocks
   minutes: 25
   toolchain: VEXcode V5 Blocks
-  hardware: Robot check · offline practice
+  hardware: V5 practice chassis and one unloaded mechanism
 ---
 
-**Hardware** — V5 practice chassis with a configured Drivetrain and one unloaded mechanism that can be tested safely. A mentor verifies the named devices.
+**Hardware** — V5 practice chassis with a configured Drivetrain and one unloaded mechanism. Ask a mentor to verify the physical ports, speeds, and direction.
 
 ## Goal
 
-Write a sequence that drives, turns, runs one brief mechanism action, and reliably stops.
+Make a small drive, turn, and mechanism move happen in order. Explain which blocks wait and which let the stack continue immediately.
 
 ## Prerequisites
 
-[First Blocks Program](/lessons/first-blocks-program/) and a configured drivetrain.
+Build the motor stack in [First Blocks Program](/lessons/first-blocks-program/) first.
 
 ## Safety and setup
 
-First test supported with the wheels clear, and verify **Stop** access. Test mechanisms separately with their safe travel limits. Use a clear, marked area for the complete sequence.
+Start with the chassis supported and wheels clear. Verify access to **Stop**. Test the mechanism separately at a mentor-approved low speed and within its safe travel limits. Use a clear, marked area for the complete sequence.
 
-## Worked example
+In **Devices**, open the Drivetrain settings. Measure your own wheel diameter, track width (side-to-side spacing), and wheelbase (front-to-back spacing). Match the gear ratio and cartridge to your build. The image shows where the fields are; its settings belong to the example.
 
-![VEXcode V5 Blocks stack showing blocking spin for 90 degrees moves and the expand arrow for non-waiting execution.](/figures/vexcode-blocks-spin-for.png)
+![Devices panel under Drivetrain Settings, showing Wheel Size, Track Width, Wheelbase, Gear Ratio, and Gear Cartridge.](../../../assets/blocks/drivetrain-settings.png)
 
-Use the blocking form of the distance and turn blocks (`and wait`, the default). The next step starts after the current one completes. Compare that with the nonblocking (`and don't wait`) option before combining concurrent actions:
+## Build the sequence
 
-| Block form | Execution behavior | When to use |
-|---|---|---|
-| **Waiting (blocking)** | Halts the stack until the target distance/angle or timeout completes | Safe step-by-step sequences (`drive`, then `turn`, then `mechanism`) |
-| **Non-waiting (`and don't wait`)** | Starts the motor command and advances immediately to the next block | Only when intentionally running a mechanism concurrently with a drive |
+![Connected Blocks stack with 15 percent drive and turn speeds, a forward move of 100 mm, a right turn of 45 degrees, and a 0.2 second Motor1 spin, followed by motor and drivetrain stops.](../../../assets/blocks/drive-turn-mechanism.png)
 
-```text title="VEXcode V5 Blocks · stack to assemble"
-when started
-  set drive velocity to 15 %
-  set turn velocity to 15 %
-  drive forward for 100 mm
-  turn right for 45 degrees
-  spin Mechanism forward
-  wait 0.2 seconds
-  stop Mechanism
-  stop driving
-```
+1. Under **when started**, add the two blue Drivetrain settings blocks. Set drive and turn velocity to **15%**.
+2. Add a **drive for** block. Choose **forward** and enter **100 mm**. Attach a **turn for** block below it. Choose **right** and enter **45 degrees**.
+3. Leave both movement blocks in their default waiting form. A waiting block finishes its move before the next block starts. The expand arrow reveals the **and don't wait** option, which lets the next block start while the drivetrain is still moving.
+4. Add a motor-velocity block and set it to the safe speed your mentor approved. Then add the illustrated **spin**, **wait 0.2 seconds**, and motor **stop** blocks. Pick the same mechanism motor in both Motion blocks. The picture uses **Motor1** and omits the separate motor-velocity block.
+5. Finish with **stop driving**. Trace the order before testing.
 
-Set the mechanism to a mentor-approved low speed before running. If the mechanism keeps spinning after `0.2` seconds, check that `stop Mechanism` uses the exact same device name and is not skipped inside an unused branch.
+## Practice
 
-<details>
-<summary>Check your prediction: what happens if turn right has "and don't wait" checked?</summary>
+Mark the starting position and direction. Predict where the robot will face after the 45-degree turn. Change the turn to 90 degrees and compare the two runs. If you were to select **and don't wait**, explain why the mechanism might move during the turn and why the final **stop driving** could cut the turn short. Keep the waiting form for the first floor tests.
 
-`spin Mechanism forward` starts at almost the exact same moment as the turn, and `wait 0.2 seconds` + `stop driving` may cut off the 45° turn early before the robot finishes turning.
+## Optional reading · Reuse a motor pulse
 
-</details>
+A custom block gives a sequence a name. In the pink **pulse** definition below, the number input **durationSec** controls how long the motor spins. The definition sets brake mode, waits for that duration, then stops the motor. A call block performs the definition using the number you enter.
 
-## Practice task
+![Pink pulse definition with a durationSec input connected to the wait block between starting and stopping Motor1 at 15 percent.](../../../assets/blocks/pulse-definition.png)
 
-Mark the starting pose. Change just the turn angle (`45` to `90` degrees) and predict where the robot will face. Compare two runs. For a second exercise, trace how an indefinite `spin` without a `stop` block differs from a bounded action.
-
-### Graded drills
-
-| Level | Drill | Pass criteria |
-|---|---|---|
-| Warmup | Predict the final heading when the turn changes from `45` to `90` degrees. | The prediction matches the robot within your marked tolerance. |
-| Match | Run the drive, turn, and mechanism sequence twice from the marked start. | Both runs end in the same marked zone, and every action stops. |
-| Challenge | Trace a version with an indefinite `spin` and no `stop` block, then fix it. | You explain the runaway risk and the fixed version stops on its own. |
+This capture shows the definition only. The example project leaves the two pulse calls disconnected from a start block. **Coming soon:** a screenshot of both calls connected to **when started** in a separate practice project.
 
 ## Sources and version notes
 
-VEXcode V5 Blocks reference. Use the mentor-approved configured drivetrain. [Turning in VEXcode](https://api.vex.com/v5/home/vexcode_tutorials/turning.html) · [Smart Motor blocks](https://api.vex.com/v5/home/blocks/motion/smart_motor.html)
+[VEXcode turning tutorial](https://api.vex.com/v5/home/vexcode_tutorials/turning.html) · [V5 Smart Motor Blocks](https://api.vex.com/v5/home/blocks/motion/smart_motor.html)
