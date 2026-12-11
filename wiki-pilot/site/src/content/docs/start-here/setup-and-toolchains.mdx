@@ -34,6 +34,27 @@ A VEX V5 robot is controlled by a central **V5 Brain** wired over 4-pin **Smart 
   If you are joining an existing team robot, always match the toolchain and pinned version already in `project.pros` or the team's VEXcode folder rather than starting a fresh stack.
 </Aside>
 
+## Install VEXcode V5
+
+For your first Blocks lesson, use VEXcode V5. Ask your teacher which computer and installation method your team uses.
+
+1. Open the [VEXcode download page](https://code.vex.com/) and choose VEXcode V5 for your computer. On a Mac, check **About This Mac** and choose the Apple Silicon or Intel download that matches your chip.
+2. Open the downloaded installer and follow its instructions. On Windows, read the license and choose whether to install for your user or all users. A school computer may require an administrator.
+3. Open VEXcode V5 and create a new Blocks project. Save it where you can find it again. Follow [First Blocks Program](/lessons/first-blocks-program/) to configure a motor.
+
+See the official [macOS instructions](https://kb.vex.com/hc/en-us/articles/360035591892-Installing-VEXcode-V5-on-macOS) and [Windows instructions](https://kb.vex.com/hc/en-us/articles/360035953791-Installing-VEXcode-V5-on-Windows). The installer screens may change between releases.
+
+## Optional: VEX extension for VS Code
+
+This is a separate C++ workflow. Beginners following Blocks do not need it. Match your team's existing toolchain before changing a project.
+
+1. Install [Visual Studio Code](https://code.visualstudio.com/) for your computer. Open it and select the **Extensions** icon in the activity bar.
+2. Search for **VEX Robotics** and install the VEX Robotics extension. **TODO: verify the exact publisher label in the current marketplace listing.** Also install the **C/C++** extension from Microsoft for C++ IntelliSense.
+3. Select the VEX icon in the activity bar. Create a V5 project from a template or import a VEXcode project using the extension's project options. Open its source folder to find the C++ files.
+4. Follow VEX's [project creation guide](https://kb.vex.com/hc/en-us/articles/20146074601748-Creating-VS-Code-Projects-for-V5) and [build and download guide](https://kb.vex.com/hc/en-us/articles/31167334740500-Downloading-and-Running-a-VEX-Project-in-VS-Code). Choose a practice slot with your team before downloading.
+
+If the VEX icon is missing, check that the extension finished installing and is enabled. If the Brain is not detected, check its power and USB connection and try a known data-capable cable. A school device may block extension or toolchain downloads; ask your administrator. **TODO: verify the current C++ toolchain download prompts and first build on the target computer.** These installation steps have not been tested on a robot here.
+
 ## IDE workflow diagrams
 
 ![VEXcode V5 IDE toolbar and Devices drawer workflow showing Devices, Port 1 Motor1 configuration, Slot 2 selection, Download, Run, and Stop.](/figures/ide-vexcode-devices-workflow.svg)
