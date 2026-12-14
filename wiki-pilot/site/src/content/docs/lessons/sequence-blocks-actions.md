@@ -42,12 +42,16 @@ Mark the starting position and direction. Predict where the robot will face afte
 
 ## Optional reading · Reuse a motor pulse
 
-A custom block gives a sequence a name. In the pink **pulse** definition below, the number input **durationSec** controls how long the motor spins. The definition sets brake mode, waits for that duration, then stops the motor. A call block performs the definition using the number you enter.
+A custom block gives a sequence a name. In the pink **pulse** definition on the right, the number input **durationSec** controls how long the motor spins. The definition sets **Motor1** to 15% and brake mode, spins it forward, waits for **durationSec** seconds, then stops the motor. A call block performs the definition using the number you enter.
 
-![Pink pulse definition with a durationSec input connected to the wait block between starting and stopping Motor1 at 15 percent.](../../../assets/blocks/pulse-definition.png)
+![Two separate stacks in one VEXcode project. On the left, when started runs pulse 0.5, wait 1 seconds, then pulse 1. On the right, define pulse durationSec sets Motor1 velocity to 15 percent and stopping to brake, spins Motor1 forward, waits durationSec seconds, and stops Motor1.](../../../assets/blocks/pulse-calls.png)
 
-This capture shows the definition only. The example project leaves the two pulse calls disconnected from a start block. **Coming soon:** a screenshot of both calls connected to **when started** in a separate practice project.
+The calls under **when started** run in order. The first spins the motor for 0.5 seconds. The stack then waits 1 second while the motor is stopped. The second call spins it for 1 second. The definition stack runs only when a call reaches it.
+
+To build it, open **Logic** and choose **Make a Block**. Type **pulse** as the block name, choose **Add an input**, name the input **durationSec**, then choose **OK**. VEXcode adds the **define** block to the workspace and a **pulse** call block to **Logic - My Blocks**. The new **define** block can land on top of another stack, so drag it to a clear area before adding blocks.
 
 ## Sources and version notes
+
+The pulse capture comes from a fresh VEXcode V5 4.68.0 practice project on macOS, with no Brain connected. VEXcode's code viewer for that project listed the calls in this order: pulse 0.5, wait 1 second, pulse 1.
 
 [Drivetrain configuration](https://kb.vex.com/hc/en-us/articles/360035592052-Configuring-a-2-Motor-Drivetrain-No-Gyro-in-VEXcode-V5) · [Drivetrain Blocks](https://api.vex.com/v5/home/blocks/drivetrain.html) · [My Blocks](https://api.vex.com/v5/home/blocks/Logic/My_Blocks.html)

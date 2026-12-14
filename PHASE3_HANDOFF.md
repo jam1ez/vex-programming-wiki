@@ -29,10 +29,12 @@ Jamie confirmed these nine are the captures available for this pass. Ask for the
 - [x] Real editor with toolbox, workspace, toolbar, and start block. Article discloses the added pointer and numbered annotations.
 - [x] Two blocks visibly snapped together.
 - [x] Finished first-motor stack, drivetrain settings, drive-turn-mechanism stack, screen basics, sensor loop, and isolated pulse definition.
-- [ ] First-motor build stages after adding each block. Capture the connected stack after setting 20% velocity, selecting brake, adding forward spin, and adding the one-second wait. The finished capture already shows the final stop block.
-- [ ] Pulse calls under a single start block in a separate project. Keep the definition clear of the call stack and show both durations and the intervening wait. Use this before removing the lesson's “Coming soon” note.
-- [ ] If illustrating the motor setup panel directly, capture **Devices** showing Motor1, Port 1, and the matching cartridge. The available settings capture shows the drivetrain instead.
-- [ ] If illustrating an end-to-end deployment, capture the practice slot and connected Brain separately from the reference workspace. A separate supervised hardware test is required for a deployment claim.
+- [x] First-motor build stages after adding each block. `first-motor-step-1-velocity.png` through `first-motor-step-4-wait.png` sit under steps 1–4 of First Blocks Program. `first-motor.png` was recaptured in the same project and scale, without the selection highlight.
+- [x] Pulse calls under a single start block in a separate project. `pulse-calls.png` shows `pulse 0.5`, `wait 1 seconds`, and `pulse 1` under **when started**, with the definition to the right. It replaces `pulse-definition.png` and the “Coming soon” note in Sequence.
+- [x] **Devices** showing Motor1, Port 1, and the 18:1 green cartridge. `motor1-devices.png` is under setup step 2 of First Blocks Program.
+- [ ] Skipped by request: end-to-end deployment showing the practice slot and a connected Brain. A separate supervised hardware test is still required for any deployment claim.
+
+The three new capture sets came from fresh VEXcode V5 4.68.0 projects (Apple Silicon build, notarized by VEX Robotics) on macOS, at 2x and scaled to the existing block-figure size. VEXcode ran with its remote-debugging port enabled. Devices and **Make a Block** were set up through the app's own panels, and the stacks were assembled from blocks in its toolbox flyout. VEXcode's code viewer confirmed the pulse call order. No Brain was connected and nothing was downloaded. When **Make a Block** finished, VEXcode placed the new **define** block on top of the existing **when started** block. The Sequence lesson now tells students to drag it clear.
 
 ## Verification to carry forward
 

@@ -55,18 +55,35 @@ Point at the body of a block in the toolbox. Press and hold the mouse or trackpa
 ## Safety and setup
 
 1. Turn the Brain off before plugging or unplugging Smart Cables. Secure the motor, and keep hands, hair, and loose cables clear.
-2. Open a new **V5 Blocks** project. In **Devices**, add a Motor named **Motor1** on **Port 1** and match the green cartridge used in this setup. The device selection in each motor block must match this name.
+2. Open a new **V5 Blocks** project. In **Devices**, choose **Add a device**, then **Motor**, then **Port 1**. VEXcode names the first motor **Motor1**. Match the green 18:1 cartridge used in this setup, leave the direction set to **Normal**, and choose **Done**. The device selection in each motor block must match this name.
+
+   ![VEXcode Devices panel for a motor named Motor1 on Smart Port 1. The 18:1 200 rpm gear cartridge is selected and the direction switch is set to Normal.](../../../assets/blocks/motor1-devices.png)
+
 3. Save the project and choose a mentor-approved practice slot. Use a slot your team has set aside for testing.
 
 ## Build the motor stack
 
-![Six connected VEXcode blocks. Under when started, Motor1 is set to 20 percent velocity and brake stopping, spins forward, waits one second, then stops.](../../../assets/blocks/first-motor.png)
+Compare your stack with the picture after each step. Each picture shows only the blocks added so far.
 
-1. In **Motion**, find the block that sets motor velocity. Snap it under **when started**, select **Motor1**, and set the speed to **20%**.
+1. In **Motion**, find the block that sets motor velocity. Snap it under **when started**, select **Motor1**, and change the speed from 50 to **20%**.
+
+   ![The when started block with one block snapped below it: set Motor1 velocity to 20 percent.](../../../assets/blocks/first-motor-step-1-velocity.png)
+
 2. Snap the block that sets motor stopping below velocity. Set **Motor1** to **brake** so it slows more promptly when stopped.
+
+   ![The stack now has set Motor1 stopping to brake below the velocity block.](../../../assets/blocks/first-motor-step-2-brake.png)
+
 3. Add the block that spins **Motor1** **forward**. This command keeps the motor spinning while the stack moves to the next instruction.
+
+   ![The stack now ends with spin Motor1 forward.](../../../assets/blocks/first-motor-step-3-spin.png)
+
 4. In **Logic**, add the **wait** block and set it to **1 second**. The motor keeps spinning during the wait.
+
+   ![The stack now ends with an orange wait 1 seconds block below spin Motor1 forward.](../../../assets/blocks/first-motor-step-4-wait.png)
+
 5. Add the Motion block that stops **Motor1**. Follow the connected stack with your finger from start to stop before you run it.
+
+   ![Six connected VEXcode blocks. Under when started, Motor1 is set to 20 percent velocity and brake stopping, spins forward, waits one second, then stops.](../../../assets/blocks/first-motor.png)
 
 Connect the Brain by USB and turn it on. Select the practice slot and choose **Download**. Clear the bench before choosing **Run**. Use **Stop** immediately if you see unexpected movement.
 
@@ -76,4 +93,4 @@ Predict how the motor will behave if you change just the wait from one second to
 
 ## Sources and version notes
 
-The figures show the captured VEXcode V5 interface. See VEX's [VEXcode V5 guide](https://kb.vex.com/hc/en-us/articles/360047130071-Coding-with-VEXcode-V5), [Smart Motor configuration guide](https://kb.vex.com/hc/en-us/articles/360035954091-Configuring-V5-Smart-Motors-in-VEXcode-V5) and [Smart Motor Blocks reference](https://api.vex.com/v5/home/blocks/motion/smart_motor.html).
+The figures show the captured VEXcode V5 interface. The **Devices** panel and the five motor-stack pictures come from a fresh VEXcode V5 4.68.0 practice project on macOS, with no Brain connected. See VEX's [VEXcode V5 guide](https://kb.vex.com/hc/en-us/articles/360047130071-Coding-with-VEXcode-V5), [Smart Motor configuration guide](https://kb.vex.com/hc/en-us/articles/360035954091-Configuring-V5-Smart-Motors-in-VEXcode-V5) and [Smart Motor Blocks reference](https://api.vex.com/v5/home/blocks/motion/smart_motor.html).
