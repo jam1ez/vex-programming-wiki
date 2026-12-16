@@ -4,3 +4,5 @@ node_modules/
 **/node_modules/
 wiki-pilot/site/dist/
 wiki-pilot/site/.astro/
+# symlink that ./verify makes in worktrees (node_modules/ only matches a real folder)
+wiki-pilot/site/node_modules

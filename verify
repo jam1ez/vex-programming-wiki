@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# One command that proves a change works. Agents run it before saying done (a Claude Code Stop hook runs it too).
+#   ./verify            npm run verify (docs lint, build, site checks)
+#   ./verify --browser  also the browser checks (needs the preview server)
+cd "$(dirname "$0")/wiki-pilot/site" || exit 1
+if [[ ! -e node_modules ]]; then  # in a worktree: borrow the main checkout's node_modules
+  main="$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd)"
+  ln -s "$main/wiki-pilot/site/node_modules" node_modules
+fi
+exec node scripts/verify-edit.mjs "$@"

@@ -20,6 +20,7 @@ Options:
   --skip-build         Run doc/sync lint checks only (no Astro build)
   --browser            Run doc/sync lint + build + live headless browser audit
   --allow-prompt-edit  Skip VEX_Programming_Wiki_Prompt.md SHA-256 check
+  --allow-content-edit Allow edits/deletions of existing lessons, placement.mjs, questions.json
   -h, --help           Show this help message
 `);
   process.exit(0);
@@ -28,6 +29,52 @@ Options:
 const skipBuild = args.has('--skip-build');
 const runBrowser = args.has('--browser');
 const allowPromptEdit = args.has('--allow-prompt-edit');
+const allowContentEdit = args.has('--allow-content-edit');
+
+// Existing lesson markdown and quiz logic/data are protected (see AGENTS.md). New files are allowed.
+const PROTECTED_CONTENT = [
+  'wiki-pilot/site/src/content/docs/lessons/*.md',
+  'wiki-pilot/site/src/quiz/placement.mjs',
+  'wiki-pilot/site/src/quiz/questions.json',
+];
+const CATALOG_REL = 'wiki-pilot/site/src/quiz/catalog.json';
+
+function git(gitArgs) {
+  return spawnSync('git', ['-C', repoRoot, ...gitArgs], { encoding: 'utf8' });
+}
+
+function checkProtectedContent(failures) {
+  // --no-renames: a rename shows up as D + A, so the deleted original is caught.
+  const diff = git(['diff', '--name-status', '--no-renames', 'HEAD', '--', ...PROTECTED_CONTENT]);
+  if (diff.status !== 0) {
+    failures.push(`Could not run git diff against HEAD to check protected files: ${(diff.stderr || '').trim()}`);
+    return;
+  }
+  for (const line of diff.stdout.split('\n').filter(Boolean)) {
+    const [status, file] = line.split('\t');
+    if (status === 'A') continue;
+    const action = status === 'D' ? 'deleted' : 'modified';
+    failures.push(
+      `${file} was ${action} compared with git HEAD. Revert it with: git checkout HEAD -- ${file} . Pass --allow-content-edit only if the user explicitly asked for content or quiz logic changes.`
+    );
+  }
+
+  // catalog.json may grow (scaffold adds lessons) but existing lessons must not be removed.
+  const old = git(['show', `HEAD:${CATALOG_REL}`]);
+  if (old.status !== 0) return; // not tracked at HEAD: nothing to compare
+  try {
+    const before = Object.keys(JSON.parse(old.stdout).lessons ?? {});
+    const after = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(repoRoot, CATALOG_REL), 'utf8')).lessons ?? {}));
+    const removed = before.filter((slug) => !after.has(slug));
+    if (removed.length) {
+      failures.push(
+        `${CATALOG_REL} dropped existing lesson entries (${removed.join(', ')}). Restore them (git checkout HEAD -- ${CATALOG_REL}) or pass --allow-content-edit if the user explicitly asked to remove lessons.`
+      );
+    }
+  } catch (e) {
+    failures.push(`${CATALOG_REL}: could not compare with HEAD (${e.message}).`);
+  }
+}
 
 function walkDocs(dir) {
   const out = [];
@@ -72,6 +119,9 @@ function runDocAndSyncLint() {
       }
     }
   }
+
+  // 1b. Protected content check
+  if (!allowContentEdit) checkProtectedContent(failures);
 
   const catalog = JSON.parse(fs.readFileSync(path.join(siteDir, 'src', 'quiz', 'catalog.json'), 'utf8'));
   const astroConfig = fs.readFileSync(path.join(siteDir, 'astro.config.mjs'), 'utf8');
