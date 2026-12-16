@@ -23,7 +23,7 @@
 ## Mandatory Verification Gate
 After any UI, layout, CSS, or component change in `wiki-pilot/site/`, run:
 ```sh
-cd /Users/jamie/Projects/VEX-Programming-Wiki/wiki-pilot/site && npm run check
+cd wiki-pilot/site && npm run check
 ```
 When the local preview server is running at `http://127.0.0.1:4321/`, also run `node scripts/check-site.mjs --browser`.
 

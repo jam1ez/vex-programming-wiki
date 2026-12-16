@@ -45,10 +45,10 @@ Read **only** the reference file listed for your task, make the edits, then run 
 
 ## 3. Verify Loop
 
-Run inside `/Users/jamie/Projects/VEX-Programming-Wiki/wiki-pilot/site`:
+Run inside `wiki-pilot/site`:
 
 ```sh
-cd /Users/jamie/Projects/VEX-Programming-Wiki/wiki-pilot/site && npm run verify
+cd wiki-pilot/site && npm run verify
 ```
 
 Use `npm run verify:browser` whenever changing UI, CSS, `.astro` components, quiz logic, or adding a new lesson. Fix all `[FAIL]` errors reported before re-running.

@@ -4,3 +4,5 @@ node_modules/
 **/node_modules/
 wiki-pilot/site/dist/
 wiki-pilot/site/.astro/
+# filled with links by ai-context's ai-install --repo
+.claude/skills/
